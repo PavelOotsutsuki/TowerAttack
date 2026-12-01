@@ -6,7 +6,7 @@ namespace GameFields.Effects
 {
     public class FalsePrinceEffect : Effect
     {
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
         public FalsePrinceEffect(EffectData data) : base(data)
         {
@@ -17,13 +17,19 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(FalsePrinceEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+        }
+
         //public override void End()
         //{
         //    base.End();
 
         //    Debug.Log("Эффект Лжепринца закончен");
         //}
-
         protected override async UniTask OnPlaying()
         {
             CallbackHandler callbackHandler = new CallbackHandler();

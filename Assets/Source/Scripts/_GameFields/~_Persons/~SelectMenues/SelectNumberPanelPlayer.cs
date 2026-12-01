@@ -137,7 +137,7 @@ namespace GameFields.Persons.SelectMenues
 
             foreach (SelectNumber selectedNumber in CurrentSelectedNumbers)
             {
-                new PointerEventData(EventSystem.current).Reset();
+                new PointerEventData(EventSystem.current).Reset(); // ЗАЧЕМ???
                 //selectedNumber.OnPointerExit(new PointerEventData(EventSystem.current));
 
                 if (CardNumberKeeper.Card.IsSuccessChoice(selectedNumber.Number))

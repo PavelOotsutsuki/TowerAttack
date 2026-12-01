@@ -22,37 +22,39 @@ using Servers;
 
 namespace GameFields.Persons
 {
-    public abstract class Person : ITurnStep, IDrawCardManager, IPersonObject
+    public abstract class Person : ITurnStep, IDrawCardManager, IPersonObject, IDisposable
     {
-        private readonly CardPlayingZone _playingZone;
-        private readonly DrawCardRoot _drawCardRoot;
-        private readonly Tower _tower;
-        private readonly Stack<PersonStep> _personSteps;
-        private readonly Discover _discover;
-        private readonly Hand _hand;
-        private readonly ISelectMenuActivator _attackMenu;
-        private readonly ISelectMenuActivator _choiceMenu;
-        private readonly ISelectMenuActivator _choiceMenuImitation;
-        private readonly ILookCardMenu _lookCardMenu;
-        private readonly IBoomTower _boomTower;
-        private readonly ICardNumberKeeper _cardNumberKeeper;
+        private CardPlayingZone _playingZone; // readonly
+        private DrawCardRoot _drawCardRoot; // readonly
+        private Tower _tower; // readonly
+        private Stack<PersonStep> _personSteps; // readonly
+        private Discover _discover; // readonly
+        private Hand _hand; // readonly
+        private ISelectMenuActivator _attackMenu; // readonly
+        private ISelectMenuActivator _choiceMenu; // readonly
+        private ISelectMenuActivator _choiceMenuImitation; // readonly
+        private ILookCardMenu _lookCardMenu; // readonly
+        private IBoomTower _boomTower; // readonly
+        private ICardNumberKeeper _cardNumberKeeper; // readonly
         //private readonly SkipTurnView _skipTurnView;
-        private readonly INumbersStateWatcher _numbersStateWatcher;
-        private readonly LastSelectedNumbersWatcher _lastSelectedNumbersWatcher;
-        private readonly PersonEffectKeeper _personEffectKeeper;
-        private readonly PersonEffectsHandler _personEffectsHandler;
-        private readonly TurnToken _turnToken;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private INumbersStateWatcher _numbersStateWatcher; // readonly
+        private LastSelectedNumbersWatcher _lastSelectedNumbersWatcher; // readonly
+        private PersonEffectKeeper _personEffectKeeper; // readonly
+        private PersonEffectsHandler _personEffectsHandler; // readonly
+        private TurnToken _turnToken; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
         //private readonly PersonStep _lastStep;
 
         //protected readonly PersonStep TurnProcess;
         //protected readonly StartTurnDraw StartTurnDraw;
 
-        protected readonly SignalBus Bus;
-        protected readonly InteractionActivator InteractionActivator;
+        protected SignalBus Bus; // readonly
+        protected InteractionActivator InteractionActivator; // readonly
 
         //private CancellationTokenSource CurrentTurnTokenSource;
         private PersonStep _currentStep;
+
+        private bool _isDisposedParent = false;
 
         protected Person(CardPlayingZone playingZone, DrawCardRoot drawCardRoot, Tower tower,
             /*StartTurnDraw startTurnDraw,*/ Discover discover, SignalBus bus, /*PersonStep lastStep,*/
@@ -94,8 +96,44 @@ namespace GameFields.Persons
             //Bus.Subscribe<StartEffectSignal>(SetCardEffectProcess);
         }
 
+        public virtual void Dispose()
+        {
+            if (_isDisposedParent)
+            {
+                Debug.LogError($"Лишний Dispose() Person-а");
+                return;
+            }
+
+            _isDisposedParent = true;
+            _personSteps.Clear();
+            _currentStep = null;
+
+            // _playingZone = null;
+            // _drawCardRoot = null;
+            // _tower = null;
+            // _personSteps = null;
+            // _discover = null;
+            // _hand = null;
+            // _attackMenu = null;
+            // _choiceMenu = null;
+            // _choiceMenuImitation = null;
+            // _lookCardMenu = null;
+            // _boomTower = null;
+            // _cardNumberKeeper = null;
+            // _numbersStateWatcher = null;
+            // _lastSelectedNumbersWatcher = null;
+
+            // _personEffectKeeper.Dispose();
+            // _personEffectKeeper = null;
+            // _personEffectsHandler = null;
+            // _turnToken = null;
+
+            Debug.Log($"Dispose: Person()");
+        }
+
         ~Person()
         {
+            Debug.Log($"Destructor: Person");
             //Bus.Unsubscribe<StartEffectSignal>(SetCardEffectProcess);
         }
 
@@ -280,7 +318,7 @@ namespace GameFields.Persons
             //    return;
             //}
 
-            if (_personSteps.Count > 0 )
+            if (_personSteps.Count > 0)
             {
                 _currentStep = _personSteps.Pop();
             }
@@ -326,7 +364,7 @@ namespace GameFields.Persons
         //}
 
         List<Card> IDrawCardManager.DrawCards(int countCards, CancellationToken token, Action callback)
-        { 
+        {
             return _drawCardRoot.DrawCards(countCards, token, callback);
         }
 

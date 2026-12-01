@@ -10,9 +10,9 @@ namespace GameFields.Effects
     {
         private const int CountCardsFromDeck = 1;
 
-        private readonly Person _activePerson;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
+        private Person _activePerson; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
 
         public RightEyedSisterEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager,
             EffectData data) : base(data)
@@ -27,6 +27,15 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(RightEyedSisterEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _viewRoot = null;
+            _transitManager = null;
+        }
+
         //public override void End()
         //{
         //    base.End();
@@ -38,17 +47,13 @@ namespace GameFields.Effects
         {
             ViewType viewType = ViewType.Deck;
 
-            //_activePerson
-
-            //for (int i = CountDicoverFromHand; i > 0; i--)
-            //{
             if (_viewRoot.TryView(out IReadOnlyList<Card> cards, CountCardsFromDeck, viewType))
             {
                 Card cardFromDeck = cards[0];
 
                 _transitManager.TryExchangeTower(cardFromDeck, _activePerson, TowerTransitType.Deck);
             }
-            //}
+
             return UniTask.CompletedTask;
         }
     }

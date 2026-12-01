@@ -10,7 +10,7 @@ namespace GameFields.Effects
 {
     public class FallenGuardian_NightSightEffect : FallenGuardianVariantEffect
     {
-        private readonly Person _deactivePerson;
+        private Person _deactivePerson; // readonly
 
         public FallenGuardian_NightSightEffect(Person deactivePerson, InformationLabel informationLabel,
             Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectData data) :
@@ -29,6 +29,12 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Падшего Хранителя(1.0) закончен");
         //}
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _deactivePerson = null;
+        }
 
         protected override bool IsTrueChoice()
         {

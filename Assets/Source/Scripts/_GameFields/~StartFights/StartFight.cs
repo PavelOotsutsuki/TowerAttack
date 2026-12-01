@@ -42,7 +42,7 @@ namespace GameFields.StartFights
         //private SwitchRootPanel _switchRootPanel;
         private CancellationToken _gameFieldToken;
 
-        public bool IsComplete => _startTowerCardSelectionPlayer.IsComplete && _startTowerCardSelectionImitation.IsComplete;
+        private bool _isInit = false;
 
         [Inject]
         private void Construct(Deck deck, HandPlayer handPlayer, HandAI handAI, TowerPlayer towerPlayer, TowerAI towerAI,
@@ -59,6 +59,11 @@ namespace GameFields.StartFights
 
         public void Init(EnemyAI enemyAI, CancellationToken gameFieldToken)
         {
+            if (_isInit)
+                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
+
+            _isInit = true;
+
             _gameFieldToken = gameFieldToken;
 
             _startTowerCardSelectionPanel.Init();
@@ -70,8 +75,13 @@ namespace GameFields.StartFights
             _startTowerCardSelectionPlayer = new StartTowerCardSelectionPlayer(_deck, _handPlayer, _towerPlayer, _seats, _discover, _playerData, _fightProcessDBManager);
         }
 
+        public bool IsComplete => _startTowerCardSelectionPlayer.IsComplete && _startTowerCardSelectionImitation.IsComplete;
+
         public void StartStep()
         {
+            if (_isInit == false)
+                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+
             WaitingViewStartLabel(_gameFieldToken).Forget();
         }
 
@@ -143,6 +153,28 @@ namespace GameFields.StartFights
             }
         }
 
+        private void OnDestroy() // Это и все внутренности Dispose-ы - не обязательны
+        {
+            // _startTowerCardSelectionImitation.Dispose();
+            // _startTowerCardSelectionPlayer.Dispose();
+
+            // _startTowerCardSelectionImitation = null;
+            // _startTowerCardSelectionPlayer = null;
+
+            WeakReference weakRef_startFight = new WeakReference(this);
+            
+            UniTask.Delay(15000).ContinueWith(() =>
+            {
+                GC.Collect();
+
+                if (weakRef_startFight.IsAlive)
+                    Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("StartFight успешно собран GC.");
+
+            }).Forget();
+        }
+
         #region AutomaticFillComponents
 
         [ContextMenu(nameof(DefineAllComponents) + nameof(StartFight))]
@@ -163,31 +195,31 @@ namespace GameFields.StartFights
         [ContextMenu(nameof(DefineStartFightPanel))]
         private ComponentAttachInfo DefineStartFightPanel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _startTowerCardSelectionPanel, ComponentLocationTypes.InChildren);
+            return AutomaticFillComponents.DefineComponent(this, ref _startTowerCardSelectionPanel, ComponentLocationTypes.InChildren);
         }
 
         [ContextMenu(nameof(DefineStartFightLabel))]
         private ComponentAttachInfo DefineStartFightLabel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _startTowerCardSelectionLabel, ComponentLocationTypes.InChildren);
+            return AutomaticFillComponents.DefineComponent(this, ref _startTowerCardSelectionLabel, ComponentLocationTypes.InChildren);
         }
 
         [ContextMenu(nameof(DefineWaitEnemySolutionLabel))]
         private ComponentAttachInfo DefineWaitEnemySolutionLabel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _waitEnemySolutionLabel, ComponentLocationTypes.InChildren);
+            return AutomaticFillComponents.DefineComponent(this, ref _waitEnemySolutionLabel, ComponentLocationTypes.InChildren);
         }
 
         [ContextMenu(nameof(DefineSeats))]
         private ComponentAttachInfo DefineSeats()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _seats);
+            return AutomaticFillComponents.DefineComponent(this, ref _seats);
         }
 
         [ContextMenu(nameof(DefineDiscover))]
         private ComponentAttachInfo DefineDiscover()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _discover, ComponentLocationTypes.InChildren);
+            return AutomaticFillComponents.DefineComponent(this, ref _discover, ComponentLocationTypes.InChildren);
         }
 
         #endregion 

@@ -6,9 +6,9 @@ namespace GameFields.Effects
 {
     public class FateMistress_FatesInevitabilityEffect : Effect
     {
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
         private readonly int _duration;
-        private readonly Card _card;
+        private Card _card; // readonly
 
         public FateMistress_FatesInevitabilityEffect(EffectData data) : base(data)
         {
@@ -27,6 +27,14 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Неизбежность судьбы закончен");
         //}
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _card = null;
+        }
 
         protected override UniTask OnPlaying()
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cards.Effects;
 using Cards.Views;
 using Servers;
 
@@ -6,11 +7,11 @@ namespace Cards
 {
     public class StartCards
     {
-        private readonly List<CardName> _startCardNames;
+        private readonly List<EffectType> _startCardNames;
 
         public StartCards(StartCardsType startCardsType)
         {
-            _startCardNames = new List<CardName>();
+            _startCardNames = new List<EffectType>();
 
             switch (startCardsType)
             {
@@ -27,14 +28,14 @@ namespace Cards
         //     dBRoot
         // }
 
-        public IReadOnlyList<CardName> StartCardNames => _startCardNames;
+        public IReadOnlyList<EffectType> StartCardNames => _startCardNames;
 
         private void CreateDefaultFiftyCards()
         {
 
             for (int i = 1; i <= 50; i++)
             {
-                CardName cardName = (CardName)i;
+                EffectType cardName = (EffectType)i;
                 _startCardNames.Add(cardName);
             }
 

@@ -18,23 +18,22 @@ using Random = UnityEngine.Random;
 
 namespace GameFields.DiscardPiles
 {
-    public class DiscardPile: ICardView, ITransitable
+    public class DiscardPile : ICardView, ITransitable, IDisposable
     {
         private const float CenterRotation = 90f;
 
-        private readonly List<Seat> _seats =  new List<Seat>();
-        private readonly DiscardPileConfig _discardPileConfig;
+        private List<Seat> _seats = new List<Seat>(); // readonly
+        private DiscardPileConfig _discardPileConfig; // readonly
         private readonly float _maxCoordinateX;
         private readonly float _maxCoordinateY;
         private readonly float _minCoordinateX;
         private readonly float _minCoordinateY;
-        private readonly SeatPool _discardPileSeatPool;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private SeatPool _discardPileSeatPool; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
-        private readonly SignalBus _bus;
+        private SignalBus _bus; // readonly
 
-        public IEnumerable<Card> AllCards => _seats.Select(s => s.Card).ToList(); // ToList - чтобы далее работать с копией
-
+        private bool _isDisposed = false;
         public DiscardPile(SeatPool seatPool, SignalBus bus, DiscardPileConfig discardPileConfig,
             FightProcessDBManager fightProcessDBManager)
         {
@@ -48,14 +47,38 @@ namespace GameFields.DiscardPiles
             _fightProcessDBManager = fightProcessDBManager;
             _bus.Subscribe<DiscardCardsSignal>(OnDiscardCardsSignal);
         }
+        public IEnumerable<Card> AllCards => _seats.Select(s => s.Card).ToList(); // ToList - чтобы далее работать с копией
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+            _bus.Unsubscribe<DiscardCardsSignal>(OnDiscardCardsSignal);
+            _seats.Clear();
+
+            _seats = null;
+            _discardPileConfig = null;
+            _discardPileSeatPool = null;
+            _fightProcessDBManager = null;
+            _bus = null;
+
+            Debug.Log($"Dispose: {GetType().Name}()");
+        }
 
         ~DiscardPile()
         {
-            _bus.Unsubscribe<DiscardCardsSignal>(OnDiscardCardsSignal);
+            Debug.Log($"Destructor: {GetType().Name}()");
         }
 
         private void OnDiscardCardsSignal(DiscardCardsSignal signal)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             Card card = signal.Card;
             CancellationToken token = signal.Token;
 
@@ -78,6 +101,9 @@ namespace GameFields.DiscardPiles
 
         public void SeatCard(Card card, int index = -1)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             if (index < 0 || index > _seats.Count)
                 index = _seats.Count;
 
@@ -92,6 +118,9 @@ namespace GameFields.DiscardPiles
 
         public bool TryTakeAwayCard(Card card)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             Seat seat = _seats.Where(s => s.Card == card).FirstOrDefault();
 
             if (seat == null)
@@ -106,6 +135,9 @@ namespace GameFields.DiscardPiles
 
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             List<int> existingIndices = new List<int>();
             List<Card> result = new List<Card>();
 
@@ -170,18 +202,28 @@ namespace GameFields.DiscardPiles
 
         public bool IsHasCards(int count, IEnumerable<int> exceptions = null)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             exceptions ??= new List<int>();
 
-            return _seats.Where(s => exceptions.Contains(s.Card.ViewData.Number) == false).Count() >= count; 
+            return _seats.Where(s => exceptions.Contains(s.Card.ViewData.Number) == false).Count() >= count;
+            // return _seats.Count(s => exceptions.Contains(s.Card.ViewData.Number) == false) >= count; 
         }
 
         public bool Contains(int number)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             return _seats.Select(s => s.Card.ViewData.Number).Contains(number);
         }
 
         public int IndexOf(Card card)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             return _seats.IndexOf(_seats.Where(s => s.Card == card).First());
         }
 

@@ -86,7 +86,7 @@ namespace GameFields.Persons.EnemyProcessImitations
 
             _hand.OnCardPlay();
             _activeCard.Play();
-            //_cardDropPlaceImitation.SeatCard(_activeCard);
+            // _cardDropPlaceImitation.SeatCard(_activeCard);
         }
 
         public void HandTransfer()

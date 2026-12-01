@@ -4,7 +4,6 @@ using Zenject;
 using GameFields.Signals;
 using GameFields.EndFights;
 using System;
-using GameFields.Seats;
 using Tools;
 using System.Threading;
 using System.Reflection;
@@ -13,27 +12,26 @@ using Servers;
 
 namespace GameFields
 {
-    internal class Fight : IFightStep//, IWinnerSetter
+    internal class Fight : IFightStep, IDisposable//, IWinnerSetter
     {
         private const int MaxTurns = 100;
         private const float DelayBeforeStartTurn = 3f;
 
-        private readonly FightResult _fightResult;
-        private readonly PersonsState _personsState;
-        private readonly SignalBus _bus;
+        private FightResult _fightResult; //readonly
+        private PersonsState _personsState; // readonly
+        private SignalBus _bus; // readonly
 
-        private readonly SeatPool _seatPool;
-        private readonly IActivatable _soundRootActivatable;
-        private readonly IActivatable _fightButtonsActivator;
+        private IActivatable _soundRootActivatable; // readonly
+        private IActivatable _fightButtonsActivator; // readonly
         private readonly CancellationToken _fightToken;
-        private readonly TurnToken _turnToken;
-        private readonly DBRoot _dBRoot;
-        private readonly FightProcessDBManager _fightProcessDBManager;
-        private readonly FightDrawResultManager _fightDrawResultManager;
+        private TurnToken _turnToken;// readonly
+        private DBRoot _dBRoot;// readonly
+        private FightProcessDBManager _fightProcessDBManager;// readonly
+        private FightDrawResultManager _fightDrawResultManager;// readonly
 
         private static int _turnNumber;
 
-        public Fight(PersonsState personsState, FightResult fightResult, SignalBus bus, SeatPool seatPool,
+        public Fight(PersonsState personsState, FightResult fightResult, SignalBus bus,
             IActivatable soundRootActivatable, IActivatable fightButtonsActivator, CancellationToken fightToken,
             TurnToken turnToken, DBRoot dBRoot, FightProcessDBManager fightProcessDBManager, FightDrawResultManager fightDrawResultManager)
         {
@@ -44,7 +42,6 @@ namespace GameFields
 
             IsComplete = false;
 
-            _seatPool = seatPool;
             _bus = bus;
             _bus.Subscribe<PersonWinSignal>(SetWinner);
 
@@ -57,9 +54,38 @@ namespace GameFields
             _fightDrawResultManager = fightDrawResultManager;
         }
 
+        private bool _isDisposed = false;
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+
+            _bus.Unsubscribe<PersonWinSignal>(SetWinner);
+
+            Debug.Log($"Dispose: {GetType().Name}");
+            _turnNumber = 0; // Ебать как обязательно, может юзаться без создания объекта Fight!     
+
+            _fightResult = null; // Не обязательно
+            _personsState = null; // Не обязательно
+            _bus = null; // Не обязательно
+            _soundRootActivatable = null; // Не обязательно
+            _fightButtonsActivator = null; // Не обязательно
+            _turnToken = null; // Не обязательно
+            _dBRoot = null; // Не обязательно
+            _fightProcessDBManager = null; // Не обязательно
+            _fightDrawResultManager = null; // Не обязательно
+        }
+
         ~Fight()
         {
-            _bus.Unsubscribe<PersonWinSignal>(SetWinner);
+            // _bus.Unsubscribe<PersonWinSignal>(SetWinner);
+
+            Debug.Log($"Destructor: {GetType().Name}");
         }
 
         public static int TurnNumber => _turnNumber;
@@ -104,11 +130,10 @@ namespace GameFields
             try
             {
                 await UniTask.WaitForSeconds(DelayBeforeStartTurn, cancellationToken: token);
-                CancellationTokenSource turnCTS = CancellationTokenSource.CreateLinkedTokenSource(_fightToken);
-                _turnToken.SetTokenSource(turnCTS);
 
                 while (_fightResult.IsEmpty)
                 {
+                    _turnToken.CreateNewTurnToken();
                     ActivePerson.StartStep();
 
                     await UniTask.WaitUntil(() => ActivePerson.IsComplete, cancellationToken: token);
@@ -119,6 +144,10 @@ namespace GameFields
             catch (OperationCanceledException)
             {
                 Debug.Log($"ОТМЕНА ТОКЕНА: {MethodBase.GetCurrentMethod().DeclaringType.Name}: {GetType().Name}");
+            }
+            finally
+            {
+                _turnToken.Dispose();
             }
         }
 

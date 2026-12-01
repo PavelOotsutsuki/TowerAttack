@@ -45,7 +45,7 @@ namespace Servers.Loaders
                     audioClips[counter - 1] = clip;
 
                     Debug.Log($"НАЙДЕН И СКАЧЕН: {fullUrl}");
-                    Debug.Log($"clips.Count: {counter}");
+                    // Debug.Log($"clips.Count: {counter}");
                 }
             }
             catch (Exception ex)

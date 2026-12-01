@@ -8,8 +8,8 @@ namespace GameFields.Effects
 {
     public class GreedyEffect : Effect
     {
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
 
         public GreedyEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager, EffectData data)
             : base(data)
@@ -21,6 +21,14 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(GreedyEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _viewRoot = null;
+            _transitManager = null;
+        }
 
         //public override void End()
         //{

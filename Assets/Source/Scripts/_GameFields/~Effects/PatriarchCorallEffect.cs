@@ -13,12 +13,12 @@ namespace GameFields.Effects
         private readonly int _countDrawCards = 3;
         private readonly string _activateDiscoverMessage = "Выберете, какую карту отдадите противнику";
 
-        private readonly Person _activePerson;
-        private readonly IPersonObject _deactivePerson;
+        private Person _activePerson; // readonly
+        private IPersonObject _deactivePerson; // readonly
 
-        private readonly CardTransitManager _transitManager;
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private CardTransitManager _transitManager; // readonly
+        private IDrawCardManager _drawCardManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public PatriarchCorallEffect(IPersonObject deactivePerson, CardTransitManager transitManager,
             ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -34,6 +34,17 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(PatriarchCorallEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _deactivePerson = null;
+            _transitManager = null;
+            _drawCardManager = null;
+            _typesRoot = null;
+        }
 
         protected override async UniTask OnPlaying()
         {
@@ -54,15 +65,10 @@ namespace GameFields.Effects
 
             await UniTask.WaitUntil(() => discoverResult.Result != null, cancellationToken: Token);
 
-            //TransitFromType transitFrom = _activePerson is Player ? TransitFromType.HandPlayer : TransitFromType.HandEnemy;
-            //TransitToType transitTo = _activePerson is Player ? TransitToType.HandEnemy : TransitToType.HandPlayer;
-            //TransitFromType handFrom = ViewTransitTypeConverter.GetPersonHandTransitFromType(_activePerson, true);
-            //TransitToType handTo = ViewTransitTypeConverter.GetPersonHandTransitToType(_activePerson, false);
             TransitFromType handFrom = _typesRoot.GetPersonTypes(_activePerson).Hand.FromType;
             TransitToType handTo = _typesRoot.GetPersonTypes(_deactivePerson).Hand.ToType;
 
             _transitManager.TransitCard((Card)discoverResult.Result, handFrom, handTo);
-
         }
 
         //public override void End()

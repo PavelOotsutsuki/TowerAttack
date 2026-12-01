@@ -34,7 +34,7 @@ namespace Servers.Loaders
 
         public async UniTask<T> GetFileAsync(string url, CancellationToken token)
         {
-            Debug.Log($"НАЧАЛО {url}");
+            // Debug.Log($"НАЧАЛО {url}");
             // 1. Память — по URL
             // if (_memoryCache.TryGetValue(url, out T cached))
             // {
@@ -45,7 +45,7 @@ namespace Servers.Loaders
             // 2. Уже качается?
             if (_loadingTasks.TryGetValue(url, out UniTask<T> existingTask))
             {
-                Debug.Log($"ПОЛУЧЕНО ИЗ _loadingTasks {url}");
+                // Debug.Log($"ПОЛУЧЕНО ИЗ _loadingTasks {url}");
                 return await existingTask;
             }
 
@@ -57,7 +57,7 @@ namespace Servers.Loaders
             {
                 T file = await task;
                 // _memoryCache[url] = file;
-                Debug.Log($"ПОЛУЧЕНО ИЗ СЕРВЕРА {url}");
+                // Debug.Log($"ПОЛУЧЕНО ИЗ СЕРВЕРА {url}");
                 return file;
             }
             finally

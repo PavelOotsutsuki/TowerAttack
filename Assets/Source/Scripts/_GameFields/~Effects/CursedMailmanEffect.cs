@@ -11,8 +11,8 @@ namespace GameFields.Effects
     {
         private readonly int _countDrawCards = 2;
 
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private IDrawCardManager _drawCardManager; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
         public CursedMailmanEffect(Person deactivePerson, EffectData data) : base(data)
         {
@@ -23,6 +23,14 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(CursedMailmanEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _drawCardManager = null;
+            _fightProcessDBManager = null;
+        }
 
         protected override async UniTask OnPlaying()
         {

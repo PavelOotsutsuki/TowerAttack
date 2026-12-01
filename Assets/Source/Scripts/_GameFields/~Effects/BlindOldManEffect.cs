@@ -7,7 +7,7 @@ namespace GameFields.Effects
     public class BlindOldManEffect : Effect
     {
         private const int CountNumbers = 3;
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
         public BlindOldManEffect(EffectData data) : base(data)
         {
@@ -24,6 +24,13 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект слепого старца закончен");
         //}
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+        }
 
         protected override async UniTask OnPlaying()
         {

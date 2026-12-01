@@ -23,8 +23,8 @@ namespace Cards.Views
         [SerializeField] private CardCapability _cardCapability;
         [FormerlySerializedAs("<CardPersonType>k__BackingField")]
         [SerializeField] private CardPersonType _cardPersonType;
-        [FormerlySerializedAs("<CardName>k__BackingField")]
-        [SerializeField] private CardName _cardName;
+        // [FormerlySerializedAs("<CardName>k__BackingField")]
+        // [SerializeField] private EffectType _cardName;
 
         public void SetSoundConfig(CardSoundConfigDB cardSoundConfigDB)
         {
@@ -62,7 +62,7 @@ namespace Cards.Views
         public ICardEffectConfig Effect => _effect;
         public CardCapability CardCapability => _cardCapability;
         public CardPersonType CardPersonType => _cardPersonType;
-        public CardName CardName => _cardName;
+        // public EffectType CardName => _cardName;
 
         public Guid CardGlobalGuid => _cardGlobalGuid;
     }

@@ -7,7 +7,7 @@ namespace GameFields.Effects
     public class CoolBookieEffect : Effect
     {
         private const int CountNumbers = 3;
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
         public CoolBookieEffect(EffectData data) : base(data)
         {
@@ -24,7 +24,12 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Четкого букмекера закончен");
         //}
+        public override void Dispose()
+        {
+            base.Dispose();
 
+            _activePerson = null;
+        }
         protected override async UniTask OnPlaying()
         {
             bool endChoice = false;

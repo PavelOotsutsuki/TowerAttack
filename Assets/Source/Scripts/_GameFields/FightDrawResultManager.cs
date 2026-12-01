@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Cards;
+using Cards.Effects;
 using GameFields.CardTransits;
 using GameFields.Decks;
 using GameFields.Persons.EffectHandlers;
@@ -20,8 +21,8 @@ namespace GameFields
             get
             {
                 // Ищем все карты которые можем разыграть 
-                IEnumerable<Card> handAICards = _handAI.AllCards.Where(c => c.CardName != CardName.CursedMark);
-                IEnumerable<Card> handPlayerCards = _handPlayer.AllCards.Where(c => c.CardName != CardName.CursedMark);
+                IEnumerable<Card> handAICards = _handAI.AllCards.Where(c => c.EffectType != EffectType.CursedMark);
+                IEnumerable<Card> handPlayerCards = _handPlayer.AllCards.Where(c => c.EffectType != EffectType.CursedMark);
                 IEnumerable<Card> deckCards = _deck.AllCards;
 
                 bool hasCards;

@@ -18,15 +18,15 @@ namespace GameFields.Effects
 
         private readonly string _activateDeckDiscoverMessage = "Какая карта верхняя в колоде?";
 
-        private readonly Person _activePerson;
-        private readonly Person _deactivePerson;
+        private Person _activePerson; // readonly
+        private Person _deactivePerson; // readonly
 
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly InformationLabel _informationLabel;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private CardLocationViewRoot _viewRoot; // readonly
+        private InformationLabel _informationLabel; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
-        private readonly Card _card;
-        private readonly EffectDuration _effectDuration;
+        private Card _card; // readonly
+        private EffectDuration _effectDuration; // readonly
 
         public MimeEffect(Person deactivePerson, CardLocationViewRoot viewRoot,
             InformationLabel informationLabel, ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -46,22 +46,26 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(MimeEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _deactivePerson = null;
+            _viewRoot = null;
+            _informationLabel = null;
+            _typesRoot = null;
+            _card = null;
+            _effectDuration = null;
+        }
+
         protected override async UniTask OnPlaying()
         {
             string activateMessage;
             LabelActivateData labelActivateData;
             InformationLabelActivateData informationLabelActivateData;
 
-            //ViewType enemyhandType = _activePerson is Player ? ViewType.HandAI : ViewType.HandPlayer;
-            //ViewType enemyhandType = ViewTransitTypeConverter.GetPersonHandViewType(_activePerson, false);
             ViewType handView = _typesRoot.GetPersonTypes(_deactivePerson).Hand.ViewType;
-
-            //Card deckCard = null;
-
-            //if (_viewRoot.TryView(out IReadOnlyList<Card> cardDeck, 1, ViewType.Deck))
-            //{
-            //    deckCard = cardDeck[0];
-            //}
 
             Card handCard = null;
 
@@ -86,8 +90,6 @@ namespace GameFields.Effects
 
             if (deckEndCard == null || handCard == null || deckTopCard == deckEndCard)
             {
-                //string activateMessage;
-
                 if (deckEndCard == null && handCard == null)
                 {
                     activateMessage = "И в колоде, и в руке противника пусто!";

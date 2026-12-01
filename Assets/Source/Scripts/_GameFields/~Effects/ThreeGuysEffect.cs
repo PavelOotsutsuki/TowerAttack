@@ -6,7 +6,7 @@ namespace GameFields.Effects
     public class ThreeGuysEffect : Effect
     {
         private const int CountNumbers = 3;
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
         public ThreeGuysEffect(EffectData data) : base(data)
         {
@@ -16,6 +16,13 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(ThreeGuysEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+        }
 
         //public override void End()
         //{

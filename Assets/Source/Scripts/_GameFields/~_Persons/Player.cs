@@ -13,6 +13,8 @@ using GameFields.Persons.LookCardMenues;
 using GameFields.Persons.ConfirmableNumbersView;
 using System.Threading;
 using Servers;
+using UnityEngine;
+using System.Reflection;
 
 namespace GameFields.Persons
 {
@@ -31,6 +33,8 @@ namespace GameFields.Persons
         private readonly InformationLabel _informationLabel;
 
         private TurnProcessing _currentTurnProcessing;
+
+        private bool _isDisposed = false;
 
         public Player(InteractionActivator interactionActivator, HandPlayer hand, CardPlayingZone cardPlayingZone, Tower tower,
             DiscoverPlayer discover, DrawCardRoot drawCardRoot, StartTurnDrawPlayerCreator startTurnDrawPlayerCreator, TurnProcessingCreator turnProcessingCreator,
@@ -57,10 +61,25 @@ namespace GameFields.Persons
 
             Bus.Subscribe<PushStepSignalPlayer>(StartAttack);
         }
+        public override void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+            Debug.Log($"Dispose: {GetType().Name}()");
+            base.Dispose();
+
+            Bus.Unsubscribe<PushStepSignalPlayer>(StartAttack);
+            // Bus = null;
+        }
 
         ~Player()
         {
-            Bus.Unsubscribe<PushStepSignalPlayer>(StartAttack);
+            Debug.Log($"Destructor: {GetType().Name}()");
         }
 
         public override void StartAction(ICompletable completable)

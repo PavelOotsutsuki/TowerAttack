@@ -7,9 +7,9 @@ namespace GameFields.Effects
 {
     public class TimeChildEffect : Effect
     {
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public TimeChildEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager,
             ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -22,6 +22,15 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(TimeChildEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
 
         //public override void End()
         //{
@@ -41,7 +50,6 @@ namespace GameFields.Effects
             {
                 isSeats.Add(card);
 
-                //TransitFromType fromType = ViewTransitTypeConverter.ConvertToTransitFromType(fireType);
                 TransitFromType fireRootFrom = fireRootTypes.FromType;
                 _transitManager.TransitCard(card, fireRootFrom, TransitToType.Deck, () => isSeats.Remove(card));
 

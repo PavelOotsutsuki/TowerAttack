@@ -24,6 +24,7 @@ namespace Servers
 
         public FightProcessDBManager(DBRoot dBRoot, CancellationToken gameFieldToken)
         {
+            // Debug.Log("CREATE FightProcessDBManager");
             _dBRoot = dBRoot;
             _gameFieldToken = gameFieldToken;
             _logCounter = 1;
@@ -61,20 +62,36 @@ namespace Servers
                 {
                     await UniTask.Delay(100, cancellationToken: _gameFieldToken);
 
-                    while (_queueFightProcessActions.Count > 0)
+                    if (_queueFightProcessActions.Count > 0)
                     {
-                        FightProcessDBActionData currentFightProcessAction = DequeueQueue();
-                        AddList(currentFightProcessAction);
+                        List<FightProcessDBActionData> batchList = new List<FightProcessDBActionData>();
 
-                        await WriteFightProcessActionParallel(currentFightProcessAction, _gameFieldToken);
+                        while (_queueFightProcessActions.Count > 0)
+                        {
+                            batchList.Add(_queueFightProcessActions.Dequeue());
+                        }
 
-                        //await _dBRoot.WriteFightProcessAction(currentFightProcessAction.Counter, currentFightProcessAction.TurnNumber,
-                        //    currentFightProcessAction.IsPlayersAction, currentFightProcessAction.Action_target,
-                        //    currentFightProcessAction.Action_type, currentFightProcessAction.Action_subtype, _gameFieldToken);
-
-                        //_dBRoot.WriteFightProcessAction(currentFightProcessAction.Counter, currentFightProcessAction.TurnNumber, currentFightProcessAction.IsPlayersAction, currentFightProcessAction.Action_target,
-                        //    currentFightProcessAction.Action_type, currentFightProcessAction.Action_subtype, _gameFieldToken).Forget();
+                        WriteFightProcessActionBatch(batchList, _gameFieldToken).Forget();
                     }
+
+                    // while (_queueFightProcessActions.Count > 0)
+                    // {
+                    //     // FightProcessDBActionData currentFightProcessAction = DequeueQueue();
+                    //     // AddList(currentFightProcessAction);
+
+                    //     // await WriteFightProcessActionParallel(currentFightProcessAction, _gameFieldToken);
+
+
+
+
+
+                    //     //await _dBRoot.WriteFightProcessAction(currentFightProcessAction.Counter, currentFightProcessAction.TurnNumber,
+                    //     //    currentFightProcessAction.IsPlayersAction, currentFightProcessAction.Action_target,
+                    //     //    currentFightProcessAction.Action_type, currentFightProcessAction.Action_subtype, _gameFieldToken);
+
+                    //     //_dBRoot.WriteFightProcessAction(currentFightProcessAction.Counter, currentFightProcessAction.TurnNumber, currentFightProcessAction.IsPlayersAction, currentFightProcessAction.Action_target,
+                    //     //    currentFightProcessAction.Action_type, currentFightProcessAction.Action_subtype, _gameFieldToken).Forget();
+                    // }
                 }
             }
             catch (OperationCanceledException)
@@ -83,35 +100,35 @@ namespace Servers
             }
         }
 
-        private async UniTask WriteFightProcessActionParallel(FightProcessDBActionData currentFightProcessAction, CancellationToken token)
-        {
-            try
-            {
-                // Тут цифарка - сколько процессов может идти параллельно максимум
-                if (_datasInProcess.Count >= 1)
-                {
-                    await WriteFightProcessAction(currentFightProcessAction, token);
-                }
-                else
-                {
-                    WriteFightProcessAction(currentFightProcessAction, token).Forget();
+        // private async UniTask WriteFightProcessActionParallel(FightProcessDBActionData currentFightProcessAction, CancellationToken token)
+        // {
+        //     try
+        //     {
+        //         // Тут цифарка - сколько процессов может идти параллельно максимум
+        //         if (_datasInProcess.Count >= 1)
+        //         {
+        //             await WriteFightProcessAction(currentFightProcessAction, token);
+        //         }
+        //         else
+        //         {
+        //             WriteFightProcessAction(currentFightProcessAction, token).Forget();
 
-                    await UniTask.NextFrame(cancellationToken: token);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                Debug.Log($"ОТМЕНА ТОКЕНА: {MethodBase.GetCurrentMethod().DeclaringType.Name}: {GetType().Name}");
-            }
-        }
+        //             await UniTask.NextFrame(cancellationToken: token);
+        //         }
+        //     }
+        //     catch (OperationCanceledException)
+        //     {
+        //         Debug.Log($"ОТМЕНА ТОКЕНА: {MethodBase.GetCurrentMethod().DeclaringType.Name}: {GetType().Name}");
+        //     }
+        // }
 
-        private async UniTask WriteFightProcessAction(FightProcessDBActionData currentFightProcessAction, CancellationToken token)
-        {
-            await _dBRoot.WriteFightProcessAction(currentFightProcessAction.Counter, currentFightProcessAction.TurnNumber, currentFightProcessAction.IsPlayersAction, currentFightProcessAction.Action_target,
-                currentFightProcessAction.Action_type, currentFightProcessAction.Action_subtype, token);
+        // private async UniTask WriteFightProcessAction(FightProcessDBActionData currentFightProcessAction, CancellationToken token)
+        // {
+        //     await _dBRoot.WriteFightProcessAction(currentFightProcessAction.Counter, currentFightProcessAction.TurnNumber, currentFightProcessAction.IsPlayersAction, currentFightProcessAction.Action_target,
+        //         currentFightProcessAction.Action_type, currentFightProcessAction.Action_subtype, token);
 
-            RemoveList(currentFightProcessAction);
-        }
+        //     RemoveList(currentFightProcessAction);
+        // }
 
         private async UniTask WriteFightProcessActionBatch(List<FightProcessDBActionData> batchList, CancellationToken token)
         {
@@ -119,7 +136,7 @@ namespace Servers
 
             try
             {
-                Debug.Log(batchList.Count);
+                // Debug.Log(batchList.Count);
                 await _dBRoot.WriteFightProcessActionBatch(batchList, token);
             }
             catch //(Exception ex)
@@ -133,57 +150,56 @@ namespace Servers
             }
             finally
             {
-
                 _countBatchInProcess--;
             }
         }
 
         private void EnqueueQueue(FightProcessDBActionData fightProcessDBActionData)
         {
-            if (_currentTurn < fightProcessDBActionData.TurnNumber)
-            {
-                List<FightProcessDBActionData> batchList = new List<FightProcessDBActionData>();
+            // if (_currentTurn < fightProcessDBActionData.TurnNumber)
+            // {
+            //     List<FightProcessDBActionData> batchList = new List<FightProcessDBActionData>();
 
-                while (_queueFightProcessActions.Count > 0)
-                {
-                    batchList.Add(_queueFightProcessActions.Dequeue());
-                }
+            //     while (_queueFightProcessActions.Count > 0)
+            //     {
+            //         batchList.Add(_queueFightProcessActions.Dequeue());
+            //     }
 
-                WriteFightProcessActionBatch(batchList, _gameFieldToken).Forget();
+            //     WriteFightProcessActionBatch(batchList, _gameFieldToken).Forget();
 
-                _currentTurn = fightProcessDBActionData.TurnNumber;
-            }
+            //     _currentTurn = fightProcessDBActionData.TurnNumber;
+            // }
 
             _queueFightProcessActions.Enqueue(fightProcessDBActionData);
 
-            Log("Добавление ОЧЕРЕДИ");
+            // Log("Добавление ОЧЕРЕДИ");
         }
 
-        private FightProcessDBActionData DequeueQueue()
-        {
-            Log("Удаление ОЧЕРЕДИ");
+        // private FightProcessDBActionData DequeueQueue()
+        // {
+        //     // Log("Удаление ОЧЕРЕДИ");
 
-            return _queueFightProcessActions.Dequeue();
-        }
+        //     return _queueFightProcessActions.Dequeue();
+        // }
 
-        private void AddList(FightProcessDBActionData fightProcessDBActionData)
-        {
-            _datasInProcess.Add(fightProcessDBActionData);
+        // private void AddList(FightProcessDBActionData fightProcessDBActionData)
+        // {
+        //     _datasInProcess.Add(fightProcessDBActionData);
 
-            Log("Добавление LIST");
-        }
+        //     Log("Добавление LIST");
+        // }
 
-        private void RemoveList(FightProcessDBActionData fightProcessDBActionData)
-        {
-            _datasInProcess.Remove(fightProcessDBActionData);
+        // private void RemoveList(FightProcessDBActionData fightProcessDBActionData)
+        // {
+        //     _datasInProcess.Remove(fightProcessDBActionData);
 
-            Log("Удаление LIST");
-        }
+        //     // Log("Удаление LIST");
+        // }
 
-        private void Log(string startLogText)
-        {
-            Debug.Log($"{startLogText}. ОЧЕРЕДЬ: {_queueFightProcessActions.Count} LIST: {_datasInProcess.Count} currentTurn: {_currentTurn} _countBatchInProcess: {_countBatchInProcess}");
-        }
+        // private void Log(string startLogText)
+        // {
+        //     Debug.Log($"{startLogText}. ОЧЕРЕДЬ: {_queueFightProcessActions.Count} LIST: {_datasInProcess.Count} currentTurn: {_currentTurn} _countBatchInProcess: {_countBatchInProcess}");
+        // }
 
         // private void AddInTurnList(FightProcessDBActionData fightProcessDBActionData)
         // {

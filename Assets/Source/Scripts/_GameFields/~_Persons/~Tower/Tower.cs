@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cards;
+using Cards.Effects;
 using Cards.Views;
 using Cysharp.Threading.Tasks;
 using GameFields.Persons.ConfirmableNumbersView;
@@ -123,7 +124,7 @@ namespace GameFields.Persons.Towers
 
         private async UniTask CreatingCopyCard(Action<Card> insertedCardCallback, CancellationToken token)
         {
-            CardName cardName = _towerSeat.Card.CardName;
+            EffectType cardName = _towerSeat.Card.EffectType;
 
             Card createdCard = _cardCreator.CreateCard(cardName, _rectTransform);
 

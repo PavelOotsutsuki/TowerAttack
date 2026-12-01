@@ -1,21 +1,51 @@
+using System;
 using System.Threading;
+using Tools.Utils;
+using UnityEngine;
 
 namespace GameFields
 {
-    public class TurnToken
+    public class TurnToken : IDisposable
     {
+        private readonly CancellationToken _fightToken;
         private CancellationTokenSource _turnCTS;
 
-        public TurnToken()
-        { }
+        private bool _isDisposed;
 
-        public void SetTokenSource(CancellationTokenSource turnCTS)
+        public TurnToken(CancellationToken fightToken)
         {
-            _turnCTS?.Cancel();
-            _turnCTS?.Dispose();
-            _turnCTS = null;
+            _fightToken = fightToken;
 
-            _turnCTS = turnCTS;
+            _turnCTS = null;
+        }
+
+        public void CreateNewTurnToken()
+        {
+            if (_isDisposed)
+                throw new Exception($"Object Disposed: {GetType().Name}");
+
+            Utils.DestroyCTS(ref _turnCTS);
+
+            _turnCTS = CancellationTokenSource.CreateLinkedTokenSource(_fightToken);
+        }
+
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+            Debug.Log($"Dispose: {GetType().Name}()");
+
+            Utils.DestroyCTS(ref _turnCTS);
+        }
+
+        ~TurnToken()
+        {
+            Debug.Log($"Destructor: {GetType().Name}()");
         }
 
         public CancellationToken Token => _turnCTS.Token;

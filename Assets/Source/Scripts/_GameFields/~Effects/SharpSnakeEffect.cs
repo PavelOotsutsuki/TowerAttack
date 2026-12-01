@@ -3,10 +3,8 @@ using System.Linq;
 using Cards;
 using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
-using GameFields.InformationLabels;
 using GameFields.Persons;
 using GameFields.Persons.LookCardMenues;
-using Tools.UI;
 
 namespace GameFields.Effects
 {
@@ -15,20 +13,18 @@ namespace GameFields.Effects
         private const string EnemyMessage = "Соперник смотрит ваши карты...";
         private const string PlayerMessage = "Карты противника";
 
-        private readonly Person _activePerson;
-        private readonly Person _deactivePerson;
-        private readonly CardLocationViewRoot _cardLocationViewRoot;
-        private readonly InformationLabel _informationLabel;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private Person _activePerson; // readonly
+        private Person _deactivePerson; // readonly
+        private CardLocationViewRoot _cardLocationViewRoot; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public SharpSnakeEffect(Person deactivePerson, CardLocationViewRoot cardLocationViewRoot,
-            InformationLabel informationLabel, ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
+            ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
         {
             _activePerson = data.ActivePerson;
             _deactivePerson = deactivePerson;
 
             _cardLocationViewRoot = cardLocationViewRoot;
-            _informationLabel = informationLabel;
             _typesRoot = typesRoot;
 
             Play();
@@ -36,6 +32,15 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(SharpSnakeEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _deactivePerson = null;
+            _cardLocationViewRoot = null;
+            _typesRoot = null;
+        }
 
         //public override void End()
         //{
@@ -47,9 +52,6 @@ namespace GameFields.Effects
         protected override async UniTask OnPlaying()
         {
             //_deactivePerson.ActivateSharpSnakeEffect(CompleteEffect);
-            //yield return new WaitUntil(() => _isEffectComplete);
-            //ViewType hand = _activePerson is Player ? ViewType.HandAI : ViewType.HandPlayer;
-            //ViewType hand = ViewTransitTypeConverter.GetPersonHandViewType(_activePerson, false);
             ViewType handView = _typesRoot.GetPersonTypes(_deactivePerson).Hand.ViewType;
 
             IEnumerable<Card> cards = _cardLocationViewRoot.GetAllCards(handView);

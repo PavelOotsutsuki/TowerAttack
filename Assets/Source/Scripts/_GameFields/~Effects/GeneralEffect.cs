@@ -7,7 +7,7 @@ namespace GameFields.Effects
     public class GeneralEffect : Effect
     {
         private const int CountNumbers = 4;
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
         public GeneralEffect(EffectData data) : base(data)
         {
@@ -24,6 +24,12 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Генерала закончен");
         //}
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+        }
 
         protected override async UniTask OnPlaying()
         {

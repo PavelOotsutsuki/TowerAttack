@@ -5,10 +5,11 @@ using GameFields.Persons.SelectMenues;
 using ModestTree;
 using Servers;
 using Tools.Settings;
+using UnityEngine;
 
 namespace GameFields.Persons.ConfirmableNumbersView
 {
-    public class ConfirmableNumbers : INumbersStateWatcher
+    public class ConfirmableNumbers : INumbersStateWatcher, IDisposable
     {
         private readonly SelectNumbersList _attackedNumbers;
         private readonly SelectNumbersList _choicedNumbers;
@@ -34,11 +35,26 @@ namespace GameFields.Persons.ConfirmableNumbersView
             _allNumbers = GameSettings.DefaultCardNumbers;
         }
 
-        ~ConfirmableNumbers()
+        private bool _isDisposed = false;
+        public void Dispose()
         {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
             _attackedNumbers.OnChanged -= ActionOnChanged;
             _choicedNumbers.OnChanged -= ActionOnChanged;
             _cursedNumbers.OnChanged -= ActionOnChanged;
+            Clear();
+            Debug.Log($"Dispose: {GetType().Name}");
+        }
+
+        ~ConfirmableNumbers()
+        {
+            Debug.Log("Destructor: ConfirmableNumbers()");
         }
 
         public event Action OnChanged;

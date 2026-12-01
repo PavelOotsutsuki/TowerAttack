@@ -10,9 +10,9 @@ namespace GameFields.Effects
         private const int StartValue = 1;
         private const int UpgradeCount = 1;
 
-        private readonly Person _activePerson;
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly BrothersEffectHandlerRoot _brothersEffectHandlerRoot;
+        private Person _activePerson; // readonly
+        private IDrawCardManager _drawCardManager; // readonly
+        private BrothersEffectHandlerRoot _brothersEffectHandlerRoot; // readonly
 
         public BigBrotherEffect(BrothersEffectHandlerRoot brothersEffectHandlerRoot, EffectData data)
             : base(data)
@@ -25,6 +25,16 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(BigBrotherEffect);
+        
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _drawCardManager = null;
+            _brothersEffectHandlerRoot = null;
+        }
+
 
         //public override void End()
         //{

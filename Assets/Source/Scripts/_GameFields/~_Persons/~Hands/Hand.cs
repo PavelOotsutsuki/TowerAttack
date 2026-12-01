@@ -171,7 +171,7 @@ namespace GameFields.Persons.Hands
 
             _ruleController.TryRenameFeature(card);
 
-            if (card.IsCurse)
+            if (card.IsCursed)
             {
                 _curseEffectHandler.Activate(card);
                 _handCursedCards.Add(card);

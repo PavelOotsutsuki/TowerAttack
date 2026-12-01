@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
@@ -10,14 +9,15 @@ using UnityEngine;
 
 namespace GameFields
 {
-    internal class FightStepsController
+    internal class FightStepsController : IDisposable
     {
-        private readonly Queue<IFightStep> _fightSteps;
+        private Queue<IFightStep> _fightSteps; // readonly
         private readonly CancellationToken _gameFieldToken;
 
         private IFightStep _currentStep;
         private bool _isComplete;
 
+        private bool _isDisposed = false;
         public FightStepsController(StartFight startFight, Fight fight, EndFight endFight, CancellationToken gameFieldToken)
         {
             _isComplete = false;
@@ -30,8 +30,25 @@ namespace GameFields
             _fightSteps.Enqueue(endFight);
         }
 
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogWarning($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+
+            _fightSteps = null; // Не обязательно
+            _currentStep = null;
+        }
+
         public void StartStep()
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             _currentStep = _fightSteps.Dequeue();
 
             Starting(_gameFieldToken).Forget();
@@ -44,10 +61,32 @@ namespace GameFields
                 while (_isComplete == false)
                 {
                     _currentStep.StartStep();
-                    await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: token);
+
+                    if (_currentStep is StartFight startFight)
+                    {
+                        WeakReference weakRef_startFight = new WeakReference(startFight);
+                        await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: token);
+
+                        UniTask.Delay(7000).ContinueWith(() =>
+                        {
+                            GC.Collect();
+
+                            if (weakRef_startFight.IsAlive)
+                                Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
+                            else
+                                Debug.Log("StartFight успешно собран GC.");
+
+                        }).Forget();
+                    }
+                    else
+                    {
+                        await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: token);
+                    }
 
                     NextStep();
                 }
+
+                Dispose();
             }
             catch (OperationCanceledException)
             {
@@ -66,31 +105,5 @@ namespace GameFields
                 _isComplete = true;
             }
         }
-
-        //public void Update()
-        //{
-        //    if (_isComplete)
-        //    {
-        //        return;
-        //    }
-
-        //    if (_currentStep.IsComplete)
-        //    {
-        //        NextStep();
-        //    }
-        //}
-
-        //public void NextStep()
-        //{
-        //    if (_fightSteps.Count > 0)
-        //    {
-        //        _currentStep = _fightSteps.Dequeue();
-        //        _currentStep.StartStep();
-        //    }
-        //    else
-        //    {
-        //        _isComplete = true;
-        //    }
-        //}
     }
 }

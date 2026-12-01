@@ -9,10 +9,10 @@ namespace GameFields.Effects
 {
     public class FoolishMonkEffect : Effect
     {
-        private readonly Person _activePerson;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private Person _activePerson; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public FoolishMonkEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager,
             ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -26,6 +26,16 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(FoolishMonkEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
 
         //public override void End()
         //{

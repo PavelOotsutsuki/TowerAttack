@@ -12,17 +12,14 @@ namespace GameFields.Effects
 {
     public class DoubleEffect : Effect
     {
-        private readonly Func<CardEffectConfigPair,EffectDuration, Effect> _effectCreator;
-        private readonly CardEffectConfigPair _effectConfig;
-        private readonly EffectDuration _effectDuration;
-        //private readonly Action<int> _callback;
+        private Func<CardEffectConfigPair, EffectDuration, Effect> _effectCreator; // readonly
+        private CardEffectConfigPair _effectConfig; // readonly
+        private EffectDuration _effectDuration; // readonly
 
-        //public DoubleEffect(Func<CardEffectConfig, Action<int>, Effect> effectCreator, CardEffectConfig effectConfig,
-        //    Action<int> callback) :
         public DoubleEffect(Func<CardEffectConfigPair, EffectDuration, Effect> effectCreator, CardEffectConfigPair effectConfig,
             SignalBus bus, EffectDuration effectDuration, PersonEffectsHandlerRoot personEffectsHandlerRoot, HistoryRoot historyRoot,
             Person activePerson, CancellationToken token, FightProcessDBManager fightProcessDBManager) : base(new EffectData(bus, effectConfig.CardEffectData,
-                effectDuration, personEffectsHandlerRoot,historyRoot, activePerson, token, fightProcessDBManager, effectConfig.CardEffectConfig.Type), 0f)
+                effectDuration, personEffectsHandlerRoot, historyRoot, activePerson, token, fightProcessDBManager, effectConfig.CardEffectConfig.Type), 0f)
         {
             _effectCreator = effectCreator;
             _effectConfig = effectConfig;
@@ -34,6 +31,15 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(DoubleEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _effectCreator = null;
+            _effectConfig = null;
+            _effectDuration = null;
+        }
+
         protected override async UniTask OnPlaying()
         {
             //Effect effect1 = _effectCreator.Invoke(_effectConfig, _callback);
@@ -41,10 +47,14 @@ namespace GameFields.Effects
 
             await UniTask.WaitUntil(() => effect1.IsComplete, cancellationToken: Token);
 
+            effect1.Dispose();
+
             //Effect effect2 = _effectCreator.Invoke(_effectConfig, _callback);
             Effect effect2 = _effectCreator.Invoke(_effectConfig, _effectDuration);
 
-            await UniTask.WaitUntil(() => effect2.IsComplete,cancellationToken: Token);
+            await UniTask.WaitUntil(() => effect2.IsComplete, cancellationToken: Token);
+
+            effect2.Dispose();
         }
 
         //public override void End()

@@ -129,7 +129,7 @@ namespace GameFields.Persons.EnemyProcessImitations
                     foreach (KeyValuePair<Card, CapabilityProbability> keyValuePair in cardActions)
                     {
                         // Проклятые карты не убираем из выборки
-                        if (keyValuePair.Key.IsCurse)
+                        if (keyValuePair.Key.IsCursed)
                             continue;
 
                         if (keyValuePair.Value.CardCapability == CardCapability.Attack)

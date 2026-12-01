@@ -10,9 +10,9 @@ namespace GameFields.Effects
     {
         private const float StartDuration = 0.5f;
 
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public LastChanceEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager,
              ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -25,6 +25,15 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(LastChanceEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
 
         //public override void End()
         //{

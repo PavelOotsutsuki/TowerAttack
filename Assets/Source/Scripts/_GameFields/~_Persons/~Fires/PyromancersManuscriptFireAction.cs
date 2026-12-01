@@ -1,5 +1,6 @@
 using System.Threading;
 using Cards;
+using Cards.Effects;
 using Cards.Views;
 using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
@@ -46,7 +47,7 @@ namespace GameFields.Persons.Fires
 
         private Card CreateCard(Vector3 worldPosition, Vector3 localScale, Quaternion rotation, Transform parent)
         {
-            Card card = _cardCreator.CreateCard(CardName.Pyromancer, parent);
+            Card card = _cardCreator.CreateCard(EffectType.Pyromancer, parent);
 
             SideType sideType = _actionCardSideType;
 

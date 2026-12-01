@@ -1,49 +1,40 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
-using Cards;
 using Cards.Effects;
 using Cards.Sounds;
-using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
 using GameFields.Histories;
 using GameFields.InformationLabels;
 using GameFields.Persons;
-using GameFields.Persons.Discovers;
 using GameFields.Persons.EffectHandlers;
 using GameFields.Persons.EffectHandlers.Brothers;
-using GameFields.Persons.Fires;
-using GameFields.Persons.LookCardMenues;
-using GameFields.Signals;
 using Servers;
 using UnityEngine;
 using Zenject;
 
 namespace GameFields.Effects
 {
-    public class EffectFactory : IEffectFactory
+    public class EffectFactory : IEffectFactory, IDisposable
     {
-        private readonly IPersonsState _personsState;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly InformationLabel _informationLabel;
-        private readonly CardEffectConfig _voidEffectConfig;
-        private readonly CardTransitManager _cardTransitManager;
-        private readonly VariantCardCreator _variantCardCreator;
-        private readonly BrothersEffectHandlerRoot _brothersEffectHandlerRoot;
-        private readonly SignalBus _bus;
-        private readonly PersonEffectsHandlerRoot _personEffectsHandlerRoot;
-        private readonly DiscardManager _discardManager;
-        private readonly LoseActionsRoot _loseActionsRoot;
-        private readonly CardSoundRoot _cardSoundRoot;
-        private readonly AwakeSoundReproducer _awakeSoundReproducer;
-        private readonly ViewTransitTypesRoot _typesRoot;
-        private readonly HistoryRoot _historyRoot;
+        private IPersonsState _personsState; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private InformationLabel _informationLabel; // readonly
+        private CardEffectConfig _voidEffectConfig; // readonly
+        private CardTransitManager _cardTransitManager; // readonly
+        private VariantCardCreator _variantCardCreator; // readonly
+        private BrothersEffectHandlerRoot _brothersEffectHandlerRoot; // readonly
+        private SignalBus _bus; // readonly
+        private PersonEffectsHandlerRoot _personEffectsHandlerRoot; // readonly
+        private DiscardManager _discardManager; // readonly
+        private LoseActionsRoot _loseActionsRoot; // readonly
+        private CardSoundRoot _cardSoundRoot; // readonly
+        private AwakeSoundReproducer _awakeSoundReproducer; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
+        private HistoryRoot _historyRoot; // readonly
         private readonly CancellationToken _fightToken;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
-        //private Effect _lastEffect;
+        private bool _isDisposed = false;
 
         public EffectFactory(IPersonsState personsState, CardLocationViewRoot viewRoot, InformationLabel informationLabel,
             CardTransitManager cardTransitManager, VariantCardCreator variantCardCreator, BrothersEffectHandlerRoot brothersEffectHandler,
@@ -70,14 +61,43 @@ namespace GameFields.Effects
             _awakeSoundReproducer = new AwakeSoundReproducer(_cardSoundRoot, _viewRoot, typesRoot, _personsState);
 
             _voidEffectConfig = ScriptableObject.CreateInstance<CardEffectConfig>();
-            //_voidEffectConfig = new CardEffectConfig();
-            //_lastEffect = _voidEffect;
-            //_voidEffect = new VoidEffect();
+        }
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+            Debug.Log($"Dispose: {GetType().Name}()");
+
+            _awakeSoundReproducer.Dispose();
+
+            _personsState = null;
+            _viewRoot = null;
+            _informationLabel = null;
+            _voidEffectConfig = null;
+            _cardTransitManager = null;
+            _variantCardCreator = null;
+            _brothersEffectHandlerRoot = null;
+            _bus = null;
+            _personEffectsHandlerRoot = null;
+            _discardManager = null;
+            _loseActionsRoot = null;
+            _cardSoundRoot = null;
+            _awakeSoundReproducer = null;
+            _typesRoot = null;
+            _historyRoot = null;
+            _fightProcessDBManager = null;
         }
 
-        //public Effect Create(CardEffectConfig effectConfig, Action<int> callback)
         public void Create(CardEffectConfigPair cardEffectConfigPair)
         {
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             CardSoundLogic currentCardSoundLogic = cardEffectConfigPair.CardEffectData.CardSoundLogic;
 
             _awakeSoundReproducer.Play(currentCardSoundLogic);
@@ -91,10 +111,6 @@ namespace GameFields.Effects
                 currentEffectConfig = _personsState.Deactive.LastEffect.Type == EffectType.TimeLord ? _voidEffectConfig : _personsState.Deactive.LastEffect;
             }
 
-            //if (effectConfig.Type == EffectType.FateMistress)
-            //{
-            //    currentEffectConfig = PlayVariantEffect(_variantCardCreator.CreateByEffect(effectConfig.Type));
-            //}
             if (_personsState.Active.IsWiseEffectActive)
             {
                 isRememberEffect = false;
@@ -113,13 +129,11 @@ namespace GameFields.Effects
 
             if (_personsState.Active.IsDoubleEffect)
             {
-                //effect = new DoubleEffect(CreateEffect, currentEffectConfig, callback);
                 effect = new DoubleEffect(CreateEffect, cardEffectConfigPairForCreateEffect, _bus, effectDuration, _personEffectsHandlerRoot,
                     _historyRoot, _personsState.Active, _fightToken, _fightProcessDBManager);
             }
             else
             {
-                //effect = CreateEffect(currentEffectConfig, callback);
                 effect = CreateEffect(cardEffectConfigPairForCreateEffect, effectDuration);
             }
 
@@ -127,28 +141,15 @@ namespace GameFields.Effects
 
             PersonEffect personEffect = new PersonEffect(effect, effectDuration, cardEffectConfigPairForSaveInPerson, _fightProcessDBManager,
                 _personsState.Active is IPlayerObject ? true : false);
-            //_personsState.Active.StartEffect(effect, effectConfig);
-            _personsState.Active.StartEffect(personEffect, isRememberEffect);
-            //_lastEffect = effect;
 
-            //return effect;
+            _personsState.Active.StartEffect(personEffect, isRememberEffect);
         }
 
-        //private Effect CreateEffect(CardEffectConfig effectConfig, Action<int> callback)
         private Effect CreateEffect(CardEffectConfigPair cardEffectConfigPair, EffectDuration effectDuration)
         {
-            //return CreateEffect(effectConfig.Type, callback, effectConfig.Duration);
             return CreateEffect(cardEffectConfigPair.CardEffectConfig.Type, cardEffectConfigPair.CardEffectData, effectDuration);
         }
 
-        //private Effect CreateEffect(EffectType effecType, Action<int> callback)
-        //private Effect CreateEffect(EffectType effecType)
-        //{
-        //    //return CreateEffect(effecType, callback, 0);
-        //    return CreateEffect(effecType, 0);
-        //}
-
-        //private Effect CreateEffect(EffectType effecType, Action<int> callback, int duration)
         private Effect CreateEffect(EffectType effectType, CardEffectData data, EffectDuration effectDuration)
         {
             EffectData effectData = new EffectData(_bus, data, effectDuration, _personEffectsHandlerRoot, _historyRoot, _personsState.Active,
@@ -170,7 +171,7 @@ namespace GameFields.Effects
                 EffectType.TimeMistress => new TimeMistressEffect(_viewRoot, _cardTransitManager,
                 _typesRoot, effectData),
                 EffectType.SharpSnake => new SharpSnakeEffect(_personsState.Deactive, _viewRoot,
-                _informationLabel, _typesRoot, effectData),
+                _typesRoot, effectData),
                 EffectType.ImpArmy => new ImpArmyEffect(_personsState.Deactive, effectData),
                 EffectType.CursedMark => new VoidEffect(effectData), // Нельзя разыграть, мб стоит выдать экспшн
                 EffectType.RushingMailman => new RushingMailmanEffect(effectData),
@@ -179,7 +180,7 @@ namespace GameFields.Effects
                 _typesRoot, effectData),
                 EffectType.RedGnome => new RedGnomeEffect(effectData),
                 EffectType.TimeChild => new TimeChildEffect(_viewRoot, _cardTransitManager, _typesRoot, effectData),
-                EffectType.Undergrounder => new UndergrounderEffect(_viewRoot, _informationLabel, effectData),
+                EffectType.Undergrounder => new UndergrounderEffect(_viewRoot, effectData),
                 EffectType.RobinGood => new RobinGoodEffect(_personsState.Deactive, _viewRoot, effectData),
                 EffectType.General => new GeneralEffect(effectData),
                 EffectType.FateMistress => new FateMistressEffect(_variantCardCreator, CreateEffect, effectType, effectData),
@@ -212,7 +213,7 @@ namespace GameFields.Effects
                 EffectType.HungryOgre_HighProfileCrime => new HungryOgre_HighProfileCrimeEffect(_personsState.Deactive, effectData),
                 EffectType.Sharper => new SharperEffect(_viewRoot, _cardTransitManager, _typesRoot, effectData),
                 EffectType.Gunner => new GunnerEffect(_personsState.Deactive, _viewRoot, _cardTransitManager,
-                _cardSoundRoot, _informationLabel, _typesRoot, effectData),
+                _cardSoundRoot, _typesRoot, effectData),
                 EffectType.WhiteGnome => new WhiteGnomeEffect(effectData),
                 EffectType.MiddleBrother => new MiddleBrotherEffect(_brothersEffectHandlerRoot, effectData),
                 EffectType.DeadOgre => new DeadOgreEffect(_personsState.Deactive, effectData),
@@ -241,28 +242,7 @@ namespace GameFields.Effects
                 _ => throw new NullReferenceException("Effect is not founded")
             };
 
-            //callback.Invoke(effect.Duration);
             return effect;
         }
-
-
-
-        //private CardEffectConfig PlayVariantEffect(IReadOnlyList<VariantCard> variantCards)
-        //{
-        //    DiscoverResult discoverResult = new DiscoverResult();
-        //    _personsState.Active.DiscoverCards(variantCards, "Выберите эффект", discoverResult);
-
-        //    return WaitingUntilCreateEffect(discoverResult);
-        //}
-
-        //private CardEffectConfig WaitingUntilCreateEffect(DiscoverResult discoverResult)
-        //{
-        //    UniTask.WaitUntil(() => discoverResult.IsComplete);
-
-        //    VariantCard variantCard = (VariantCard)discoverResult.Result;
-        //    CardEffectConfig effectConfig = variantCard.EffectConfig;
-
-        //    return effectConfig;
-        //}
     }
 }

@@ -1,21 +1,12 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+using System;
 
-namespace GameFields
+namespace GameFields.Effects
 {
-    public class PyromancersManuscriptEffect : MonoBehaviour
+    public class PyromancersManuscriptEffect : VoidEffect
     {
-        // Start is called before the first frame update
-        void Start()
+        public PyromancersManuscriptEffect(EffectData data) : base(data)
         {
-        
-        }
-
-        // Update is called once per frame
-        void Update()
-        {
-        
+            throw new NotImplementedException("Эффект PyromancersManuscriptEffect не существует");
         }
     }
 }

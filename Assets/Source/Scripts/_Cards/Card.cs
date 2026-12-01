@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Cards.AiLogics;
 using Cards.Animations;
 using Cards.Animations.Curses;
 using Cards.Animations.Fires;
@@ -58,7 +59,7 @@ namespace Cards
         public SideType CurrentSide => _cardPaper.CurrentSide;
         public CardCapability CardCapability => _config.CardCapability;
         public CardPersonType CardPersonType => _config.CardPersonType; // ДЛЯ ТЕСТА. В ИГРЕ НЕ НУЖНО ПОКА
-        public CardName CardName => _config.CardName;
+        public EffectType EffectType => _config.Effect.Type;
         public ICardEffectConfig EffectConfig => _config.Effect;
         public bool IsVisibleByPlayer
         {
@@ -75,13 +76,14 @@ namespace Cards
         }
         //public string Name => _config.CardViewConfig.Name;
 
-        public bool IsCurse => _cardSpriteModeManager.IsCurse;
+        public bool IsCursed => _cardSpriteModeManager.IsCursed;
         public bool IsLuckyHorseshoe => _config.Effect.Type == EffectType.LuckyHorseshoe;
         public bool IsFired => _cardPaper.IsFired;
         public bool IsPyromancersManuscript => _config.Effect.Type == EffectType.PyromancersManuscript;
         public CancellationToken CardToken => _cardCTS.Token;
         public Guid GUID => _cardGlobalGuid;
-        public string LogID => _cardGlobalGuid.ToString();
+        public string LogID => $"{_cardGlobalGuid.ToString()} + ({_configSO.CardViewConfig.Number.ToString()})";
+        public CardDataForAiLogic CardDataForAiLogic => new CardDataForAiLogic(CardCapability, EffectType, IsCursed);
 
         internal void Init(IEffectFactory effectFactory, CardViewService cardViewService,
             ICardDragAndDropHandler cardDragAndDropHandler, CurseAnimator curseAnimator,
@@ -175,7 +177,7 @@ namespace Cards
 
         public void SetCurseMode()
         {
-            if (IsCurse)
+            if (IsCursed)
                 return;
 
             _cardSpriteModeManager.SetCurseMode();

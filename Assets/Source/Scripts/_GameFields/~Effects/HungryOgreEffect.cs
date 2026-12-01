@@ -12,7 +12,6 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(HungryOgreEffect);
 
-
         //public override void End()
         //{
         //    base.End();

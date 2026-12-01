@@ -10,9 +10,9 @@ namespace GameFields.Effects
         private const int StartValue = 1;
         private const int UpgradeCount = 1;
 
-        private readonly Person _activePerson;
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly BrothersEffectHandlerRoot _brothersEffectHandlerRoot;
+        private Person _activePerson; // readonly
+        private IDrawCardManager _drawCardManager; // readonly
+        private BrothersEffectHandlerRoot _brothersEffectHandlerRoot; // readonly
 
         public LittleBrotherEffect(BrothersEffectHandlerRoot brothersEffectHandlerRoot, EffectData data)
             : base(data)
@@ -26,6 +26,15 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(LittleBrotherEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _drawCardManager = null;
+            _brothersEffectHandlerRoot = null;
+        }
+
         //public override void End()
         //{
         //    base.End();
@@ -35,15 +44,13 @@ namespace GameFields.Effects
 
         protected override async UniTask OnPlaying()
         {
-            //_activePerson.ChoiceActivate("Выбрано:", 3);
             bool isDraw = false;
             int countCards = _activePerson.BrothersCounter;
             _drawCardManager.DrawCards(StartValue + countCards, Token, () => isDraw = true);
-            //_activePerson.ChoiceActivate(4, EndPlayingCallback, RestrictionType.Consecutive);
+
             await UniTask.WaitUntil(() => isDraw, cancellationToken: Token);
 
             _brothersEffectHandlerRoot.Upgrade(UpgradeCount);
-            //_deactivePerson.AttackDeactivate();
         }
     }
 }

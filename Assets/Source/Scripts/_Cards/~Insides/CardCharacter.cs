@@ -70,7 +70,7 @@ namespace Cards.Insides
         {
             DateTime now = DateTime.Now;
 
-            Debug.Log("(DateTime.Now - _lastActivate.Value).Milliseconds: " + (now - _lastActivate.Value).TotalMilliseconds);
+            // Debug.Log("(DateTime.Now - _lastActivate.Value).Milliseconds: " + (now - _lastActivate.Value).TotalMilliseconds);
 
             return _lastActivate == null ? true : (now - _lastActivate.Value).TotalMilliseconds > 200;
         }

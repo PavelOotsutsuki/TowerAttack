@@ -10,7 +10,7 @@ namespace GameFields.Effects
 {
     public class JusticeBull_SmallerOnesArmyEffect : JusticeBullVariantEffect
     {
-        private readonly Person _deactivePerson;
+        private Person _deactivePerson; // readonly
 
         public JusticeBull_SmallerOnesArmyEffect(Person deactivePerson, InformationLabel informationLabel,
             Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectData data) :
@@ -23,6 +23,12 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(JusticeBull_SmallerOnesArmyEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _deactivePerson = null;
+        }
         //public override void End()
         //{
         //    base.End();

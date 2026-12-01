@@ -13,6 +13,8 @@ using GameFields.Persons.LookCardMenues;
 using GameFields.Persons.ConfirmableNumbersView;
 using System.Threading;
 using Servers;
+using UnityEngine;
+using System.Reflection;
 
 namespace GameFields.Persons
 {
@@ -24,6 +26,8 @@ namespace GameFields.Persons
         private readonly StartTurnDrawEnemyAICreator _startTurnDrawEnemyAICreator;
         private readonly EnemySkipTurnViewCreator _enemySkipTurnViewCreator;
         private readonly HandAI _handEnemy;
+
+        private bool _isDisposed = false;
 
         public EnemyAI(InteractionActivator interactionActivator, EnemyDragAndDropImitationCreator enemyDragAndDropImitationCreator, CardPlayingZone cardPlayingZone,
             Tower tower, DrawCardRoot drawCardRoot, DiscoverAI discoverImitation, StartTurnDrawEnemyAICreator startTurnDrawEnemyAICreator, SignalBus bus,
@@ -46,9 +50,25 @@ namespace GameFields.Persons
             Bus.Subscribe<PushStepSignalEnemyAI>(StartAttack);
         }
 
+        public override void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+            Debug.Log($"Dispose: {GetType().Name}()");
+            base.Dispose();
+
+            Bus.Unsubscribe<PushStepSignalEnemyAI>(StartAttack);
+            // Bus = null;
+        }
+
         ~EnemyAI()
         {
-            Bus.Unsubscribe<PushStepSignalEnemyAI>(StartAttack);
+            Debug.Log($"Destructor: {GetType().Name}()");
         }
 
         public override void StartAction(ICompletable completable)

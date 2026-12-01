@@ -13,7 +13,6 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(HungryOgre_HighProfileCrimeEffect);
 
-
         //public override void End()
         //{
         //    base.End();

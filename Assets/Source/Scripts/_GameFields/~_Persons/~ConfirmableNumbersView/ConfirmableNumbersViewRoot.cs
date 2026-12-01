@@ -28,6 +28,8 @@ namespace GameFields.Persons.ConfirmableNumbersView
         private CancellationToken _fightToken;
         //private Coroutine _deactivateCoroutine = null;
         //private Coroutine _activateCoroutine = null;
+        private WeakReference _weakRef_EnemyConfirmableNumbers;
+        private WeakReference _weakRef_PlayerConfirmableNumbers;
 
         public bool? IsActive { get; private set; } = null;
 
@@ -44,6 +46,9 @@ namespace GameFields.Persons.ConfirmableNumbersView
 
             _enemyConfirmableNumbers.OnChanged += SetTextByEnemy;
             _playerConfirmableNumbers.OnChanged += SetTextByPlayer;
+
+            _weakRef_EnemyConfirmableNumbers = new WeakReference(_enemyConfirmableNumbers);
+            _weakRef_PlayerConfirmableNumbers = new WeakReference(_playerConfirmableNumbers);
 
             gameObject.SetActive(false);
         }
@@ -121,12 +126,36 @@ namespace GameFields.Persons.ConfirmableNumbersView
                 stringBuilder.Append(number.ToString());
                 isFirst = false;
             }
-        }    
+        }
 
         private void OnDestroy()
         {
             _enemyConfirmableNumbers.OnChanged -= SetTextByEnemy;
             _playerConfirmableNumbers.OnChanged -= SetTextByPlayer;
+
+            Utils.DestroyCTS(ref _activateCTS);
+            Utils.DestroyCTS(ref _deactivateCTS);
+
+            _enemyConfirmableNumbers.Dispose();
+            _playerConfirmableNumbers.Dispose();
+
+            _enemyConfirmableNumbers = null;
+            _playerConfirmableNumbers = null;
+
+            UniTask.Delay(2000).ContinueWith(() =>
+            {
+                GC.Collect();
+
+                if (_weakRef_PlayerConfirmableNumbers.IsAlive)
+                    Debug.LogError("PlayerConfirmableNumbers всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("PlayerConfirmableNumbers успешно собран GC.");
+
+                if (_weakRef_EnemyConfirmableNumbers.IsAlive)
+                    Debug.LogError("EnemyConfirmableNumbers всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("EnemyConfirmableNumbers успешно собран GC.");
+            }).Forget();
         }
 
         //private void OnDisable()

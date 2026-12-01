@@ -10,7 +10,7 @@ namespace GameFields.Effects
 {
     public class JusticeBull_BigOnesArmyEffect : JusticeBullVariantEffect
     {
-        private readonly Person _deactivePerson;
+        private Person _deactivePerson; // readonly
 
         public JusticeBull_BigOnesArmyEffect(Person deactivePerson, InformationLabel informationLabel,
             Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectData data) :
@@ -29,7 +29,12 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Быка правосудия(1.1) закончен");
         //}
+        public override void Dispose()
+        {
+            base.Dispose();
 
+            _deactivePerson = null;
+        }
         protected override bool IsTrueChoice()
         {
             int fromNumber = 26;

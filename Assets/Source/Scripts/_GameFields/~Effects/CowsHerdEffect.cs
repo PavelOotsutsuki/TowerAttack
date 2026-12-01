@@ -10,8 +10,8 @@ namespace GameFields.Effects
         private const int DefaultValueAttack = 2;
         private const int BonusByEffect = 1;
 
-        private readonly Person _activePerson;
-        private readonly CardLocationViewRoot _viewRoot;
+        private Person _activePerson; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
 
         public CowsHerdEffect(CardLocationViewRoot viewRoot, EffectData data) : base(data)
         {
@@ -29,6 +29,14 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Стадо коров закончен");
         //}
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _viewRoot = null;
+        }
 
         protected override async UniTask OnPlaying()
         {

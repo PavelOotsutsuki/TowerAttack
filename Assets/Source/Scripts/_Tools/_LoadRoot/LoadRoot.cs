@@ -1,30 +1,40 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Tools.Loads
 {
-    public class LoadRoot : MonoBehaviour/*, IWorkable*/, IAutomaticFillComponents
+    public class LoadRoot : MonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private LoadPanel _loadPanel;
         [SerializeField] private LoadText _loadText;
 
-        private readonly List<LoadSession> _currentSessions = new List<LoadSession>();
+        private List<LoadSession> _currentSessions = new List<LoadSession>(); // readonly
+
+        private bool _isInit = false;
 
         public bool? IsActive { get; private set; } = null;
 
         public void Init()
         {
+            if (_isInit)
+                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
+
+            _isInit = true;
+
             _loadPanel.Init();
             _loadText.Init();
         }
 
         public void AddSession(LoadSession loadSession)
         {
+            if (_isInit == false)
+                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+
             _currentSessions.Add(loadSession);
 
             Activate();
@@ -61,6 +71,15 @@ namespace Tools.Loads
 
             _loadPanel.Deactivate();
             _loadText.Deactivate();
+        }
+
+        private void OnDestroy()
+        {
+            _loadPanel = null;
+            _loadText = null;
+
+            _currentSessions.Clear();
+            _currentSessions = null;
         }
 
         #region AutomaticFillComponents

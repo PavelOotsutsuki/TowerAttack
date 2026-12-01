@@ -12,13 +12,12 @@ namespace GameFields.Effects
         private const string TrueChoiceMessage = "ВЕРНО";
         private const string FalseChoiceMessage = "НЕВЕРНО";
 
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
-        private readonly InformationLabel _informationLabel;
-        private readonly Func<EffectType, CardEffectData, EffectDuration, Effect> _effectCreator;
-        private readonly CardEffectData _cardEffectData;
-        private readonly EffectDuration _effectDuration;
-        //private readonly Action<int> _callback;
+        private InformationLabel _informationLabel; // readonly
+        private Func<EffectType, CardEffectData, EffectDuration, Effect> _effectCreator; // readonly
+        private CardEffectData _cardEffectData; // readonly
+        private EffectDuration _effectDuration; // readonly
 
         public FallenGuardianVariantEffect(InformationLabel informationLabel,
             Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectData data)
@@ -28,7 +27,6 @@ namespace GameFields.Effects
             _effectCreator = effectCreator;
             _cardEffectData = data.CardEffectData;
             _effectDuration = data.EffectDuration;
-            //_callback = callback;
             _activePerson = data.ActivePerson;
         }
 
@@ -38,6 +36,16 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект ВАРИАНТ Падшего Хранителя закончен");
         //}
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _informationLabel = null;
+            _effectCreator = null;
+            _cardEffectData = null;
+            _effectDuration = null;
+        }
 
         protected abstract bool IsTrueChoice();
 
@@ -71,6 +79,8 @@ namespace GameFields.Effects
             _activePerson.ActivateFallenGuardianEffect();
 
             await UniTask.WaitUntil(() => choiceEffect.IsComplete, cancellationToken: Token);
+
+            choiceEffect.Dispose();
         }
     }
 }

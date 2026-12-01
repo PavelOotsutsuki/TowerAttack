@@ -12,24 +12,31 @@ namespace GameFields.Effects
         private const string TrueChoiceMessage = "ВЕРНО";
         private const string FalseChoiceMessage = "НЕВЕРНО";
 
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
+        private InformationLabel _informationLabel; // readonly
+        private Func<EffectType, CardEffectData, EffectDuration, Effect> _effectCreator; // readonly
+        private CardEffectData _cardEffectData; // readonly
+        private EffectDuration _effectDuration; // readonly
 
-        private readonly InformationLabel _informationLabel;
-        private readonly Func<EffectType, CardEffectData, EffectDuration, Effect> _effectCreator;
-        private readonly CardEffectData _cardEffectData;
-        private readonly EffectDuration _effectDuration;
-        //private readonly Action<int> _callback;
-
-        public JusticeBullVariantEffect(InformationLabel informationLabel,
-            Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectData data)
+        public JusticeBullVariantEffect(InformationLabel informationLabel, Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectData data)
             : base(data, 0f)
         {
             _informationLabel = informationLabel;
             _effectCreator = effectCreator;
             _cardEffectData = data.CardEffectData;
             _effectDuration = data.EffectDuration;
-            //_callback = callback;
             _activePerson = data.ActivePerson;
+        }
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _informationLabel = null;
+            _effectCreator = null;
+            _cardEffectData = null;
+            _effectDuration = null;
         }
 
         //public override void End()
@@ -70,6 +77,8 @@ namespace GameFields.Effects
             _activePerson.ActivateJusticeBullEffect();
 
             await UniTask.WaitUntil(() => choiceEffect.IsComplete, cancellationToken: Token);
+
+            choiceEffect.Dispose();
         }
     }
 }

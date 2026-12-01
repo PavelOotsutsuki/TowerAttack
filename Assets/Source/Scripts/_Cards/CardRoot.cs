@@ -75,7 +75,7 @@ namespace Cards
             {
                 StartCards startCards = new StartCards(_startCardsType);
 
-                foreach (CardName cardName in startCards.StartCardNames)
+                foreach (EffectType cardName in startCards.StartCardNames)
                 {
                     await CreateCard(cardName, transform, _fightToken);
                 }
@@ -84,11 +84,24 @@ namespace Cards
             }
             else
             {
+                GetFightCardsDataDTO[] fightCardsData = await _dBRoot.GetFightCardsData(_fightToken);
 
+                if (fightCardsData.Length <= 0)
+                    throw new Exception("Не найдено карт в БД");
+
+                foreach (GetFightCardsDataDTO cardData in fightCardsData)
+                {
+                    CreateCard(cardData, transform, _fightToken).Forget();
+                }
             }
         }
 
-        public Card CreateCard(CardName cardName, Transform parent)
+        public async UniTask<Card> CreateCard(GetFightCardsDataDTO cardData, Transform parent, CancellationToken token)
+        {
+            return null;
+        }
+
+        public Card CreateCard(EffectType cardName, Transform parent)
         {
             Card createdCard = _cardCreator.CreateInstantly(cardName, parent);
             createdCard.Init(_effectFactory, _cardViewService, _cardDragAndDropHandler, _curseAnimator,
@@ -105,7 +118,7 @@ namespace Cards
             return createdCard;
         }
 
-        public async UniTask<Card> CreateCard(CardName cardName, Transform parent, CancellationToken token)
+        public async UniTask<Card> CreateCard(EffectType cardName, Transform parent, CancellationToken token)
         {
             Card createdCard = _cardCreator.CreateInstantly(cardName, parent);
 
@@ -113,8 +126,8 @@ namespace Cards
             {
                 string baseUrl = _cardCreator.GetAudioUrl(cardName);
 
-                AudioClip[] clips = await _audioLoader.GetClipsAsync(new StringIntPair {key = baseUrl, value = -1}, token);
-                Sprite icon = await _imageLoader.GetImageAsync(baseUrl, token);  
+                AudioClip[] clips = await _audioLoader.GetClipsAsync(new StringIntPair { key = baseUrl, value = -1 }, token);
+                Sprite icon = await _imageLoader.GetImageAsync(baseUrl, token);
 
                 CardSoundConfigDB cardSoundConfigDB = new CardSoundConfigDB(clips);
                 CardViewConfigDB cardViewConfigDB = new CardViewConfigDB(icon);

@@ -7,7 +7,7 @@ namespace GameFields.Effects
     {
         private const int UpgradeCount = 2;
 
-        private readonly Person _activePerson;
+        private Person _activePerson; // readonly
 
         public BrothersMotherEffect(EffectData data) : base(data)
         {
@@ -24,6 +24,13 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Матери братьев закончен");
         //}
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+        }
 
         protected override UniTask OnPlaying()
         {

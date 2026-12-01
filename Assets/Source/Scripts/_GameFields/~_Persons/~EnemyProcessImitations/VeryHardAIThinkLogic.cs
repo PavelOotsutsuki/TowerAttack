@@ -19,6 +19,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 using GameFields.Persons.EffectHandlers.FatesInevitabilities;
 using GameFields.Persons.EffectHandlers.Scarecrows;
+using Cards.AiLogics;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
@@ -46,7 +47,7 @@ namespace GameFields.Persons.EnemyProcessImitations
         private readonly IEffectHandlerActiveWatcher _scarecrowEffectHandlerEnemy;
 
         private bool _isScarecrowMode = false; // Если чучело разыграно, мы наоборот хотим разыграть карту которая наименее полезна. И мы всегда разыгрываем карту!
-        private Card _workCard;
+        private EffectType _workCardEffectType;
 
         public VeryHardAIThinkLogic(ICardWatcher cardWatcher, ICardView deck, ConfirmableNumbers confirmableNumbersEnemy,
             GnomeEffectHandler gnomeEffectHandler, ICardDropPlace cardPlayingZone, ICardView handEnemy, FireEffectHandler fireEffectHandlerEnemy,
@@ -80,9 +81,9 @@ namespace GameFields.Persons.EnemyProcessImitations
         private int MaxGnomeCards => _cardWatcher.Cards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count();
         private int PlayedGnomeCards => _discardPile.AllCards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count()
                 + _fireRoot.AllCards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count();
-        private bool IsHasExtraGnomeInHand => _handEnemy.AllCards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count() > (_workCard.CardName == CardName.TimeLord ? 0 : 1);
+        private bool IsHasExtraGnomeInHand => _handEnemy.AllCards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count() > (_workCardEffectType == EffectType.TimeLord ? 0 : 1);
 
-        private bool IsDoubleEffect => _tableEnemy.AllCards.Select(c => c.CardName).Contains(CardName.Schemer) || _tablePlayer.AllCards.Select(c => c.CardName).Contains(CardName.Schemer);
+        private bool IsDoubleEffect => _tableEnemy.AllCards.Select(c => c.EffectType).Contains(EffectType.Schemer) || _tablePlayer.AllCards.Select(c => c.EffectType).Contains(EffectType.Schemer);
         private int DoubleEffectFactor => IsDoubleEffect ? 2 : 1;
         //private int _power;
         //public int Power
@@ -100,13 +101,17 @@ namespace GameFields.Persons.EnemyProcessImitations
         //}
         private IReadOnlyList<CardCapability> _currentFlags;
 
-
         public CapabilityProbability FindActionType(Card workCard)
         {
-            _isScarecrowMode = false;
-            _workCard = workCard;
+            return FindActionType(workCard.CardDataForAiLogic);
+        }
 
-            CardCapability cardCapability = workCard.CardCapability;
+        public CapabilityProbability FindActionType(CardDataForAiLogic cardDataForAiLogic)
+        {
+            _isScarecrowMode = false;
+            _workCardEffectType = cardDataForAiLogic.EffectType;
+
+            CardCapability cardCapability = cardDataForAiLogic.CardCapability;
 
             //List<CardCapability> testflags = Utils.GetFlags(cardCapability & (CardCapability.Play |
             //    CardCapability.GnomeForging | CardCapability.HandTransfer));
@@ -132,7 +137,7 @@ namespace GameFields.Persons.EnemyProcessImitations
             //    }
             //}
             if (flags.Count <= 0)
-                throw new System.Exception("Ошибка задания флага. Вернулся пустой список");
+                throw new Exception("Ошибка задания флага. Вернулся пустой список");
 
             // Если 1 номер остался, то атакуем конечно же
             if (flags.Contains(CardCapability.Attack))
@@ -153,16 +158,16 @@ namespace GameFields.Persons.EnemyProcessImitations
 
             _currentFlags = flags;
 
-            CapabilityProbability capabilityProbability = FindCapabilityByEffect(workCard.EffectConfig.Type, flags);
+            CapabilityProbability capabilityProbability = FindCapabilityByEffect(cardDataForAiLogic.EffectType, flags);
 
-            if (_isScarecrowMode == true && capabilityProbability.CardCapability == CardCapability.Play && workCard.CardName != CardName.TimeLord)
+            if (_isScarecrowMode == true && capabilityProbability.CardCapability == CardCapability.Play && cardDataForAiLogic.EffectType != EffectType.TimeLord)
             {
                 int newProbability = 1000 - capabilityProbability.Probability;
 
                 capabilityProbability = new CapabilityProbability(capabilityProbability.CardCapability, newProbability);
             }
 
-            if (workCard.IsCurse)
+            if (cardDataForAiLogic.IsCursed)
                 capabilityProbability = new CapabilityProbability(capabilityProbability.CardCapability, (capabilityProbability.Probability + 50) * 2);
 
             return capabilityProbability;
@@ -633,13 +638,13 @@ namespace GameFields.Persons.EnemyProcessImitations
         // 8
         private CapabilityProbability GetTimeLordCapability()
         {
-            if (_playerPersonEffectKeeper.PersonEffect == null)
+            if (_playerPersonEffectKeeper.LastEffect == null)
                 return new CapabilityProbability(CardCapability.Attack, 10);
 
-            if (_playerPersonEffectKeeper.PersonEffect.CardEffectConfig.Type == EffectType.TimeLord)
+            if (_playerPersonEffectKeeper.LastEffect.Type == EffectType.TimeLord)
                 return new CapabilityProbability(CardCapability.Attack, 10);
 
-            return FindActionType(_playerPersonEffectKeeper.PersonEffect.Card);
+            return FindActionType(_playerPersonEffectKeeper.CardDataForAiLogic);
         }
 
         // 9
@@ -863,13 +868,13 @@ namespace GameFields.Persons.EnemyProcessImitations
                 return new CapabilityProbability(CardCapability.Attack, 41);
 
             IReadOnlyList<Card> handCards = _handEnemy.AllCards.ToList();
-            CardName firstCardName = handCards[0].CardName;
+            EffectType firstCardName = handCards[0].EffectType;
 
-            if (firstCardName == CardName.CursedMark || firstCardName == CardName.PyromancersManuscript)
+            if (firstCardName == EffectType.CursedMark || firstCardName == EffectType.PyromancersManuscript)
                 return GetDefaultCapability(80);
 
-            if (firstCardName == CardName.FoolishMonk)
-                if (handCards[1].CardName == CardName.CursedMark || handCards[1].CardName == CardName.PyromancersManuscript)
+            if (firstCardName == EffectType.FoolishMonk)
+                if (handCards[1].EffectType == EffectType.CursedMark || handCards[1].EffectType == EffectType.PyromancersManuscript)
                     return GetDefaultCapability(80);
 
             return new CapabilityProbability(CardCapability.Attack, 70);
@@ -997,23 +1002,23 @@ namespace GameFields.Persons.EnemyProcessImitations
             IEnumerable<Card> tablePlayerCards = _tablePlayer.AllCards;
             if (tablePlayerCards.Count() > 0)
             {
-                IEnumerable<CardName> tablePlayerCardsNames = tablePlayerCards.Select(c => c.CardName).Distinct();
+                IEnumerable<EffectType> tablePlayerCardsNames = tablePlayerCards.Select(c => c.EffectType).Distinct();
 
                 // Если 22 или 25 на столе, или 8 имитирующая одного из них, мы не хотим разыгрывать карту
-                if (tablePlayerCardsNames.Contains(CardName.JusticeBull))
+                if (Enumerable.Contains(tablePlayerCardsNames, EffectType.JusticeBull))
                     return new CapabilityProbability(CardCapability.Attack, 10);
 
-                if (tablePlayerCardsNames.Contains(CardName.FateMistress))
+                if (Enumerable.Contains(tablePlayerCardsNames, EffectType.FateMistress))
                     return new CapabilityProbability(CardCapability.Attack, 10);
 
-                if (tablePlayerCardsNames.Contains(CardName.TimeLord))
+                if (Enumerable.Contains(tablePlayerCardsNames, EffectType.TimeLord))
                 {
                     // Если появятся новые карты, на пропуск карт например, это перестанет работать
                     if (_fateInevitabilityHandlerPlayer.IsActive)
                         return new CapabilityProbability(CardCapability.Attack, 10);
 
                     if (_skipTurnEffectHandlerPlayer.IsActive)
-                        if (_tableEnemy.AllCards.Select(c => c.CardName).Contains(CardName.Mime) == false)
+                        if (_tableEnemy.AllCards.Select(c => c.EffectType).Contains(EffectType.Mime) == false)
                             return new CapabilityProbability(CardCapability.Attack, 10);
                 }
 
@@ -1196,7 +1201,7 @@ namespace GameFields.Persons.EnemyProcessImitations
         private CapabilityProbability GetFallenGuardianCapability()
         {
             // Если невыгодных карт меньше или равно 4 и есть смысл разыгрывать, будем разыгрывать
-            bool isGoodForFire = _handEnemy.AllCards.Where(c => c.CardName != CardName.CursedMark || c.CardName != CardName.PyromancersManuscript).Count() < 5;
+            bool isGoodForFire = _handEnemy.AllCards.Where(c => c.EffectType != EffectType.CursedMark || c.EffectType != EffectType.PyromancersManuscript).Count() < 5;
 
             int countEvenNumbers = _confirmableNumbersEnemy.FreeNumbers.Where(c => c % 2 == 0).Count();
             int countOddNumbers = _confirmableNumbersEnemy.FreeNumbers.Where(c => c % 2 == 1).Count();

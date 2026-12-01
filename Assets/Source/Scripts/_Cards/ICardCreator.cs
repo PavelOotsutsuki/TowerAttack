@@ -1,9 +1,10 @@
+using Cards.Effects;
 using UnityEngine;
 
 namespace Cards
 {
     public interface ICardCreator
     {
-        public Card CreateCard(CardName cardName, Transform parent);
+        public Card CreateCard(EffectType cardName, Transform parent);
     }
 }

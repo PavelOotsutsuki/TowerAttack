@@ -7,8 +7,8 @@ namespace GameFields.Effects
     public class JusticeBull_FalseChoiceEffect : Effect
     {
         //private const int CountTurns = 2;
-        private readonly Person _activePerson;
-        private readonly Card _card;
+        private Person _activePerson; // readonly
+        private Card _card; // readonly
 
         public JusticeBull_FalseChoiceEffect(EffectData data) : base(data)
         {
@@ -20,6 +20,13 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(JusticeBull_FalseChoiceEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _card = null;
+        }
         //public override void End()
         //{
         //    base.End();

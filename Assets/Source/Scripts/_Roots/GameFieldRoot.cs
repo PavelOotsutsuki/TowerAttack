@@ -75,14 +75,21 @@ namespace Roots
         private FightProcessDBManager _fightProcessDBManager;
         private AudioLoader _audioLoader;
         private DBRoot _dBRoot;
+        private EffectFactory  _effectFactory;
 
         private GameFieldInputRoot _inputRoot;
+        
 
         //private FontRoot _fontRoot;
         //private CanvasController _canvasController;
         private CancellationToken GameFieldToken => Token;
 
         private bool _isInit = false;
+        private WeakReference _weakRef_PersonCreator;
+        private WeakReference _weakRef_GameField;
+        private WeakReference _weakRef_Player;
+        private WeakReference _weakRef_EnemyAI;
+
 
         public bool IsInit => _isInit;
 
@@ -126,6 +133,8 @@ namespace Roots
             //Debug.Log("GameFieldRoot: " + gameRootToken.GetHashCode());
             base.Init();
 
+            _weakRef_PersonCreator = new WeakReference(_personCreator);
+            _weakRef_GameField = new WeakReference(_fightPVE);
             AsyncInit(onDestroyPrefab).Forget();
 
 
@@ -218,21 +227,21 @@ namespace Roots
 
             _UIHelperDescription.Init(GameFieldToken);
 
-            CancellationTokenSource fightSource = CancellationTokenSource.CreateLinkedTokenSource(GameFieldToken);
-            TurnToken turnToken = new TurnToken();
+            CancellationTokenSource fightCTS = CancellationTokenSource.CreateLinkedTokenSource(GameFieldToken);
+            TurnToken turnToken = new TurnToken(fightCTS.Token);
 
-            _backgroundRoot.Init(fightSource.Token);
+            _backgroundRoot.Init(fightCTS.Token);
             _backgroundRoot.Activate();
 
-            _informationLabel.Init(fightSource.Token);
+            _informationLabel.Init(fightCTS.Token);
 
             //TMP_Text[] objectTexts = gameObject.GetComponentsInChildren<TMP_Text>(true);
             //_fontRoot.SetFont(objectTexts);
 
             _seatPool.Init();
-            _endTurnButton.Init(fightSource.Token);
+            _endTurnButton.Init(fightCTS.Token);
 
-            _lightControlsCreator.Init(fightSource.Token);
+            _lightControlsCreator.Init(fightCTS.Token);
             _speedUpButtonSortOrder.Init();
 
             _variantCardCreator.Init();
@@ -247,10 +256,14 @@ namespace Roots
 
             _personCreator.Init(_bus, _deck, _endTurnButton, _seatPool, cardDragAndDropHandler, cardDragAndDropLightController,
                 _informationLabel, _cardRoot, _cardSoundRoot, _soundRoot, _cardCapabilityDescription, _historyRoot, _soundRoot,
-                GameFieldToken, fightSource.Token, turnToken, cardViewService);
+                GameFieldToken, fightCTS.Token, turnToken, cardViewService);
 
             Player player = _personCreator.CreatePlayer();
             EnemyAI enemyAI = _personCreator.CreateEnemyAI();
+
+            _weakRef_Player = new WeakReference(player);
+            _weakRef_EnemyAI = new WeakReference(enemyAI);
+
             CardLocationViewRoot viewRoot = _personCreator.GetCardLocationViewRoot();
             CardTransitManager cardTransitManager = _personCreator.CreateCardTransitManager();
             BrothersEffectHandlerRoot brothersEffectHandlerRoot = _personCreator.CreateBrothersEffectHandlerRoot();
@@ -261,19 +274,30 @@ namespace Roots
             FightDrawResultManager fightDrawResultManager = _personCreator.CreateFightDrawResultManager();
             ViewTransitTypesRoot typesRoot = _personCreator.GetViewTransitTypesRoot();
 
-            _lookCardMenu.Init(_inputRoot, fightSource.Token);
+            _lookCardMenu.Init(_inputRoot, fightCTS.Token);
 
             Destroy(_personCreator.gameObject);
+            _personCreator = null;
 
-            _personsState = new PersonsState(player, enemyAI);
+            UniTask.Delay(5000).ContinueWith(() =>
+            {
+                GC.Collect();
+
+                if (_weakRef_PersonCreator.IsAlive)
+                    Debug.LogError("PersonCreator всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("PersonCreator успешно собран GC.");
+            }).Forget();
+
+            _personsState = new PersonsState(player, enemyAI, false);
             //fightMenu.
-            EffectFactory effectFactory = new EffectFactory(_personsState, viewRoot, _informationLabel, cardTransitManager,
+            _effectFactory = new EffectFactory(_personsState, viewRoot, _informationLabel, cardTransitManager,
                 _variantCardCreator, brothersEffectHandlerRoot, _bus, personEffectsHandlerRoot, discardManager, loseActionsRoot,
-                _cardSoundRoot, typesRoot, _historyRoot, fightSource.Token, _fightProcessDBManager);
+                _cardSoundRoot, typesRoot, _historyRoot, fightCTS.Token, _fightProcessDBManager);
 
-            await _cardRoot.Init(effectFactory, cardDragAndDropHandler, _cardCapabilityDescription, _cardSoundRoot, base.FontSetter,
-                fightSource.Token, cardViewService, _cardDescription);
-            _deck.Init(_seatPool, _cardRoot.Cards, fightSource.Token, true);
+            await _cardRoot.Init(_effectFactory, cardDragAndDropHandler, _cardCapabilityDescription, _cardSoundRoot, base.FontSetter,
+                fightCTS.Token, cardViewService, _cardDescription);
+            _deck.Init(_seatPool, _cardRoot.Cards, fightCTS.Token, true);
 
 
 
@@ -283,8 +307,8 @@ namespace Roots
             //TestGCCount(GameFieldToken).Forget();
             // StartCardSoundLoad(GameFieldToken).Forget();
 
-            _fightPVE.Init(_personsState, enemyAI, _bus, _seatPool, _soundRoot, _fightButtonsActivator,
-    onDestroyPrefab, GameFieldToken, fightSource.Token, fightSource, turnToken, fightDrawResultManager);
+            _fightPVE.Init(_personsState, enemyAI, _bus, _soundRoot, _fightButtonsActivator,
+    onDestroyPrefab, GameFieldToken, fightCTS.Token, fightCTS, turnToken, fightDrawResultManager);
             //_gameFieldRoot.Init(_personsState, enemyAI, _bus, _seatPool, _soundRoot, _fightButtonsActivator, onMainMenuSwitcher);
             _isInit = true;
         }
@@ -415,6 +439,34 @@ namespace Roots
         //}
         public new void OnDestroy()
         {
+            // _fightPVE.DisposeChilds();
+            _fightPVE = null;
+
+            _personsState.Dispose();
+            _personsState = null;
+            _effectFactory.Dispose();
+            _effectFactory = null;
+
+            UniTask.Delay(10000).ContinueWith(() =>
+            {
+                GC.Collect();
+
+                if (_weakRef_GameField.IsAlive)
+                    Debug.LogError("GameField всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("GameField успешно собран GC.");
+
+                if (_weakRef_Player.IsAlive)
+                    Debug.LogError("Player всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("Player успешно собран GC.");
+
+                if (_weakRef_EnemyAI.IsAlive)
+                    Debug.LogError("EnemyAI всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("EnemyAI успешно собран GC.");
+            }).Forget();
+
             base.OnDestroy();
             //Debug.Log("GameFieldRoot.OnDestroy()");
             GameFieldGC.GCON();

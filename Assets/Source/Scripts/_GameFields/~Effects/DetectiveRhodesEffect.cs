@@ -24,15 +24,15 @@ namespace GameFields.Effects
         private readonly string _activateDeckDiscoverMessage = "Какая карта в колоде?";
         private readonly string _activateHandDiscoverMessage = "Какая карта в руке у противника?";
 
-        private readonly Person _activePerson;
-        private readonly Person _deactivePerson;
+        private Person _activePerson; // readonly
+        private Person _deactivePerson; // readonly
 
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly InformationLabel _informationLabel;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private CardLocationViewRoot _viewRoot; // readonly
+        private InformationLabel _informationLabel; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
-        private readonly IDrawCardManager _drawCardManager;
+        private IDrawCardManager _drawCardManager; // readonly
 
         public DetectiveRhodesEffect(Person deactivePerson, CardTransitManager transitManager, CardLocationViewRoot viewRoot,
             InformationLabel informationLabel, ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -51,6 +51,19 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(DetectiveRhodesEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _deactivePerson = null;
+            _viewRoot = null;
+            _informationLabel = null;
+            _transitManager = null;
+            _typesRoot = null;
+            _drawCardManager = null;
+        }
 
         protected override async UniTask OnPlaying()
         {

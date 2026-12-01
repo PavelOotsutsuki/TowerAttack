@@ -44,7 +44,7 @@ using Servers;
 
 namespace GameFields.Persons
 {
-    public class PersonCreator : MonoBehaviour, IAutomaticFillComponents
+    public class PersonCreator : MonoBehaviour, IAutomaticFillComponents//, IDisposeMediator
     {
         private readonly int[] _cardNumbers = GameSettings.DefaultCardNumbers;
 
@@ -623,7 +623,6 @@ namespace GameFields.Persons
         {
             return AutomaticFillComponents.DefineComponent(this, ref _towerActivator, ComponentLocationTypes.InScene);
         }
-
         #endregion
 
         #region TESTS

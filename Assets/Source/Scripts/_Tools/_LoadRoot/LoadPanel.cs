@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Tools.Loads
@@ -6,13 +7,23 @@ namespace Tools.Loads
     {
         public bool? IsActive { get; private set; } = null;
 
+        private bool _isInit = false;
+
         public void Init()
         {
+            if (_isInit)
+                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
+
+            _isInit = true;
+            
             gameObject.SetActive(false);
         }
 
         public void Activate()
         {
+            if (_isInit == false)
+                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+
             if (IsActive == true)
                 return;
 
@@ -23,6 +34,9 @@ namespace Tools.Loads
 
         public void Deactivate()
         {
+            if (_isInit == false)
+                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+
             if (IsActive == false)
                 return;
 

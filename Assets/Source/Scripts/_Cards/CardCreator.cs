@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using Cards.Effects;
 using UnityEngine;
 
 namespace Cards
 {
     public class CardCreator : MonoBehaviour
     {
+        [SerializeField] private Card _simpleTemplate;
         [SerializeField] private Card _template_1_Zhyzha;
         [SerializeField] private Card _template_2_Greedy;
         [SerializeField] private Card _template_3_Pyromancer;
@@ -56,166 +58,166 @@ namespace Cards
         [SerializeField] private Card _template_49_LastChance;
         [SerializeField] private Card _template_50_FallenGuardian;
 
-        private readonly Dictionary<CardName, Card> _createPairs = new Dictionary<CardName, Card>();
-        private readonly Dictionary<CardName, string> _audioUrls = new Dictionary<CardName, string>();
+        private readonly Dictionary<EffectType, Card> _createPairs = new Dictionary<EffectType, Card>();
+        private readonly Dictionary<EffectType, string> _audioUrls = new Dictionary<EffectType, string>();
 
         public void Init()
         {
-            _createPairs.Add(CardName.Zhyzha, _template_1_Zhyzha);
-            _createPairs.Add(CardName.Greedy, _template_2_Greedy);
-            _createPairs.Add(CardName.Pyromancer, _template_3_Pyromancer);
-            _createPairs.Add(CardName.CoolBookie, _template_4_CoolBookie);
-            _createPairs.Add(CardName.BlindOldMan, _template_5_BlindOldMan);
-            _createPairs.Add(CardName.DetectiveRhodes, _template_6_DetectiveRhodes);
-            _createPairs.Add(CardName.BlueGnome, _template_7_BlueGnome);
-            _createPairs.Add(CardName.TimeLord, _template_8_TimeLord);
-            _createPairs.Add(CardName.ThreeGuys, _template_9_ThreeGuys);
-            _createPairs.Add(CardName.TimeMistress, _template_10_TimeMistress);
-            _createPairs.Add(CardName.SharpSnake, _template_11_SharpSnake);
-            _createPairs.Add(CardName.ImpArmy, _template_12_ImpArmy);
-            _createPairs.Add(CardName.CursedMark, _template_13_CursedMark);
-            _createPairs.Add(CardName.RushingMailman, _template_14_RushingMailman);
-            _createPairs.Add(CardName.Schemer, _template_15_Schemer);
-            _createPairs.Add(CardName.Mime, _template_16_Mime);
-            _createPairs.Add(CardName.RedGnome, _template_17_RedGnome);
-            _createPairs.Add(CardName.TimeChild, _template_18_TimeChild);
-            _createPairs.Add(CardName.Undergrounder, _template_19_Undergrounder);
-            _createPairs.Add(CardName.RobinGood, _template_20_RobinGood);
-            _createPairs.Add(CardName.General, _template_21_General);
-            _createPairs.Add(CardName.FateMistress, _template_22_FateMistress);
-            _createPairs.Add(CardName.FoolishMonk, _template_23_FoolishMonk);
-            _createPairs.Add(CardName.LeftEyedSister, _template_24_LeftEyedSister);
-            _createPairs.Add(CardName.JusticeBull, _template_25_JusticeBull);
-            _createPairs.Add(CardName.PatriarchCorall, _template_26_PatriarchCorall);
-            _createPairs.Add(CardName.GreenGnome, _template_27_GreenGnome);
-            _createPairs.Add(CardName.LittleBrother, _template_28_LittleBrother);
-            _createPairs.Add(CardName.BrothersMother, _template_29_BrothersMother);
-            _createPairs.Add(CardName.Scarecrow, _template_30_Scarecrow);
-            _createPairs.Add(CardName.LuckyHorseshoe, _template_31_LuckyHorseshoe);
-            _createPairs.Add(CardName.WiseMonk, _template_32_WiseMonk);
-            _createPairs.Add(CardName.CowsHerd, _template_33_CowsHerd);
-            _createPairs.Add(CardName.HungryOgre, _template_34_HungryOgre);
-            _createPairs.Add(CardName.Sharper, _template_35_Sharper);
-            _createPairs.Add(CardName.Gunner, _template_36_Gunner);
-            _createPairs.Add(CardName.WhiteGnome, _template_37_WhiteGnome);
-            _createPairs.Add(CardName.MiddleBrother, _template_38_MiddleBrother);
-            _createPairs.Add(CardName.DeadOgre, _template_39_DeadOgre);
-            _createPairs.Add(CardName.OutOfControlBus, _template_40_OutOfControlBus);
-            _createPairs.Add(CardName.CursedMailman, _template_41_CursedMailman);
-            _createPairs.Add(CardName.RightEyedSister, _template_42_RightEyedSister);
-            _createPairs.Add(CardName.StrongOgre, _template_43_StrongOgre);
-            _createPairs.Add(CardName.MafiaBoss, _template_44_MafiaBoss);
-            _createPairs.Add(CardName.PyromancersManuscript, _template_45_PyromancersManuscript);
-            _createPairs.Add(CardName.FalsePrince, _template_46_FalsePrince);
-            _createPairs.Add(CardName.BlackGnome, _template_47_BlackGnome);
-            _createPairs.Add(CardName.BigBrother, _template_48_BigBrother);
-            _createPairs.Add(CardName.LastChance, _template_49_LastChance);
-            _createPairs.Add(CardName.FallenGuardian, _template_50_FallenGuardian);
+            _createPairs.Add(EffectType.Zhyzha, _template_1_Zhyzha);
+            _createPairs.Add(EffectType.Greedy, _template_2_Greedy);
+            _createPairs.Add(EffectType.Pyromancer, _template_3_Pyromancer);
+            _createPairs.Add(EffectType.CoolBookie, _template_4_CoolBookie);
+            _createPairs.Add(EffectType.BlindOldMan, _template_5_BlindOldMan);
+            _createPairs.Add(EffectType.DetectiveRhodes, _template_6_DetectiveRhodes);
+            _createPairs.Add(EffectType.BlueGnome, _template_7_BlueGnome);
+            _createPairs.Add(EffectType.TimeLord, _template_8_TimeLord);
+            _createPairs.Add(EffectType.ThreeGuys, _template_9_ThreeGuys);
+            _createPairs.Add(EffectType.TimeMistress, _template_10_TimeMistress);
+            _createPairs.Add(EffectType.SharpSnake, _template_11_SharpSnake);
+            _createPairs.Add(EffectType.ImpArmy, _template_12_ImpArmy);
+            _createPairs.Add(EffectType.CursedMark, _template_13_CursedMark);
+            _createPairs.Add(EffectType.RushingMailman, _template_14_RushingMailman);
+            _createPairs.Add(EffectType.Schemer, _template_15_Schemer);
+            _createPairs.Add(EffectType.Mime, _template_16_Mime);
+            _createPairs.Add(EffectType.RedGnome, _template_17_RedGnome);
+            _createPairs.Add(EffectType.TimeChild, _template_18_TimeChild);
+            _createPairs.Add(EffectType.Undergrounder, _template_19_Undergrounder);
+            _createPairs.Add(EffectType.RobinGood, _template_20_RobinGood);
+            _createPairs.Add(EffectType.General, _template_21_General);
+            _createPairs.Add(EffectType.FateMistress, _template_22_FateMistress);
+            _createPairs.Add(EffectType.FoolishMonk, _template_23_FoolishMonk);
+            _createPairs.Add(EffectType.LeftEyedSister, _template_24_LeftEyedSister);
+            _createPairs.Add(EffectType.JusticeBull, _template_25_JusticeBull);
+            _createPairs.Add(EffectType.PatriarchCorall, _template_26_PatriarchCorall);
+            _createPairs.Add(EffectType.GreenGnome, _template_27_GreenGnome);
+            _createPairs.Add(EffectType.LittleBrother, _template_28_LittleBrother);
+            _createPairs.Add(EffectType.BrothersMother, _template_29_BrothersMother);
+            _createPairs.Add(EffectType.Scarecrow, _template_30_Scarecrow);
+            _createPairs.Add(EffectType.LuckyHorseshoe, _template_31_LuckyHorseshoe);
+            _createPairs.Add(EffectType.WiseMonk, _template_32_WiseMonk);
+            _createPairs.Add(EffectType.CowsHerd, _template_33_CowsHerd);
+            _createPairs.Add(EffectType.HungryOgre, _template_34_HungryOgre);
+            _createPairs.Add(EffectType.Sharper, _template_35_Sharper);
+            _createPairs.Add(EffectType.Gunner, _template_36_Gunner);
+            _createPairs.Add(EffectType.WhiteGnome, _template_37_WhiteGnome);
+            _createPairs.Add(EffectType.MiddleBrother, _template_38_MiddleBrother);
+            _createPairs.Add(EffectType.DeadOgre, _template_39_DeadOgre);
+            _createPairs.Add(EffectType.OutOfControlBus, _template_40_OutOfControlBus);
+            _createPairs.Add(EffectType.CursedMailman, _template_41_CursedMailman);
+            _createPairs.Add(EffectType.RightEyedSister, _template_42_RightEyedSister);
+            _createPairs.Add(EffectType.StrongOgre, _template_43_StrongOgre);
+            _createPairs.Add(EffectType.MafiaBoss, _template_44_MafiaBoss);
+            _createPairs.Add(EffectType.PyromancersManuscript, _template_45_PyromancersManuscript);
+            _createPairs.Add(EffectType.FalsePrince, _template_46_FalsePrince);
+            _createPairs.Add(EffectType.BlackGnome, _template_47_BlackGnome);
+            _createPairs.Add(EffectType.BigBrother, _template_48_BigBrother);
+            _createPairs.Add(EffectType.LastChance, _template_49_LastChance);
+            _createPairs.Add(EffectType.FallenGuardian, _template_50_FallenGuardian);
 
-//             "1/Zhyzha_1"
-// "2/Greedy_2"
-// "3/Pyromancer_3"
-// "4/CoolBookie_4"
-// "5/BlindOldMan_5"
-// "6/DetectiveRhodes_6"
-// "7/BlueGnome_7"
-// "8/TimeLord_8"
-// "9/ThreeGuys_9"
-// "10/TimeMistress_10"
-// "11/SharpSnake_11"
-// "12/ImpArmy_12"
-// "13/CursedMark_13"
-// "14/RushingMailman_14"
-// "15/Schemer_15"
-// "16/Mime_16"
-// "17/RedGnome_17"
-// "18/TimeChild_18"
-// "19/Undergrounder_19"
-// "20/RobinGood_20"
-// "21/General_21"
-// "22/FateMistress_22"
-// "23/FoolishMonk_23"
-// "24/LeftEyedSister_24"
-// "25/JusticeBull_25"
-// "26/PatriarchCorall_26"
-// "27/GreenGnome_27"
-// "28/LittleBrother_28"
-// "29/BrothersMother_29"
-// "30/Scarecrow_30"
-// "31/LuckyHorseshoe_31"
-// "32/WiseMonk_32"
-// "33/CowsHerd_33"
-// "34/HungryOgre_34"
-// "35/Sharper_35"
-// "36/Gunner_36"
-// "37/WhiteGnome_37"
-// "38/MiddleBrother_38"
-// "39/DeadOgre_39"
-// "40/OutOfControlBus_40"
-// "41/CursedMailman_41"
-// "42/RightEyedSister_42"
-// "43/StrongOgre_43"
-// "44/MafiaBoss_44"
-// "45/PyromancersManuscript_45"
-// "46/FalsePrince_46"
-// "47/BlackGnome_47"
-// "48/BigBrother_48"
-// "49/LastChance_49"
-// "50/FallenGuardian_50"
+            //             "1/Zhyzha_1"
+            // "2/Greedy_2"
+            // "3/Pyromancer_3"
+            // "4/CoolBookie_4"
+            // "5/BlindOldMan_5"
+            // "6/DetectiveRhodes_6"
+            // "7/BlueGnome_7"
+            // "8/TimeLord_8"
+            // "9/ThreeGuys_9"
+            // "10/TimeMistress_10"
+            // "11/SharpSnake_11"
+            // "12/ImpArmy_12"
+            // "13/CursedMark_13"
+            // "14/RushingMailman_14"
+            // "15/Schemer_15"
+            // "16/Mime_16"
+            // "17/RedGnome_17"
+            // "18/TimeChild_18"
+            // "19/Undergrounder_19"
+            // "20/RobinGood_20"
+            // "21/General_21"
+            // "22/FateMistress_22"
+            // "23/FoolishMonk_23"
+            // "24/LeftEyedSister_24"
+            // "25/JusticeBull_25"
+            // "26/PatriarchCorall_26"
+            // "27/GreenGnome_27"
+            // "28/LittleBrother_28"
+            // "29/BrothersMother_29"
+            // "30/Scarecrow_30"
+            // "31/LuckyHorseshoe_31"
+            // "32/WiseMonk_32"
+            // "33/CowsHerd_33"
+            // "34/HungryOgre_34"
+            // "35/Sharper_35"
+            // "36/Gunner_36"
+            // "37/WhiteGnome_37"
+            // "38/MiddleBrother_38"
+            // "39/DeadOgre_39"
+            // "40/OutOfControlBus_40"
+            // "41/CursedMailman_41"
+            // "42/RightEyedSister_42"
+            // "43/StrongOgre_43"
+            // "44/MafiaBoss_44"
+            // "45/PyromancersManuscript_45"
+            // "46/FalsePrince_46"
+            // "47/BlackGnome_47"
+            // "48/BigBrother_48"
+            // "49/LastChance_49"
+            // "50/FallenGuardian_50"
 
-            _audioUrls.Add(CardName.Zhyzha, "1/Zhyzha_1");
-            _audioUrls.Add(CardName.Greedy, "2/Greedy_2");
-            _audioUrls.Add(CardName.Pyromancer, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.CoolBookie, "4/CoolBookie_4");
-            _audioUrls.Add(CardName.BlindOldMan, "5/BlindOldMan_5");
-            _audioUrls.Add(CardName.DetectiveRhodes, "6/DetectiveRhodes_6");
-            _audioUrls.Add(CardName.BlueGnome, "7/BlueGnome_7");
-            _audioUrls.Add(CardName.TimeLord, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.ThreeGuys, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.TimeMistress, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.SharpSnake, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.ImpArmy, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.CursedMark, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.RushingMailman, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.Schemer, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.Mime, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.RedGnome, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.TimeChild, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.Undergrounder, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.RobinGood, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.General, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.FateMistress, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.FoolishMonk, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.LeftEyedSister, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.JusticeBull, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.PatriarchCorall, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.GreenGnome, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.LittleBrother, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.BrothersMother, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.Scarecrow, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.LuckyHorseshoe, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.WiseMonk, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.CowsHerd, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.HungryOgre, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.Sharper, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.Gunner, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.WhiteGnome, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.MiddleBrother, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.DeadOgre, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.OutOfControlBus, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.CursedMailman, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.RightEyedSister, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.StrongOgre, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.MafiaBoss, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.PyromancersManuscript, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.FalsePrince, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.BlackGnome, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.BigBrother, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.LastChance, "3/Pyromancer_3");
-            _audioUrls.Add(CardName.FallenGuardian, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Zhyzha, "1/Zhyzha_1");
+            _audioUrls.Add(EffectType.Greedy, "2/Greedy_2");
+            _audioUrls.Add(EffectType.Pyromancer, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.CoolBookie, "4/CoolBookie_4");
+            _audioUrls.Add(EffectType.BlindOldMan, "5/BlindOldMan_5");
+            _audioUrls.Add(EffectType.DetectiveRhodes, "6/DetectiveRhodes_6");
+            _audioUrls.Add(EffectType.BlueGnome, "7/BlueGnome_7");
+            _audioUrls.Add(EffectType.TimeLord, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.ThreeGuys, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.TimeMistress, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.SharpSnake, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.ImpArmy, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.CursedMark, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.RushingMailman, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Schemer, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Mime, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.RedGnome, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.TimeChild, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Undergrounder, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.RobinGood, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.General, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.FateMistress, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.FoolishMonk, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.LeftEyedSister, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.JusticeBull, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.PatriarchCorall, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.GreenGnome, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.LittleBrother, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.BrothersMother, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Scarecrow, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.LuckyHorseshoe, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.WiseMonk, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.CowsHerd, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.HungryOgre, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Sharper, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.Gunner, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.WhiteGnome, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.MiddleBrother, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.DeadOgre, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.OutOfControlBus, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.CursedMailman, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.RightEyedSister, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.StrongOgre, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.MafiaBoss, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.PyromancersManuscript, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.FalsePrince, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.BlackGnome, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.BigBrother, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.LastChance, "3/Pyromancer_3");
+            _audioUrls.Add(EffectType.FallenGuardian, "3/Pyromancer_3");
         }
 
-        public Card CreateInstantly(CardName cardName, Transform parent)
+        public Card CreateInstantly(EffectType cardName, Transform parent)
         {
             Card template = _createPairs[cardName];
 
@@ -224,14 +226,32 @@ namespace Cards
             return createdCard;
         }
 
-        public string GetAudioUrl(CardName cardName)
+        public Card CreateInstantly(Transform parent)
+        {
+            Card template = _simpleTemplate;
+
+            Card createdCard = Instantiate(template, parent);
+
+            return createdCard;
+        }
+
+        public string GetAudioUrl(EffectType cardName)
         {
             return _audioUrls[cardName];
         }
 
-        public Card CreateInstantly(CardName cardName)
+        public Card CreateInstantly(EffectType cardName)
         {
             Card template = _createPairs[cardName];
+
+            Card createdCard = Instantiate(template);
+
+            return createdCard;
+        }
+
+        public Card CreateInstantly()
+        {
+            Card template = _simpleTemplate;
 
             Card createdCard = Instantiate(template);
 

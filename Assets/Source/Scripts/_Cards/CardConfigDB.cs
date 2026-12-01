@@ -13,7 +13,6 @@ namespace Cards
         private readonly ICardEffectConfig _effect;
         private readonly CardCapability _cardCapability;
         private readonly CardPersonType _cardPersonType;
-        private readonly CardName _cardName;
         private readonly ICardViewConfig _cardViewConfig;
 
         private readonly Guid _cardGlobalGuid;
@@ -29,8 +28,6 @@ namespace Cards
         public CardCapability CardCapability => _cardCapability;
 
         public CardPersonType CardPersonType => _cardPersonType;
-
-        public CardName CardName => _cardName;
 
         public ICardViewConfig CardViewConfig => _cardViewConfig;
 

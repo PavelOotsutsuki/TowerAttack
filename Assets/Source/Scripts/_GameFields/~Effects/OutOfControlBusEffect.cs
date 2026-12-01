@@ -5,7 +5,6 @@ using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
 using GameFields.Persons;
 using Tools;
-using UnityEngine;
 
 namespace GameFields.Effects
 {
@@ -13,11 +12,11 @@ namespace GameFields.Effects
     {
         private const int CountNumbers = 3;
 
-        private readonly Person _activePerson;
-        private readonly IPersonObject _deactivePerson;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private Person _activePerson; // readonly
+        private IPersonObject _deactivePerson; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public OutOfControlBusEffect(IPersonObject deactivePerson, CardLocationViewRoot cardLocationViewRoot,
             CardTransitManager transitManager, ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -32,6 +31,17 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(OutOfControlBusEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _deactivePerson = null;
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
 
         //public override void End()
         //{
@@ -51,31 +61,6 @@ namespace GameFields.Effects
 
             CallbackHandler fireActivePersonCallbackHandler = new CallbackHandler();
             CallbackHandler fireDeactivePersonCallbackHandler = new CallbackHandler();
-
-            //IEnumerable<Card> handEnemyCards = _viewRoot.GetAllCards(ViewType.HandAI);
-            //IEnumerable<Card> handPlayerCards = _viewRoot.GetAllCards(ViewType.HandPlayer);
-
-            //IEnumerable<Card> firedCardsEnemy = handEnemyCards.Where(c => newCheckedNumbers.Contains(c.ViewData.Number));
-            //IEnumerable<Card> firedCardsPlayer = handPlayerCards.Where(c => newCheckedNumbers.Contains(c.ViewData.Number));
-
-
-            //if (firedCardsEnemy.Count() > 0)
-            //{
-            //    FiringCards(firedCardsEnemy, TransitFromType.HandEnemy, ViewType.HandAI, TransitToType.EnemyFirePool, fireActivePersonCallbackHandler).ToUniTask();
-            //}
-            //else
-            //{
-            //    fireActivePersonCallbackHandler.Complete();
-            //}
-
-            //if (firedCardsPlayer.Count() > 0)
-            //{
-            //    FiringCards(firedCardsPlayer, TransitFromType.HandPlayer, ViewType.HandPlayer, TransitToType.PlayerFirePool, fireDeactivePersonCallbackHandler).ToUniTask();
-            //}
-            //else
-            //{
-            //    fireDeactivePersonCallbackHandler.Complete();
-            //}
 
             FirePersonsCards(_activePerson, newCheckedNumbers, fireActivePersonCallbackHandler);
             FirePersonsCards(_deactivePerson, newCheckedNumbers, fireDeactivePersonCallbackHandler);
@@ -167,7 +152,7 @@ namespace GameFields.Effects
                 await UniTask.WaitUntil(() => lastCardFireCallback.IsComplete, cancellationToken: Token);
 
             if (lastPyromancersManuscriptFireCallback != null)
-                await UniTask.WaitUntil(()=> lastPyromancersManuscriptFireCallback.IsComplete, cancellationToken: Token);
+                await UniTask.WaitUntil(() => lastPyromancersManuscriptFireCallback.IsComplete, cancellationToken: Token);
 
             callbackHandler.Complete();
         }

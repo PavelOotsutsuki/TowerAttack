@@ -19,15 +19,17 @@ namespace GameFields.StartFights
 {
     public class StartTowerCardSelectionPlayer : StartTowerCardSelection, IPlayerObject
     {
-        private readonly Deck _deck;
-        private readonly ICardSeatable _hand;
-        private readonly Discover _discover;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private readonly Deck _deck; // readonly
+        private readonly ICardSeatable _hand; // readonly
+        private readonly Discover _discover; // readonly
+        private readonly FightProcessDBManager _fightProcessDBManager; // readonly
 
-        private readonly StartTowerCardSelectionPlayerData _data;
-        private readonly InvertCardAnimation _invertCardAnimation;
+        private readonly StartTowerCardSelectionPlayerData _data; // readonly
+        private readonly InvertCardAnimation _invertCardAnimation; // readonly
 
-        private readonly Seat[] _seats;
+        private readonly Seat[] _seats; // readonly
+
+        // private bool _isDisposed = false;
 
         public StartTowerCardSelectionPlayer(Deck deck, HandPlayer hand, TowerPlayer tower, Seat[] seats, Discover discover, StartTowerCardSelectionPlayerData data,
             FightProcessDBManager fightProcessDBManager) : base(tower)
@@ -45,8 +47,35 @@ namespace GameFields.StartFights
             InitSeats();
         }
 
+        // public override void Dispose()
+        // {
+        //     if (_isDisposed)
+        //     {
+        //         Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+        //         return;
+        //     }
+
+        //     _isDisposed = true;
+        //     Debug.Log($"Dispose: {GetType().Name}");
+
+        //     base.Dispose();
+
+        //     // _invertCardAnimation.Dispose();
+
+        //     _deck = null;
+        //     _hand = null;
+        //     _discover = null;
+        //     _fightProcessDBManager = null;
+        //     _data = null;
+        //     _invertCardAnimation = null;
+        //     _seats = null;
+        // }
+
         public override void StartProcess(CancellationToken token)
         {
+            // if (_isDisposed)
+            //     throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             StartPlayerProcess(token).Forget();
         }
 
@@ -83,12 +112,6 @@ namespace GameFields.StartFights
 
                 await UniTask.WaitUntil(() => discoverResult.Result != null, cancellationToken: token);
 
-                //foreach (Seat seat in _seats)
-                //{
-                //    seat.Card.gameObject.SetActive(true);
-                //}
-
-                //EndProcessing(discoverResult.Result).ToUniTask();
                 await UniTask.WaitForSeconds(_data.DelayAfterCardChoiceDone, cancellationToken: token);
 
                 if (Tower.HasFreeSeat)
@@ -119,7 +142,7 @@ namespace GameFields.StartFights
                 }
                 else
                 {
-                    throw new System.Exception("Что-то не так, работяги");
+                    throw new Exception("Что-то не так, работяги");
                 }
             }
             catch (Exception ex)
@@ -136,42 +159,6 @@ namespace GameFields.StartFights
             }
         }
 
-        //private void OnCardChoiceDone(Card card)
-        //{
-        //    foreach (Seat seat in _seats)
-        //    {
-        //        seat.Card.gameObject.SetActive(true);
-        //    }
-
-        //    EndProcessing(card).ToUniTask();
-        //}
-
-        //private IEnumerator EndProcessing(Card card)
-        //{
-        //    yield return new WaitForSeconds(_data.DelayAfterCardChoiceDone);
-
-        //    if (TowerTransitCheck.IsFill == false)
-        //    {
-        //        foreach (Seat seat in _seats)
-        //        {
-        //            if (seat.Card != card)
-        //            {
-        //                _handTransitSet.Set(seat.Card);
-        //                seat.Card.SetActiveInteraction(false);
-        //                seat.Reset();
-        //            }
-        //            else
-        //            {
-        //                SeatCardInTower(seat).ToUniTask();
-        //            }
-        //        }
-        //    }
-        //    else
-        //    {
-        //        throw new System.Exception("Что-то не так, работяги");
-        //    }
-        //}
-
         private async UniTask SeatCardInTower(Seat mySeat, CancellationToken token)
         {
             Card card = mySeat.Card;
@@ -182,36 +169,9 @@ namespace GameFields.StartFights
 
             await UniTask.WaitUntil(() => _invertCardAnimation.IsComplete, cancellationToken: token);
 
-            //InvertCardFront(card);
-            //yield return new WaitForSeconds(_data.InvertCardFrontDuration);
-
-            //card.SetSide(SideType.Back);
-
-            //InvertCardBack(card);
-            //yield return new WaitForSeconds(_data.InvertCardBackDuration + _data.DelayAfterInvert);
-
             mySeat.Reset();
             Tower.SeatCard(card);
         }
-
-        //private void InvertCardFront(Card card)
-        //{
-        //    Vector3 position = card.ReadOnlyRectTransform.GetPosition();
-
-        //    Movement cardMovement = card.CardMovement;
-
-        //    cardMovement.MoveLinear(position, new Vector3(0f, -90f, 0f), _data.InvertCardFrontDuration);
-        //}
-
-        //private void InvertCardBack(Card card)
-        //{
-        //    Vector3 endRotationVector = Vector3.zero;
-        //    Vector3 position = card.ReadOnlyRectTransform.GetPosition();
-
-        //    Movement cardMovement = card.CardMovement;
-
-        //    cardMovement.MoveSmoothly(position, endRotationVector, _data.InvertCardBackDuration, card.ReadOnlyRectTransform.GetLocalScale());
-        //}
 
         private void InitSeats()
         {

@@ -11,10 +11,10 @@ namespace GameFields.Effects
 {
     public class FallenGuardian_FalseChoiceEffect : Effect
     {
-        private readonly IPersonObject _activePerson;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private IPersonObject _activePerson; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public FallenGuardian_FalseChoiceEffect(CardLocationViewRoot viewRoot,
             CardTransitManager transitManager, ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -34,6 +34,16 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Падшего Хранителя(2.0) закончен");
         //}
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
 
         protected override async UniTask OnPlaying()
         {
@@ -72,7 +82,7 @@ namespace GameFields.Effects
             foreach (Card firedCard in cardsInHand)
             {
                 int realIndex = firedCardIndexPair[firedCard] + indexOffset;
-                Debug.LogWarning($"{nameof(FallenGuardian_FalseChoiceEffect)}: {firedCard.CardName} index={firedCardIndexPair[firedCard]} realIndex={realIndex}");
+                Debug.LogWarning($"{nameof(FallenGuardian_FalseChoiceEffect)}: {firedCard.EffectType} index={firedCardIndexPair[firedCard]} realIndex={realIndex}");
 
                 if (lastPyromancersManuscript != null && firedCard == lastPyromancersManuscript)
                 {

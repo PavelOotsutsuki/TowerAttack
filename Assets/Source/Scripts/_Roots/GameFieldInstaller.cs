@@ -30,10 +30,12 @@ using System.Linq;
 using GameFields.Backgrounds;
 using Servers;
 using System.Threading;
+using System;
+using Cysharp.Threading.Tasks;
 
 namespace Roots
 {
-    public class GameFieldInstaller :  MonoInstaller
+    public class GameFieldInstaller : MonoInstaller
     {
         //[Header("Sounds:")]
 
@@ -103,7 +105,7 @@ namespace Roots
         //private CardCapabilityDescription _cardCapabilityDescription;
         private FightButtonsActivator _fightButtonsActivator;
         private HistoryRoot _historyRoot;
-        private DiscardPile _discardPile;
+        // private DiscardPile _discardPile;
         private GameFieldCTSHolder _gameFieldCTSHolder;
         private FightProcessDBManager _fightProcessDBManager;
 
@@ -280,6 +282,9 @@ namespace Roots
         [Inject] private ForegroundSoundConfig _foregroundSoundConfig;
         [Inject] private DBRoot _dBRoot;
         [Inject] private GameRootCTSHolder _gameRootCTSHolder;
+        [Inject] private SignalBus _bus;
+
+        private DiscardPile _discardPile;
 
         public override void InstallBindings()
         {
@@ -323,7 +328,10 @@ namespace Roots
             Container.Bind<Deck>().FromInstance(_deck).AsSingle();
             Container.Bind<DiscardPileConfig>().FromInstance(_discardPileConfig).AsSingle();
             Container.Bind<SeatPool>().FromInstance(_seatPool).AsSingle();
-            Container.Bind<DiscardPile>().AsSingle().NonLazy();
+            // Container.BindInterfacesAndSelfTo<DiscardPile>().AsSingle().NonLazy();
+            _discardPile = new DiscardPile(_seatPool, _bus, _discardPileConfig, _fightProcessDBManager);
+            Container.BindInterfacesAndSelfTo<DiscardPile>().FromInstance(_discardPile).AsSingle();
+
             Container.Bind<SkipTurnLabelPlayer>().FromInstance(_skipTurnLabelPlayer).AsSingle();
             Container.Bind<SkipTurnLabelEnemyAI>().FromInstance(_skipTurnLabelEnemyAI).AsSingle();
 
@@ -359,6 +367,29 @@ namespace Roots
             Container.Bind<ConfirmableNumbersViewRoot>().FromInstance(_confirmableNumbersViewRoot).AsSingle();
 
             Container.Bind<BackgroundRoot>().FromInstance(_backgroundRoot).AsSingle();
+
+            // UniTask.Delay(20000).ContinueWith(() =>
+            // {
+                _weakRef_DiscardPile = new WeakReference(_discardPile);
+            // }).Forget();
+        }
+
+        WeakReference _weakRef_DiscardPile;
+
+        private void OnDestroy()
+        {
+            Debug.Log("GameFieldInstaller OnDestroy");
+
+            UniTask.Delay(2000).ContinueWith(() =>
+            {
+                GC.Collect();
+
+                if (_weakRef_DiscardPile.IsAlive)
+                    Debug.LogError("DiscardPile всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("DiscardPile успешно собран GC.");
+
+            }).Forget();
         }
 
         //private void DeclareSignals()

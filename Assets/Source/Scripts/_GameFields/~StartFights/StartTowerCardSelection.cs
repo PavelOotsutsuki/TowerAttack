@@ -1,14 +1,13 @@
 using Tools;
 using GameFields.Persons.Towers;
-using Cards;
 using System.Threading;
 using GameFields.Persons;
 
 namespace GameFields.StartFights
 {
-    public abstract class StartTowerCardSelection : ICompletable, IPersonObject
+    public abstract class StartTowerCardSelection : ICompletable, IPersonObject//, IDisposable
     {
-        protected readonly ITowerCardSeatable Tower;
+        protected ITowerCardSeatable Tower; // readonly
 
         public bool IsComplete => Tower.HasFreeSeat == false;
 
@@ -18,5 +17,10 @@ namespace GameFields.StartFights
         }
 
         public abstract void StartProcess(CancellationToken token);
+
+        // public virtual void Dispose()
+        // {
+        //     Tower = null;
+        // }
     }
 }

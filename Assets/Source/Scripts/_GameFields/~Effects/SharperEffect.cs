@@ -16,11 +16,11 @@ namespace GameFields.Effects
         private const int CountDeckCards = 3;
         private const int CountHandCards = 3;
 
-        private readonly Person _activePerson;
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private Person _activePerson; // readonly
+        private IDrawCardManager _drawCardManager; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public SharperEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager,
             ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -37,6 +37,17 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(SharperEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _drawCardManager = null;
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
+
         //public override void End()
         //{
         //    base.End();
@@ -46,8 +57,6 @@ namespace GameFields.Effects
 
         protected override async UniTask OnPlaying()
         {
-            //ViewType hand = _activePerson is Player ? ViewType.HandPlayer : ViewType.HandAI;
-            //ViewType hand = ViewTransitTypeConverter.GetPersonHandViewType(_activePerson, true);
             HandTypes activePersonHandTypes = _typesRoot.GetPersonTypes(_activePerson).Hand;
             ViewType handView = activePersonHandTypes.ViewType;
 

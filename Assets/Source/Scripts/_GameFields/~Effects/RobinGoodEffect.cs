@@ -8,10 +8,9 @@ namespace GameFields.Effects
 {
     public class RobinGoodEffect : Effect
     {
-        private readonly Person _activePerson;
-        private readonly Person _deactivePerson;
-
-        private readonly CardLocationViewRoot _cardLocationViewRoot;
+        private Person _activePerson; // readonly
+        private Person _deactivePerson; // readonly
+        private CardLocationViewRoot _cardLocationViewRoot; // readonly
 
         public RobinGoodEffect(Person deactivePerson, CardLocationViewRoot cardLocationViewRoot,
             EffectData data) : base(data)
@@ -25,6 +24,15 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(RobinGoodEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _deactivePerson = null;
+            _cardLocationViewRoot = null;
+        }
 
         //public override void End()
         //{

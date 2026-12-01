@@ -25,6 +25,7 @@ namespace Servers
         private const string WriteFightProcessAction_UriFeature = "WriteFightProcessAction";
         private const string WriteFightProcessActionBatch_UriFeature = "WriteFightProcessActionBatch";
         private const string GetStartCardSoundsUrls_UriFeature = "GetStartCardSoundsUrls";
+        private const string GetFightCardsData_UriFeature = "GetFightCardsData";
 
         private const string CreateUser_Uri = RootUri + "/" + CreateUser_UriFeature;
         private const string GetMainMenuUserData_Uri = RootUri + "/" + GetMainMenuUserData_UriFeature;
@@ -35,6 +36,7 @@ namespace Servers
         private const string WriteFightProcessAction_Uri = RootUri + "/" + WriteFightProcessAction_UriFeature;
         private const string WriteFightProcessActionBatch_Uri = RootUri + "/" + WriteFightProcessActionBatch_UriFeature;
         private const string GetStartCardSoundsUrls_Uri = RootUri + "/" + GetStartCardSoundsUrls_UriFeature;
+        private const string GetFightCardsData_Uri = RootUri + "/" + GetFightCardsData_UriFeature;
 
         private readonly LoadRoot _loadRoot;
 
@@ -498,8 +500,8 @@ namespace Servers
                         counter = fightProcessDBActionData.Counter.ToString(),
                         id_fight = _currentIdFight.ToString(),
                         turn = fightProcessDBActionData.TurnNumber.ToString(),
-                        person_id = fightProcessDBActionData.IsPlayersAction == null ? Guid.Empty.ToString() 
-                        : fightProcessDBActionData.IsPlayersAction.Value == true ? _currentIdUser.ToString() 
+                        person_id = fightProcessDBActionData.IsPlayersAction == null ? Guid.Empty.ToString()
+                        : fightProcessDBActionData.IsPlayersAction.Value == true ? _currentIdUser.ToString()
                         : _currentEnemyIdUser.ToString(),
                         action_target = fightProcessDBActionData.Action_target,
                         action_type = fightProcessDBActionData.Action_type,
@@ -513,7 +515,7 @@ namespace Servers
                 // string batchList_JSON = JsonSerializer.Serialize(fightProcessDBActionBatchDTO.batchList);
                 string batchList_JSON = JsonUtility.ToJson(fightProcessDBActionBatchDTO);
 
-                Debug.Log($"batchList_JSON: {batchList_JSON}");
+                // Debug.Log($"batchList_JSON: {batchList_JSON}");
 
                 WWWForm WWWForm = new WWWForm();
                 WWWForm.AddField("batchList_JSON", batchList_JSON);
@@ -635,6 +637,49 @@ namespace Servers
                 Debug.LogError($"Ошибка {nameof(DBRoot)}-->{nameof(GetStartCardSoundsUrls)}: {ex.Message}");
                 return null;
             }
+        }
+
+        public async UniTask<GetFightCardsDataDTO[]> GetFightCardsData(CancellationToken token)
+        {
+            try
+            {
+                Guid id_fight = _currentIdFight;
+                string language = "RU";
+
+                string currentUri = $"{GetFightCardsData_Uri}?id_fight={id_fight}&language={language}";
+
+                using (UnityWebRequest request = UnityWebRequest.Get(currentUri))
+                {
+                    request.certificateHandler = new BypassCertificate();
+                    await request.SendWebRequest().ToUniTask(cancellationToken: token);
+
+                    if (request.result == UnityWebRequest.Result.Success)
+                    {
+                        Debug.Log(request.downloadHandler.text);
+
+                        string jsonRequestResult = request.downloadHandler.text;
+                        GetFightCardsDataDTOWrapper wrapper = JsonUtility.FromJson<GetFightCardsDataDTOWrapper>(jsonRequestResult);
+                        GetFightCardsDataDTO[] dbData = wrapper.items;
+
+                        return dbData;
+                    }
+                    else
+                    {
+                        Debug.LogError(request.error);
+                        throw new Exception();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Ошибка {nameof(DBRoot)}-->{nameof(GetStartCardSoundsUrls)}: {ex.Message}");
+                return null;
+            }
+        }
+
+        private string NormalizeString(string str)
+        {
+            return str.Trim() == "" ? null : str;
         }
     }
 }

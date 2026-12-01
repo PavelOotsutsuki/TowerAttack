@@ -4,6 +4,8 @@ using Tools.Utils.Movements;
 using System.Collections.Generic;
 using Zenject;
 using Servers;
+using System;
+using Cysharp.Threading.Tasks;
 
 namespace GameFields.Persons.Tables
 {
@@ -63,8 +65,31 @@ namespace GameFields.Persons.Tables
 
         internal void Reset()
         {
+            // WeakReference weakRef_personEffect = new WeakReference(_personEffect);
+
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayerObject, _personEffect.Card.LogID, "RESET PERSONEFFECT", "TABLESEAT");
+            _personEffect.Dispose();
             _personEffect = null;
+            // GC.Collect();
+
+            // UniTask.Delay(5000).ContinueWith(() =>
+            // {
+            //     GC.Collect();
+
+            //     if (weakRef_personEffect.IsAlive)
+            //         Debug.LogError("PersonEffect всё ещё жив! Кто-то держит ссылку.");
+            //     else
+            //         Debug.Log("PersonEffect успешно собран GC.");
+            // }).Forget();
+        }
+
+        private void OnDestroy()
+        {
+            _personEffect?.Dispose();
+            _personEffect = null;
+
+            _fightProcessDBManager = null;
+            _rectTransform = null;
         }
 
         //internal bool IsCardEqual(Card card) => card == _card;

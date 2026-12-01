@@ -8,8 +8,8 @@ namespace GameFields.Effects
     {
         private const int CountUsed = 1;
 
-        private readonly Person _deactivePerson;
-        private readonly Card _card;
+        private Person _deactivePerson; // readonly
+        private Card _card; // readonly
 
         public ScarecrowEffect(Person deactivePerson, EffectData data) : base(data)
         {
@@ -20,6 +20,14 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(ScarecrowEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _deactivePerson = null;
+            _card = null;
+        }
 
         //public override void End()
         //{

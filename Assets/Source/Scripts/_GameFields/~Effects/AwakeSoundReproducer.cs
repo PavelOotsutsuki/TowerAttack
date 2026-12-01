@@ -1,18 +1,18 @@
+using System;
 using System.Linq;
 using Cards.Sounds;
 using GameFields.CardTransits;
-using GameFields.Persons;
 using UnityEngine;
 
 namespace GameFields.Effects
 {
-    public class AwakeSoundReproducer
+    public class AwakeSoundReproducer : IDisposable
     {
-        private readonly CardSoundRoot _cardSoundRoot;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly IPersonsState _personsState;
-        private readonly ViewTransitTypesRoot _typesRoot;
-
+        private CardSoundRoot _cardSoundRoot; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private IPersonsState _personsState; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
+        private bool _isDisposed = false;
         public AwakeSoundReproducer(CardSoundRoot cardSoundRoot, CardLocationViewRoot viewRoot, ViewTransitTypesRoot typesRoot,
             IPersonsState personsState)
         {
@@ -21,9 +21,32 @@ namespace GameFields.Effects
             _personsState = personsState;
             _typesRoot = typesRoot;
         }
+        public void Dispose()
+        {
+            if (_isDisposed)
+            {
+                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+                return;
+            }
+
+            _isDisposed = true;
+            Debug.Log($"Dispose: {GetType().Name}()");
+
+            _cardSoundRoot = null;
+            _viewRoot = null;
+            _personsState = null;
+            _typesRoot = null;
+        }
+        ~AwakeSoundReproducer()
+        {
+            Debug.Log($"Destructor: {GetType().Name}()");
+        }
 
         public void Play(CardSoundLogic cardSoundLogic)
-        {
+        {            
+            if (_isDisposed)
+                throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             switch (cardSoundLogic)
             {
                 case MafiaBossCardSoundLogic mafiaBossCardSoundLogic:

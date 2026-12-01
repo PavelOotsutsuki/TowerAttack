@@ -28,7 +28,7 @@ namespace Cards.Animations
 
             IsActive = true;
 
-            if (_cardSpriteModeManager.IsCurse)
+            if (_cardSpriteModeManager.IsCursed)
                 _cardCurseAnimation.Activate();
         }
 

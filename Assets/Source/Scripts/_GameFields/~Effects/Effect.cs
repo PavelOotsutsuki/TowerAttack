@@ -11,20 +11,21 @@ using GameFields.Persons;
 using System.Threading;
 using Servers;
 using Cards.Effects;
+using System;
 
 namespace GameFields.Effects
 {
-    public abstract class Effect: ICompletable
+    public abstract class Effect : ICompletable, IDisposable
     {
         private readonly float _endEffectDelay;
-        private readonly Card _card;
-        private readonly SignalBus _bus;
-        private readonly EffectDuration _effectDuration;
-        private readonly PersonEffectsHandlerRoot _personEffectsHandlerRoot;
+        private Card _card; // readonly
+        private SignalBus _bus; // readonly
+        private EffectDuration _effectDuration; // readonly
+        private PersonEffectsHandlerRoot _personEffectsHandlerRoot; // readonly
         private readonly int _duration;
-        private readonly HistoryRoot _historyRoot;
-        private readonly IPersonObject _activePerson;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private HistoryRoot _historyRoot; // readonly
+        private IPersonObject _activePerson; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
         private readonly EffectType _playedEffectType;
 
         protected CancellationToken Token;
@@ -48,6 +49,11 @@ namespace GameFields.Effects
             Token = data.FightToken;
         }
 
+        ~Effect()
+        {
+            Debug.Log($"Desctructor: {GetType().Name}");
+        }
+
         //public int Duration => _duration;
         public bool IsComplete { get; private set; }
 
@@ -58,27 +64,34 @@ namespace GameFields.Effects
             _bus.Fire(new DiscardCardsSignal(_card, Token));
             _personEffectsHandlerRoot.EndEffect(_card);
 
-            OnEnd();
+            Dispose();
         }
-
-        protected virtual void OnEnd()
+        public virtual void Dispose()
         {
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersAction, GetType().Name, "END", "EFFECT");
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersAction, _card.EffectConfig.Type.ToString(), "END", "ORIGINAL_EFFECTTYPE");
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersAction, _playedEffectType.ToString(), "END", "PLAYED_EFFECTTYPE");
             HistoryData historyData = new HistoryData(_activePerson, GetEndHistoryMsg(), new HistoryCardData(_card));
             _historyRoot.AddMsg(historyData);
+
+            _card = null;
+            _bus = null;
+            _effectDuration = null;
+            _personEffectsHandlerRoot = null;
+            _historyRoot = null;
+            _activePerson = null;
+            _fightProcessDBManager = null;
+
+            Debug.Log($"Dispose: {GetType().Name}");
         }
 
         private string GetStartHistoryMsg()
         {
-            //return $"Разыграна карта: <b>{_card.Name.ToUpper()}</b>";
             return $"Разыграна карта: ";
         }
 
         private string GetEndHistoryMsg()
         {
-            //return $"Карта ушла в бито: <b>{_card.Name.ToUpper()}</b>";
             return $"Карта ушла в бито: ";
         }
 

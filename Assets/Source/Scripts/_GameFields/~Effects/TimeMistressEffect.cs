@@ -8,10 +8,10 @@ namespace GameFields.Effects
 {
     public class TimeMistressEffect : Effect
     {
-        private readonly Person _activePerson;
-        private readonly CardLocationViewRoot _viewRoot;
-        private readonly CardTransitManager _transitManager;
-        private readonly ViewTransitTypesRoot _typesRoot;
+        private Person _activePerson; // readonly
+        private CardLocationViewRoot _viewRoot; // readonly
+        private CardTransitManager _transitManager; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
 
         public TimeMistressEffect(CardLocationViewRoot viewRoot, CardTransitManager transitManager,
              ViewTransitTypesRoot typesRoot, EffectData data) : base(data)
@@ -27,6 +27,16 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(TimeMistressEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _viewRoot = null;
+            _transitManager = null;
+            _typesRoot = null;
+        }
+
         //public override void End()
         //{
         //    base.End();
@@ -36,10 +46,6 @@ namespace GameFields.Effects
 
         protected override async UniTask OnPlaying()
         {
-            //TransitToType transitTo = _activePerson is Player ? TransitToType.HandPlayer : TransitToType.HandEnemy;
-            //TransitToType transitTo = ViewTransitTypeConverter.GetPersonHandTransitToType(_activePerson, true);
-            //ViewType discardPile = ViewType.DiscardPile;
-            //TransitFromType transitFromType = ViewTransitTypeConverter.ConvertToTransitFromType(discardPile);
             TransitToType handTo = _typesRoot.GetPersonTypes(_activePerson).Hand.ToType;
             DiscardPileTypes discardPileTypes = _typesRoot.DiscardPile;
 

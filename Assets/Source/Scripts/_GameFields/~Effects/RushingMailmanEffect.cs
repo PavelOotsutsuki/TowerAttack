@@ -7,7 +7,7 @@ namespace GameFields.Effects
     {
         private readonly int _countDrawCards = 2;
 
-        private readonly IDrawCardManager _drawCardManager;
+        private IDrawCardManager _drawCardManager; // readonly
 
         public RushingMailmanEffect(EffectData data) : base(data)
         {
@@ -17,6 +17,13 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(RushingMailmanEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _drawCardManager = null;
+        }
 
         protected override async UniTask OnPlaying()
         {

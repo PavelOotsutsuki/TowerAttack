@@ -14,7 +14,7 @@ namespace Cards.Views
         public ICardEffectConfig Effect { get; }
         public CardCapability CardCapability { get; }
         public CardPersonType CardPersonType { get; }
-        public CardName CardName { get; }
+        // public EffectType CardName { get; }
         public Guid CardGlobalGuid { get; }
     }
 }

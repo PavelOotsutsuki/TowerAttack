@@ -9,8 +9,8 @@ namespace GameFields.Effects
         private const int StartValue = 1;
         private const int UpgradeCount = 1;
 
-        private readonly Person _activePerson;
-        private readonly BrothersEffectHandlerRoot _brothersEffectHandlerRoot;
+        private Person _activePerson; // readonly
+        private BrothersEffectHandlerRoot _brothersEffectHandlerRoot; // readonly
 
         public MiddleBrotherEffect(BrothersEffectHandlerRoot brothersEffectHandlerRoot,
             EffectData data) : base(data)
@@ -23,6 +23,13 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(MiddleBrotherEffect);
 
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _brothersEffectHandlerRoot = null;
+        }
         //public override void End()
         //{
         //    base.End();
@@ -33,16 +40,13 @@ namespace GameFields.Effects
         protected override async UniTask OnPlaying()
         {
             bool endAttack = false;
-            //_activePerson.ChoiceActivate("Выбрано:", 3);
+
             int countAttack = _activePerson.BrothersCounter;
             _activePerson.AttackActivate(StartValue + countAttack, () => endAttack = true);
-            //_activePerson.ChoiceActivate(4, EndPlayingCallback, RestrictionType.Consecutive);
-            //yield return new WaitUntil(() => _activePerson.IsChoiceComplete);
+
             await UniTask.WaitUntil(() => endAttack, cancellationToken: Token);
 
             _brothersEffectHandlerRoot.Upgrade(UpgradeCount);
-
-            //_deactivePerson.AttackDeactivate();
         }
     }
 }

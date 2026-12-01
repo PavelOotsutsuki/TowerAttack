@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cards;
@@ -7,19 +8,21 @@ using GameFields.Persons;
 using GameFields.Persons.DrawCards;
 using GameFields.Persons.Hands;
 using GameFields.Persons.Towers;
-using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace GameFields.StartFights
 {
-    public class StartTowerCardSelectionImitation: StartTowerCardSelection, IEnemyAIObject
+    public class StartTowerCardSelectionImitation : StartTowerCardSelection, IEnemyAIObject
     {
-        private readonly ICardTakable _hand;
-        private readonly IDrawCardManager _drawCardManager;
+        private readonly ICardTakable _hand; // readonly
+        private readonly IDrawCardManager _drawCardManager; // readonly
 
         private readonly int _firstTurnCardsCount;
-        private readonly StartTowerCardSelectionImitationData _data;
+        private readonly StartTowerCardSelectionImitationData _data; // readonly
 
         private List<Card> _enemyCards;
+
+        private bool _isDisposed = false;
 
         public StartTowerCardSelectionImitation(Person person, HandAI hand, TowerAI tower, int firstTurnCardsCount, StartTowerCardSelectionImitationData data) : base(tower)
         {
@@ -30,8 +33,30 @@ namespace GameFields.StartFights
             _firstTurnCardsCount = firstTurnCardsCount;
         }
 
+        // public override void Dispose()
+        // {
+        //     if (_isDisposed)
+        //     {
+        //         Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
+        //         return;
+        //     }
+
+        //     _isDisposed = true;
+        //     Debug.Log($"Dispose: {GetType().Name}");
+
+        //     base.Dispose();
+
+        //     _hand = null;
+        //     _drawCardManager = null;
+        //     _data = null;
+        //     _enemyCards = null;
+        // }
+
         public override void StartProcess(CancellationToken token)
         {
+            // if (_isDisposed)
+            //     throw new Exception($"Объект {GetType().Name} is Disposed!");
+
             _enemyCards = _drawCardManager.DrawCards(_firstTurnCardsCount, token, () => StartEnemyProcess(token));
         }
 
@@ -54,12 +79,12 @@ namespace GameFields.StartFights
                 }
                 else
                 {
-                    throw new System.Exception("Не удалость посадить в замок");
+                    throw new Exception("Не удалость посадить в замок");
                 }
             }
             else
             {
-                throw new System.Exception("Не удалось найти карту в руке");
+                throw new Exception("Не удалось найти карту в руке");
             }
         }
     }

@@ -7,7 +7,7 @@ namespace GameFields.Effects
     {
         private const int CountTurns = 3;
 
-        private readonly Person _deactivePerson;
+        private Person _deactivePerson; // readonly
 
         public DeadOgreEffect(Person deactivePerson, EffectData data) : base(data)
         {
@@ -17,6 +17,13 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(DeadOgreEffect);
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _deactivePerson = null;
+        }
 
         //public override void End()
         //{

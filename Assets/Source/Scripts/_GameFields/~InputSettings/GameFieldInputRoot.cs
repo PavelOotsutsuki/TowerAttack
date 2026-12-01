@@ -63,6 +63,8 @@ namespace GameFields.InputSettings
             _inputActions.GameField.UpArrow.performed -= OnUpArrow;
 
             _inputActions?.Disable();
+
+            Debug.Log("Destructor: GameFieldInputRoot()");
         }
 
         public void Activate()

@@ -1,5 +1,5 @@
+using System;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 
 namespace Tools.Loads
@@ -7,17 +7,23 @@ namespace Tools.Loads
     internal class LoadText : MonoBehaviour
     {
         private readonly float _endScale = 1.27f;
-        
+
         [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private Transform _transform;
-        [SerializeField] private TMP_Text _text;
+        // [SerializeField] private TMP_Text _text; // Когда-то давно он был нужен, теперь не нужен
 
         private Sequence _currentSequence;
-        //private Coroutine _currentCoroutine;
         private Vector3 _startScale;
+
+        private bool _isInit = false;
 
         public void Init()
         {
+            if (_isInit)
+                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
+
+            _isInit = true;
+
             _canvasGroup.alpha = 0;
             _startScale = _transform.localScale;
 
@@ -26,12 +32,13 @@ namespace Tools.Loads
 
         public void Activate()
         {
+            if (_isInit == false)
+                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+
             gameObject.SetActive(true);
             _transform.localScale = _startScale;
 
             _canvasGroup.DOFade(1f, 0.5f);
-
-            //_currentCoroutine = StartCoroutine(TextSetting());
 
             Sequence sequence = DOTween.Sequence().Join(_transform.DOScale(new Vector3(_endScale, _endScale, _endScale), 1f).SetLoops(-1, LoopType.Yoyo));
 
@@ -40,21 +47,18 @@ namespace Tools.Loads
 
         public void Deactivate()
         {
-            _canvasGroup.DOFade(0f, 0.5f).OnComplete(() => StopSequence());
+            if (_isInit == false)
+                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+
+            _canvasGroup.DOFade(0f, 0.5f).OnComplete(() => OnDeactivate());
         }
 
-        //private IEnumerator TextSetting()
-        //{
-        //    while (true)
-        //    {
-        //        for (int i = 0; i < 3; i++)
-        //        {
-        //            string text = "Загрузка" + new string('.', i + 1);
-        //            _text.text = text;
-        //            yield return new WaitForSeconds(1f);
-        //        }
-        //    }
-        //}
+        private void OnDeactivate()
+        {
+            StopSequence();
+
+            gameObject.SetActive(false);
+        }
 
         private void StopSequence()
         {
@@ -64,20 +68,17 @@ namespace Tools.Loads
                 {
                     _currentSequence.Kill();
                 }
+
+                _currentSequence = null;
             }
-
-            //if (_currentCoroutine != null)
-            //{
-            //    StopCoroutine(_currentCoroutine);
-            //    _currentCoroutine = null;
-            //}
-
-            gameObject.SetActive(false);
         }
 
-        //private IEnumerator Activating()
-        //{
+        private void OnDestroy()
+        {
+            StopSequence();
 
-        //}
+            _canvasGroup = null;
+            _transform = null;
+        }
     }
 }

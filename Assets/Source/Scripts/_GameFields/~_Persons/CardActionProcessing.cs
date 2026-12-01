@@ -1,14 +1,12 @@
-using System.Collections;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Tools;
-using UnityEngine;
 
 namespace GameFields.Persons
 {
     internal abstract class CardActionProcessing : PersonStep
     {
-        private readonly ICompletable _completable;
+        private ICompletable _completable; // readonly
         private bool _isComplete;
 
         public CardActionProcessing(InteractionActivator interactionActivator, ICompletable completable, CancellationToken token) : base(interactionActivator, token)
@@ -32,6 +30,13 @@ namespace GameFields.Persons
             await UniTask.WaitUntil(() => _completable.IsComplete, cancellationToken: Token);
 
             _isComplete = true;
+
+            Dispose();
+        }
+
+        private void Dispose()
+        {
+            _completable = null;
         }
     }
 }

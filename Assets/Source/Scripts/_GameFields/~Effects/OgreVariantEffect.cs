@@ -10,11 +10,11 @@ namespace GameFields.Effects
         private readonly int _countDrawCards;
         private readonly int _countAttack;
 
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly Person _attackPerson;
+        private IDrawCardManager _drawCardManager; // readonly
+        private Person _attackPerson; // readonly
 
-        private readonly Func<UniTask> _firstCoroutine;
-        private readonly Func<UniTask> _secondCoroutine;
+        private Func<UniTask> _firstCoroutine; // readonly
+        private Func<UniTask> _secondCoroutine; // readonly
 
         public OgreVariantEffect(Person drawPerson, Person attackPerson, int countDrawCards,
             int countAttack, bool isFirstDraw, EffectData data) : base(data)
@@ -37,6 +37,16 @@ namespace GameFields.Effects
             }
 
             Play();
+        }
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _drawCardManager = null;
+            _attackPerson = null;
+            _firstCoroutine = null;
+            _secondCoroutine = null;
         }
 
         protected override async UniTask OnPlaying()

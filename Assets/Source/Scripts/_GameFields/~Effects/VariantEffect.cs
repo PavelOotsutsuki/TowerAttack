@@ -10,13 +10,12 @@ namespace GameFields.Effects
 {
     public abstract class VariantEffect : Effect
     {
-        private readonly Person _activePerson;
-        private readonly VariantCardCreator _variantCardCreator;
-        private readonly Func<EffectType, CardEffectData, EffectDuration, Effect> _effectCreator;
-        //private readonly Action<int> _callback;
+        private Person _activePerson; // readonly
+        private VariantCardCreator _variantCardCreator; // readonly
+        private Func<EffectType, CardEffectData, EffectDuration, Effect> _effectCreator; // readonly
         private readonly EffectType _effectType;
-        private readonly CardEffectData _data;
-        private readonly EffectDuration _effectDuration;
+        private CardEffectData _data; // readonly
+        private EffectDuration _effectDuration; // readonly
 
         public VariantEffect(VariantCardCreator variantCardCreator,
             Func<EffectType, CardEffectData, EffectDuration, Effect> effectCreator, EffectType effectType, EffectData data)
@@ -27,10 +26,20 @@ namespace GameFields.Effects
             _effectCreator = effectCreator;
             _data = data.CardEffectData;
             _effectDuration = data.EffectDuration;
-            //_callback = callback;
             _effectType = effectType;
 
             Play();
+        }
+
+        public override void Dispose()
+        {
+            base.Dispose();
+
+            _activePerson = null;
+            _variantCardCreator = null;
+            _effectCreator = null;
+            _data = null;
+            _effectDuration = null;
         }
 
         //public override void End()
@@ -62,6 +71,8 @@ namespace GameFields.Effects
             }
 
             await UniTask.WaitUntil(() => realEffect.IsComplete, cancellationToken: Token);
+
+            realEffect.Dispose();
         }
     }
 }

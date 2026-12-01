@@ -12,6 +12,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
 
@@ -217,6 +218,7 @@ namespace StartMenues.InputSettings
 
         ~@InputActions()
         {
+            Debug.Log("Destructor: @InputActions()");
             UnityEngine.Debug.Assert(!m_StartMenu.enabled, "This will cause a leak and performance issues, InputActions.StartMenu.Disable() has not been called.");
         }
 
