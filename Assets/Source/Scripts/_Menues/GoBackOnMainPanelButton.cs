@@ -6,6 +6,8 @@ using Tools.Utils.Movements;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Tools.Utils;
+using Tools.Settings;
 
 namespace Menues
 {
@@ -21,8 +23,12 @@ namespace Menues
         private ReadOnlyTransform _ROTransform;
         private Action _onEnterClick;
 
+        private bool _isInit = false;
+
         public void Init(Action onEnterClick)
         {
+            StartInit();
+
             _onEnterClick = onEnterClick;
 
             _movement = new Movement(_transform);
@@ -30,8 +36,21 @@ namespace Menues
             _defaultScale = _ROTransform.GetLocalScale();
         }
 
+        protected virtual void OnBeforeDestroy()
+        {
+            _movement.Dispose();
+            _ROTransform.Dispose();
+
+            _transform = null;
+            _movement = null;
+            _ROTransform = null;
+            _onEnterClick = null;
+        }
+
         public override void OnSubmit(BaseEventData eventData)
         {
+            CheckThis();
+
             base.OnSubmit(eventData);
 
             OnClick();
@@ -39,6 +58,8 @@ namespace Menues
 
         public override void OnPointerClick(PointerEventData eventData)
         {
+            CheckThis();
+
             base.OnPointerClick(eventData);
 
             OnClick();
@@ -46,6 +67,8 @@ namespace Menues
 
         public override void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
+
             base.OnPointerEnter(eventData);
 
             OnEnter();
@@ -53,6 +76,8 @@ namespace Menues
 
         public override void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
+
             base.OnPointerExit(eventData);
 
             OnExit();
@@ -60,6 +85,8 @@ namespace Menues
 
         public override void OnSelect(BaseEventData eventData)
         {
+            CheckThis();
+
             base.OnSelect(eventData);
 
             OnEnter();
@@ -67,6 +94,8 @@ namespace Menues
 
         public override void OnDeselect(BaseEventData eventData)
         {
+            CheckThis();
+
             base.OnDeselect(eventData);
 
             OnExit();
@@ -88,6 +117,46 @@ namespace Menues
         {
             _movement.Stop();
             _movement.MoveLocalSmoothly(_ROTransform.GetLocalPosition(), _ROTransform.GetRotationVector(), _focusOutDuration, _defaultScale);
+        }
+
+        protected void StartInit()
+        {
+#if UNITY_EDITOR
+            Utils.StartInit_Monobeh(ref _isInit, GetType().Name);
+#endif
+        }
+
+        protected void CheckThis()
+        {
+#if UNITY_EDITOR
+            CheckThisIsInit();
+            CheckThisIsAlive();
+#endif
+        }
+
+        protected void CheckThisIsInit()
+        {
+#if UNITY_EDITOR
+            Utils.CheckThisIsInit_Monobeh(_isInit, GetType().Name);
+#endif
+        }
+
+        protected void CheckThisIsAlive()
+        {
+#if UNITY_EDITOR
+            Utils.CheckThisIsAlive_Monobeh(this, GetType().Name);
+#endif
+        }
+
+        protected override void OnDestroy()
+        {
+            OnBeforeDestroy();
+
+            base.OnDestroy();
+
+#if UNITY_EDITOR
+            Utils.CheckObjectOnExists(this, GetType().Name, Convert.ToInt32(GameSettings.DelayForCheckObjectOnExists));
+#endif
         }
 
         #region AutomaticFillComponents

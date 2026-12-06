@@ -6,23 +6,35 @@ namespace Tools.UI
 {
     [RequireComponent(typeof(FadableLabel))]
     [RequireComponent(typeof(NascentPanel))]
-    public class FadableNascentLabel : MonoBehaviour, IAutomaticFillComponents, IShowable<LabelActivateDataAsync>, IViewable<CancellationTokenData, CancellationTokenData>
+    public class FadableNascentLabel : TowerAttackMonoBehaviour, IAutomaticFillComponents, IShowable<LabelActivateDataAsync>, IViewable<CancellationTokenData, CancellationTokenData>
     {
         [SerializeField] private FadableLabel _fadableLabel;
         [SerializeField] private NascentPanel _nascentPanel;
 
-        public bool IsComplete => _fadableLabel.IsComplete && _nascentPanel.IsComplete;
+        public bool IsComplete { get { CheckThis(); return _fadableLabel.IsComplete && _nascentPanel.IsComplete; } }
 
         public bool? IsShown { get; private set; } = null;
 
         public void Init()
         {
+            StartInit();
+
             _fadableLabel.Init();
             _nascentPanel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _fadableLabel = null;
+            _nascentPanel = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(LabelActivateDataAsync data)
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -34,6 +46,8 @@ namespace Tools.UI
 
         public void Show(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -45,6 +59,8 @@ namespace Tools.UI
 
         public void Hide(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

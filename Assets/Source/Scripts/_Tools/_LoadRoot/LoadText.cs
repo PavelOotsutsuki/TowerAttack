@@ -1,10 +1,9 @@
-using System;
 using DG.Tweening;
 using UnityEngine;
 
 namespace Tools.Loads
 {
-    internal class LoadText : MonoBehaviour
+    internal class LoadText : TowerAttackMonoBehaviour
     {
         private readonly float _endScale = 1.27f;
 
@@ -15,14 +14,9 @@ namespace Tools.Loads
         private Sequence _currentSequence;
         private Vector3 _startScale;
 
-        private bool _isInit = false;
-
         public void Init()
         {
-            if (_isInit)
-                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
-
-            _isInit = true;
+            StartInit();
 
             _canvasGroup.alpha = 0;
             _startScale = _transform.localScale;
@@ -30,10 +24,19 @@ namespace Tools.Loads
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            base.OnBeforeDestroy();
+
+            StopSequence();
+
+            _canvasGroup = null;
+            _transform = null;
+        }
+
         public void Activate()
         {
-            if (_isInit == false)
-                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+            CheckThis();
 
             gameObject.SetActive(true);
             _transform.localScale = _startScale;
@@ -47,8 +50,7 @@ namespace Tools.Loads
 
         public void Deactivate()
         {
-            if (_isInit == false)
-                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+            CheckThis();
 
             _canvasGroup.DOFade(0f, 0.5f).OnComplete(() => OnDeactivate());
         }
@@ -71,14 +73,6 @@ namespace Tools.Loads
 
                 _currentSequence = null;
             }
-        }
-
-        private void OnDestroy()
-        {
-            StopSequence();
-
-            _canvasGroup = null;
-            _transform = null;
         }
     }
 }

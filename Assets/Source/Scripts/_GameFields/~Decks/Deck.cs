@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Tools;
 using Cards;
 using Tools.Utils.FillComponents;
 using System;
@@ -15,7 +16,7 @@ using System.Text.Json;
 
 namespace GameFields.Decks
 {
-    public class Deck : MonoBehaviour, IAutomaticFillComponents, IDeckTake, IDeckView, ITransitable, ICardsCounter//, IDeckSeatable
+    public class Deck : TowerAttackMonoBehaviour, IAutomaticFillComponents, IDeckTake, IDeckView, ITransitable, ICardsCounter//, IDeckSeatable
     {
         [SerializeField] private DeckCardContainer _cardContainer;
         [SerializeField] private DeckCardBackViewer _cardBackViewer;

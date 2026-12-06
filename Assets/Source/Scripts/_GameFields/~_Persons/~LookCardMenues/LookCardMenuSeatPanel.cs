@@ -7,10 +7,11 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuSeatPanel : MonoBehaviour, ICompletable, IWorkable<LookCardMenuSeatPanelActivateData>, IAutomaticFillComponents
+    public class LookCardMenuSeatPanel : TowerAttackMonoBehaviour, ICompletable, IWorkable<LookCardMenuSeatPanelActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private LookCardMenuSeat _seatTemplate;
         [SerializeField] private LookCardMenuSeatContainer _seatContainer;

@@ -4,6 +4,7 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -13,7 +14,7 @@ using Tools.Utils;
 
 namespace GameFields.Persons.ConfirmableNumbersView
 {
-    public class ConfirmableNumbersViewRoot : MonoBehaviour, IWorkable, IAutomaticFillComponents
+    public class ConfirmableNumbersViewRoot : TowerAttackMonoBehaviour, IWorkable, IAutomaticFillComponents
     {
         [SerializeField] private ConfirmableNumbersPanel _panel;
         [SerializeField] private EnemyLabel _enemyLabel;
@@ -36,6 +37,8 @@ namespace GameFields.Persons.ConfirmableNumbersView
         public void Init(ConfirmableNumbers enemyConfirmableNumbers, ConfirmableNumbers playerConfirmableNumbers, CancellationToken fightToken)
         {
             _panel.Init();
+            _enemyLabel.Init();
+            _playerLabel.Init();
 
             _enemyConfirmableNumbers = enemyConfirmableNumbers;
             _playerConfirmableNumbers = playerConfirmableNumbers;

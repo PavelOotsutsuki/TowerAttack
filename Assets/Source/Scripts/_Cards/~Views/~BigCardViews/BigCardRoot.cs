@@ -5,10 +5,11 @@ using Cards.Views.BigCardViews.CardDescriptions;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace Cards.Views.BigCardViews
 {
-    public class BigCardRoot : MonoBehaviour, IWorkable<BigCardRootActivateData>, IAutomaticFillComponents
+    public class BigCardRoot : TowerAttackMonoBehaviour, IWorkable<BigCardRootActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private BigCard _bigCard;
         [SerializeField] private CapabilityDescription _capabilityDescription;

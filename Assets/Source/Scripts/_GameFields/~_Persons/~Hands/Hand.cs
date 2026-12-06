@@ -12,12 +12,13 @@ using Tools.Utils;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 using Zenject;
 using System.Text.Json;
 
 namespace GameFields.Persons.Hands
 {
-    public abstract class Hand : MonoBehaviour, ICardDragAndDropHandHandler, IHandBlockable, ICardView, IPersonObject,
+    public abstract class Hand : TowerAttackMonoBehaviour, ICardDragAndDropHandHandler, IHandBlockable, ICardView, IPersonObject,
         ICardsCounter, /*ICardsCountChanger,*/ ICardFeatureRechangablePlace, ITransitable, ISlimeEffectWorker, ITurnSkipper,
         IAutomaticFillComponents
     {

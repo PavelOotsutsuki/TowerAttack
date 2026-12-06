@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using Cards.Effects;
 using Cards.Views;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Effects
 {
-    public class VariantCardCreator : MonoBehaviour
+    public class VariantCardCreator : TowerAttackMonoBehaviour
     {
         [Header("22: FateMistress")]
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Tools.Utils.Screens
 {
-    internal class ResolutionData
+    internal class ResolutionData : IData
     {
         private readonly Resolution _resolution;
         private readonly string _text;

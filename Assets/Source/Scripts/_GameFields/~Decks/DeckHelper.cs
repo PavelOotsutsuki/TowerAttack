@@ -4,12 +4,13 @@ using GameFields.Persons.Hands;
 using Tools;
 using Tools.UI;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using Zenject;
 
 namespace GameFields.Decks
 {
-    public class DeckHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public class DeckHelper : TowerAttackMonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private FadableLabel _handPlayerHelpView;
         [SerializeField] private FadableLabel _handEnemyHelpView;

@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Persons.Discovers

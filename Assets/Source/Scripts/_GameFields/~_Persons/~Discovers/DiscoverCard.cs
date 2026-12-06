@@ -1,13 +1,14 @@
 using System;
 using UnityEngine;
 using Tools;
+using Tools;
 using Tools.Utils.FillComponents;
 using System.Collections.Generic;
 using System.Threading;
 
 namespace GameFields.Persons.Discovers
 {
-    public abstract class DiscoverCard : MonoBehaviour, IWorkable<DiscoverCardActivateData>, IAutomaticFillComponents
+    public abstract class DiscoverCard : TowerAttackMonoBehaviour, IWorkable<DiscoverCardActivateData>, IAutomaticFillComponents
     {
         //[SerializeField, Min(0f)] protected float ViewDuration = 0.5f;
         [SerializeField] protected DiscoverViewLogic ViewLogic;

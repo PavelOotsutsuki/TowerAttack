@@ -3,11 +3,12 @@ using System.Threading;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace Roots
 {
-    public class GameRoot : MonoBehaviour, IAutomaticFillComponents
+    public class GameRoot : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private RootPrefabController _rootPrefabController;
         [SerializeField] private CanvasRoot _canvasRoot;
@@ -23,8 +24,23 @@ namespace Roots
             _gameRootCTS = gameRootCTSHolder.ExtractCTS();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _gameRootCTS);
+            _rootPrefabController = null;
+            _canvasRoot = null;
+            _fontRoot = null;
+            _diContainer = null;
+
+            Utils.DisposeAllStatics();
+
+            base.OnBeforeDestroy();
+        }
+
         public void Start()
         {
+            CheckThisIsAlive();
+
             _canvasRoot.Init();
             _fontRoot.Init();
 
@@ -39,12 +55,6 @@ namespace Roots
             _rootPrefabController.Init(_diContainer, _gameRootCTS.Token);
             _rootPrefabController.SwitchPrefab(RootPrefabType.StartMenu);
         }
-
-        private void OnDestroy()
-        {
-            Utils.DestroyCTS(ref _gameRootCTS);
-        }
-
         #region AutomaticFillComponents
         [ContextMenu(nameof(DefineGameComponents))]
         private void DefineGameComponents()

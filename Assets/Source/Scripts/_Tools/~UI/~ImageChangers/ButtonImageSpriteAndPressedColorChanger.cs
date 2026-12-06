@@ -15,8 +15,21 @@ namespace Tools.UI.ImageChangers
 
         protected Sprite CurrentSprite;
 
+        protected override void OnBeforeDestroy()
+        {
+            NormalSprite = null;
+            PressedSprite = null;
+            ClickSprite = null;
+            SelectSprite = null;
+            CurrentSprite = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void OnActivate()
         {
+            CheckThisIsAlive();
+
             Image.color = NormalColor;
             Image.sprite = NormalSprite;
 
@@ -25,6 +38,8 @@ namespace Tools.UI.ImageChangers
 
         public void OnPointerDown()
         {
+            CheckThisIsAlive();
+
             Image.color = PressedColor;
             Image.sprite = SelectSprite;
         }
@@ -34,6 +49,8 @@ namespace Tools.UI.ImageChangers
 
         public void OnPointerUp()
         {
+            CheckThisIsAlive();
+
             Image.color = NormalColor;
             Image.sprite = CurrentSprite;
         }

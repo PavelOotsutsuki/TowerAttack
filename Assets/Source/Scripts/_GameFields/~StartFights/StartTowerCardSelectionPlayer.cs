@@ -6,6 +6,7 @@ using GameFields.Decks;
 using GameFields.Persons.Discovers;
 using GameFields.Seats;
 using UnityEngine;
+using Tools;
 using GameFields.Persons.Hands;
 using GameFields.Persons.Towers;
 using Cards.Views;

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Tools.UI
 {
     [RequireComponent(typeof(CanvasGroup))]
-    public class FadablePanel : MonoBehaviour, ICompletable, IViewable<CancellationTokenData, CancellationTokenData>, IAutomaticFillComponents
+    public class FadablePanel : TowerAttackMonoBehaviour, ICompletable, IViewable<CancellationTokenData, CancellationTokenData>, IAutomaticFillComponents
     {
         [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private FadablePanelData _data;
@@ -16,19 +16,32 @@ namespace Tools.UI
         private CancellationTokenSource _currentCTS;
         private bool _isComplete;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
         public bool? IsShown { get; private set; } = null;
 
         public void Init()
         {
+            StartInit();
+
             _canvasGroup.alpha = _data.StartAlpha;
 
             gameObject.SetActive(true);
             _isComplete = true;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.Utils.DestroyCTS(ref _currentCTS);
+            _canvasGroup = null;
+            _data = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -45,6 +58,8 @@ namespace Tools.UI
 
         public void Hide(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using System.Threading;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.LightControls
 {
-    public class ObjectsLightControlsCreator: MonoBehaviour, IAutomaticFillComponents
+    public class ObjectsLightControlsCreator: TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private LightPanel _lightPanel;
 

@@ -4,7 +4,6 @@ using System.Threading;
 using Cards.Views.BigCardViews.Capabilities;
 using Cysharp.Threading.Tasks;
 using Menues;
-using Servers.DTO;
 using StartMenues.LogInButtonsPanels;
 using StartMenues.RegistrationButtonsPanels;
 using Tools;
@@ -34,14 +33,24 @@ namespace StartMenues
             base.Init(cardVolume, musicVolume, cardCapabilityDescription, _logInButtonsPanel, _startMenuMainButtonsPanel, startMenuToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _logInButtonsPanel = null;
+            _registrationButtonsPanel = null;
+            _startMenuMainButtonsPanel = null;
+            _loadRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Reactivate(StartMenuButtonsPanelRootReactivateData reactivateDataInvoker)
         {
+            CheckThis();
+
             CurrentMenuButtonsPanel?.Deactivate();
             CurrentMenuButtonsPanel = _startMenuMainButtonsPanel;
 
             ReactivatingStartMenuMainButtonsPanel(reactivateDataInvoker, MenuParentToken).Forget();
-
-
             //_startMenuMainButtonsPanel.Preactivate();
             ////MainButtonsPanel.Re
             //CurrentMenuButtonsPanel.Activate();
@@ -57,6 +66,8 @@ namespace StartMenues
 
         private void SetMainPanel()
         {
+            CheckThis();
+
             SettingMainPanel().Forget();
         }
 
@@ -84,11 +95,15 @@ namespace StartMenues
 
         private void SetLogInPanel()
         {
+            CheckThis();
+
             SetPanel(_logInButtonsPanel);
         }
 
         private void SetRegistrationPanel()
         {
+            CheckThis();
+
             SetPanel(_registrationButtonsPanel);
         }
 

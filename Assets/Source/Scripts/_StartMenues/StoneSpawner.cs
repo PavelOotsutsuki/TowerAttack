@@ -6,10 +6,10 @@ using UnityEngine;
 
 namespace StartMenues
 {
-    public class StoneSpawner : MonoBehaviour, ICompletable
+    public class StoneSpawner : TowerAttackMonoBehaviour, ICompletable
     {
         private readonly int _countStones = 210;
-        private readonly List<GameObject> _stones = new List<GameObject>();
+        private List<GameObject> _stones; // readonly
 
         [SerializeField] private GameObject _stoneTemplate;
         [SerializeField] private Transform _transform;
@@ -19,11 +19,14 @@ namespace StartMenues
         private StoneSpawnerParent _parent;
         private bool _isComplete;
 
-        public StoneSpawnerParent StoneSpawnerParent => _parent;
-        public bool IsComplete => _isComplete;
+        public StoneSpawnerParent StoneSpawnerParent { get { CheckThis(); return _parent; } }
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void Init()
         {
+            StartInit();
+
+            _stones = new List<GameObject>();
             _parent = Instantiate(_template, _parentForStoneSpawnerParent);
 
             for (int i = 0; i < _countStones; i++)
@@ -41,8 +44,22 @@ namespace StartMenues
         //    _parent = Instantiate(parent, _parentForStoneSpawnerParent);
         //}
 
+        protected override void OnBeforeDestroy()
+        {
+            _stones = null;
+            _stoneTemplate = null;
+            _transform = null;
+            _parentForStoneSpawnerParent = null;
+            _template = null;
+            _parent = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             _isComplete = false;
 
             Activating(this.destroyCancellationToken).Forget();
@@ -82,6 +99,5 @@ namespace StartMenues
             Rigidbody2D rigidbody2D = stone.GetComponent<Rigidbody2D>();
             rigidbody2D.bodyType = RigidbodyType2D.Static;
         }
-
     }
 }

@@ -10,6 +10,7 @@ using GameFields.Persons.Hands;
 using GameFields.Seats;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 using CanvasSortOrders;
 using GameFields.InformationLabels;
@@ -75,10 +76,10 @@ namespace Roots
         private FightProcessDBManager _fightProcessDBManager;
         private AudioLoader _audioLoader;
         private DBRoot _dBRoot;
-        private EffectFactory  _effectFactory;
+        private EffectFactory _effectFactory;
 
         private GameFieldInputRoot _inputRoot;
-        
+
 
         //private FontRoot _fontRoot;
         //private CanvasController _canvasController;
@@ -217,6 +218,42 @@ namespace Roots
 
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            // _fightPVE.DisposeChilds();
+            _fightPVE = null;
+
+            _personsState.Dispose();
+            _personsState = null;
+            _effectFactory.Dispose();
+            _effectFactory = null;
+
+            UniTask.Delay(10000).ContinueWith(() =>
+            {
+                GC.Collect();
+
+                if (_weakRef_GameField.IsAlive)
+                    Debug.LogError("GameField всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("GameField успешно собран GC.");
+
+                if (_weakRef_Player.IsAlive)
+                    Debug.LogError("Player всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("Player успешно собран GC.");
+
+                if (_weakRef_EnemyAI.IsAlive)
+                    Debug.LogError("EnemyAI всё ещё жив! Кто-то держит ссылку.");
+                else
+                    Debug.Log("EnemyAI успешно собран GC.");
+            }).Forget();
+
+            base.OnBeforeDestroy();
+            //Debug.Log("GameFieldRoot.OnDestroy()");
+            GameFieldGC.GCON();
+
+        }
+
         private async UniTask AsyncInit(Action onDestroyPrefab)
         {
             GameFieldGC.GCOFF(GameFieldToken);
@@ -289,7 +326,7 @@ namespace Roots
                     Debug.Log("PersonCreator успешно собран GC.");
             }).Forget();
 
-            _personsState = new PersonsState(player, enemyAI, false);
+            _personsState = new PersonsState(player, enemyAI, true);
             //fightMenu.
             _effectFactory = new EffectFactory(_personsState, viewRoot, _informationLabel, cardTransitManager,
                 _variantCardCreator, brothersEffectHandlerRoot, _bus, personEffectsHandlerRoot, discardManager, loseActionsRoot,
@@ -437,40 +474,6 @@ namespace Roots
 
         //    _gameFieldRoot.Init(_personsState, enemyAI, bus, seatPool, soundRoot, fightMenuActivateButton);
         //}
-        public new void OnDestroy()
-        {
-            // _fightPVE.DisposeChilds();
-            _fightPVE = null;
-
-            _personsState.Dispose();
-            _personsState = null;
-            _effectFactory.Dispose();
-            _effectFactory = null;
-
-            UniTask.Delay(10000).ContinueWith(() =>
-            {
-                GC.Collect();
-
-                if (_weakRef_GameField.IsAlive)
-                    Debug.LogError("GameField всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("GameField успешно собран GC.");
-
-                if (_weakRef_Player.IsAlive)
-                    Debug.LogError("Player всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("Player успешно собран GC.");
-
-                if (_weakRef_EnemyAI.IsAlive)
-                    Debug.LogError("EnemyAI всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("EnemyAI успешно собран GC.");
-            }).Forget();
-
-            base.OnDestroy();
-            //Debug.Log("GameFieldRoot.OnDestroy()");
-            GameFieldGC.GCON();
-        }
 
         #region AutomaticFillComponents
         [ContextMenu(nameof(DefineAllComponents) + nameof(GameFieldRoot))]

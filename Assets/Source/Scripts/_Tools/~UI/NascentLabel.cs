@@ -6,33 +6,49 @@ namespace Tools.UI
 {
     [RequireComponent(typeof(Label))]
     [RequireComponent(typeof(NascentPanel))]
-    public class NascentLabel : MonoBehaviour, IViewable<CancellationTokenData>, IShowable<LabelActivateDataAsync>, IAutomaticFillComponents
+    public class NascentLabel : TowerAttackMonoBehaviour, IViewable<CancellationTokenData>, IShowable<LabelActivateDataAsync>, IAutomaticFillComponents
     {
         [SerializeField] private Label _label;
         [SerializeField] private NascentPanel _nascentPanel;
 
-        public bool IsComplete => _nascentPanel.IsComplete;
-        public bool? IsShown => _nascentPanel.IsActive;
+        public bool IsComplete { get { CheckThis(); return _nascentPanel.IsComplete; } }
+        public bool? IsShown { get { CheckThis(); return _nascentPanel.IsActive; } }
 
         public void Init()
         {
+            StartInit();
+
             _label.Init();
             _nascentPanel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _label = null;
+            _nascentPanel = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(LabelActivateDataAsync data)
         {
+            CheckThis();
+
             _label.SetText(data.Message);
             _nascentPanel.Activate(data);
         }
 
         public void Show(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             _nascentPanel.Activate(tokenData);
         }
 
         public void Hide()
         {
+            CheckThis();
+
             _nascentPanel.Deactivate();
         }
 
@@ -52,13 +68,13 @@ namespace Tools.UI
         [ContextMenu(nameof(DefineLabel))]
         private ComponentAttachInfo DefineLabel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _label, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _label, ComponentLocationTypes.InThis);
         }
 
         [ContextMenu(nameof(DefineNascentPanel))]
         private ComponentAttachInfo DefineNascentPanel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _nascentPanel, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _nascentPanel, ComponentLocationTypes.InThis);
         }
         #endregion
     }

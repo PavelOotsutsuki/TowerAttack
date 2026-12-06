@@ -9,11 +9,12 @@ using Servers;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.Tables
 {
-    public abstract class Table : MonoBehaviour, IDiscardManager, ICardView, IAutomaticFillComponents, IPersonObject
+    public abstract class Table : TowerAttackMonoBehaviour, IDiscardManager, ICardView, IAutomaticFillComponents, IPersonObject
     {
         [SerializeField] private TableSeat[] _tableSeats;
         [Inject] private FightProcessDBManager _fightProcessDBManager;

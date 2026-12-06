@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using GameFields.StartFights;
 using GameFields.Persons;
 using Tools.Utils.FillComponents;
@@ -14,7 +15,7 @@ using Cysharp.Threading.Tasks;
 
 namespace GameFields
 {
-    public class GameField : MonoBehaviour, IActivatable, IAutomaticFillComponents
+    public class GameField : TowerAttackMonoBehaviour, IActivatable, IAutomaticFillComponents
     {
         [SerializeField] private StartFight _startFight;
         [SerializeField] private EndFight _endFight;

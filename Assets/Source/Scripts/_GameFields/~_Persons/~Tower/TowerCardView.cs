@@ -8,10 +8,11 @@ using Tools;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.Towers
 {
-    public class TowerCardView : MonoBehaviour, IWorkable<TowerBigCardShowData>, IAutomaticFillComponents
+    public class TowerCardView : TowerAttackMonoBehaviour, IWorkable<TowerBigCardShowData>, IAutomaticFillComponents
     {
         [SerializeField] private TowerCardViewPanel _viewPanel;
         [SerializeField] private TowerBigCard _bigCard;

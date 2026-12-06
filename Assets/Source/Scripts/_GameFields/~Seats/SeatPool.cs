@@ -1,11 +1,12 @@
 using UnityEngine;
+using Tools;
 using System.Collections.Generic;
 using Zenject;
 using Servers;
 
 namespace GameFields.Seats
 {
-    public class SeatPool: MonoBehaviour
+    public class SeatPool: TowerAttackMonoBehaviour
     {
         private const int CountExtraObjects = 500;
 

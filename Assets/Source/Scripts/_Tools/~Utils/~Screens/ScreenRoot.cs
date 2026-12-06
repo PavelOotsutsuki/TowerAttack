@@ -7,15 +7,16 @@ using System.Threading;
 
 namespace Tools.Utils.Screens
 {
-    public class ScreenRoot
+    public class ScreenRoot : TowerAttackDisposableClass
     {
-        private readonly Resolution[] _resolutions;
-        private readonly List<ResolutionData> _resolutionsData;
+        private Resolution[] _resolutions; // readonly
+        private List<ResolutionData> _resolutionsData; // readonly
         private readonly CancellationToken _gameRootToken;
 
         private CancellationTokenSource _currentCTS;
         //private UniTask _waitingToUpdateScreen;
         //private UniTask _waitingToCancelWaitingToUpdateScreen;
+        public event Action OnChangeResolution;
 
         public ScreenRoot(CancellationToken gameRootToken)
         {
@@ -30,12 +31,54 @@ namespace Tools.Utils.Screens
             }
         }
 
-        public Resolution CurrentResolution => Screen.currentResolution;
+        public Resolution CurrentResolution { get { CheckThis(); return Screen.currentResolution; } }
+        public IEnumerable<Resolution> Resolutions { get { CheckThis(); return _resolutions; } }
 
-        public event Action OnChangeResolution;
+        protected override void OnDispose()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
 
+            _resolutions = null;
+            _resolutionsData = null;
+            OnChangeResolution = null;
+
+            base.OnDispose();
+        }
+
+        public string GetResolutionData(Resolution resolution)
+        {
+            CheckThis();
+
+            for (int i = 0; i < _resolutionsData.Count; i++)
+            {
+                //if (_resolutionsData[i].Resolution.Equals(resolution))
+                if (_resolutionsData[i].Resolution.Equals(resolution))
+                {
+                    return _resolutionsData[i].Text;
+                }
+            }
+
+            throw new Exception($"Не найден Resolution по resolution: {resolution}");
+        }
+
+        public Resolution GetResolutionData(string resolutionText)
+        {
+            CheckThis();
+
+            for (int i = 0; i < _resolutionsData.Count; i++)
+            {
+                if (_resolutionsData[i].Text == resolutionText)
+                {
+                    return _resolutionsData[i].Resolution;
+                }
+            }
+
+            throw new Exception($"Не найден Resolution по тексту: {resolutionText}");
+        }
         public void SetResolution(Resolution resolution)
         {
+            CheckThis();
+
             if (_resolutionsData.Select(rd => rd.Resolution).Contains(resolution) == false)
             {
                 throw new Exception("Ошибка задания Resolution. Такого Resolution в списке нет!");
@@ -78,7 +121,6 @@ namespace Tools.Utils.Screens
             Debug.Log("Закрываем вручную :(");
             Utils.DestroyCTS(ref _currentCTS);
         }
-
         //private void CancelWaitingToUpdateScreen()
         //{
         //    if (_waitingToUpdateScreen.Status == UniTaskStatus.Pending ||
@@ -87,34 +129,5 @@ namespace Tools.Utils.Screens
         //        _currentToken.Cancel();
         //    }
         //}
-
-        public string GetResolutionData(Resolution resolution)
-        {
-            for (int i = 0; i < _resolutionsData.Count; i++)
-            {
-                //if (_resolutionsData[i].Resolution.Equals(resolution))
-                if (_resolutionsData[i].Resolution.Equals(resolution))
-                {
-                    return _resolutionsData[i].Text;
-                }
-            }
-
-            throw new Exception($"Не найден Resolution по resolution: {resolution}");
-        }
-
-        public Resolution GetResolutionData(string resolutionText)
-        {
-            for (int i = 0; i < _resolutionsData.Count; i++)
-            {
-                if (_resolutionsData[i].Text == resolutionText)
-                {
-                    return _resolutionsData[i].Resolution;
-                }
-            }
-
-            throw new Exception($"Не найден Resolution по тексту: {resolutionText}");
-        }
-
-        public IEnumerable<Resolution> Resolutions => _resolutions;
     }
 }

@@ -5,6 +5,7 @@ using GameFields.Persons.SelectMenues;
 using Tools;
 using Tools.CommonAnimations;
 using UnityEngine;
+using Tools;
 using Zenject;
 using GameFields.Histories;
 using Cysharp.Threading.Tasks;
@@ -13,7 +14,7 @@ using Servers;
 
 namespace GameFields.Persons.Towers
 {
-    public abstract class CardAttackZone : MonoBehaviour, IAttackable, IPersonObject, IAttackCardKeeper, ICompletable
+    public abstract class CardAttackZone : TowerAttackMonoBehaviour, IAttackable, IPersonObject, IAttackCardKeeper, ICompletable
     {
         [SerializeField] private CardAttackZoneData _data;
 

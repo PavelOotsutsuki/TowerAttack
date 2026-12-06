@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -11,7 +10,7 @@ using Zenject;
 
 namespace Roots
 {
-    public class RootPrefabController : MonoBehaviour, IAutomaticFillComponents
+    public class RootPrefabController : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private SwitchRootPrefabPanel _switchRootPrefabPanel;
         [SerializeField] private StartMenuRootPrefab _startMenuRootPrefab;
@@ -23,6 +22,8 @@ namespace Roots
 
         public void Init(DiContainer diContainer, CancellationToken gameRootToken)
         {
+            StartInit();
+
             _gameRootToken = gameRootToken;
 
             _switchRootPrefabPanel.Init();
@@ -30,8 +31,21 @@ namespace Roots
             _gameFieldRootPrefab.Init(diContainer, () => SwitchPrefab(_startMenuRootPrefab, gameRootToken), gameRootToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _switchRootPrefabPanel = null;
+            _startMenuRootPrefab = null;
+            _gameFieldRootPrefab = null;
+            _dBRoot = null;
+            _currentRootPrefab = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void SwitchPrefab(RootPrefabType rootPrefabType)
         {
+            CheckThis();
+
             RootPrefab activatingRootPrefab = rootPrefabType switch
             {
                 RootPrefabType.StartMenu => _startMenuRootPrefab,
@@ -44,6 +58,7 @@ namespace Roots
 
         private void StartFight(int id_mode)
         {
+            CheckThis();
             //StartingFight(id_mode, _gameRootToken).Forget();
             CallbackHandler callbackHandler = new CallbackHandler();
 
@@ -70,6 +85,8 @@ namespace Roots
 
         private void SwitchPrefab(RootPrefab activatingRootPrefab, CancellationToken token, CallbackHandler callbackHandler = null)
         {
+            CheckThis();
+
             SwitchingPrefab(activatingRootPrefab, token, callbackHandler).Forget();
         }
 

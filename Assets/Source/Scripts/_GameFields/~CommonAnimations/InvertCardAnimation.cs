@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using Tools;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.CommonAnimations
 {

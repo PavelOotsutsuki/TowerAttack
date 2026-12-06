@@ -4,10 +4,11 @@ using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 
 namespace GameFields
 {
-    public class StoneFrame : MonoBehaviour, IAutomaticFillComponents
+    public class StoneFrame : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private Stone[] _stoneVariants;
         [SerializeField] private RectTransform _targetTransform;

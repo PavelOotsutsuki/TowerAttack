@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Tools.UI
 {
-    public class StartLabel : MonoBehaviour, ICompletable, IActivatable, IAutomaticFillComponents
+    public class StartLabel : TowerAttackMonoBehaviour, ICompletable, IActivatable, IAutomaticFillComponents
     {
         private const float LifeAlpha = 1f;
         private const float EndAlpha = 0f;
@@ -33,6 +33,8 @@ namespace Tools.UI
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             IsComplete = false;
             gameObject.SetActive(false);
 
@@ -48,8 +50,20 @@ namespace Tools.UI
             _label.fontSize = _endFontSize;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.Utils.DestroyCTS(ref _currentCTS);
+
+            _label = null;
+            _targetTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             IsComplete = false;
             _label.color = _startColor;
             //_label.fontSize = _startFontSize;
@@ -127,7 +141,7 @@ namespace Tools.UI
         [ContextMenu(nameof(DefineLabel))]
         private ComponentAttachInfo DefineLabel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _label, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _label, ComponentLocationTypes.InThis);
         }
 
         #endregion

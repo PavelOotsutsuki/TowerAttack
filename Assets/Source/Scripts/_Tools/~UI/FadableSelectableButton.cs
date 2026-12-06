@@ -9,7 +9,7 @@ namespace Tools.UI
     {
         [SerializeField] private FadablePanel _fadablePanel;
 
-        public bool IsComplete => _fadablePanel.IsComplete;
+        public bool IsComplete { get { CheckThis(); return _fadablePanel.IsComplete; } }
 
         public override void Init()
         {
@@ -18,8 +18,17 @@ namespace Tools.UI
             _fadablePanel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _fadablePanel = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             base.BaseActivate();
 
             _fadablePanel.Show(tokenData);
@@ -27,6 +36,8 @@ namespace Tools.UI
 
         public void Deactivate(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             base.BaseDeactivate();
 
             _fadablePanel.Hide(tokenData);

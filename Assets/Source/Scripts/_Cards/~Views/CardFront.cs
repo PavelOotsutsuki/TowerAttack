@@ -7,12 +7,13 @@ using Cards.Views.BigCardViews.CardDescriptions;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 
 namespace Cards.Views
 {
     [RequireComponent(typeof(CanvasGroup))]
-    internal class CardFront : MonoBehaviour, IFeatureWatcher, IPointerExitHandler, IPointerEnterHandler, IViewable, IAutomaticFillComponents
+    internal class CardFront : TowerAttackMonoBehaviour, IFeatureWatcher, IPointerExitHandler, IPointerEnterHandler, IViewable, IAutomaticFillComponents
     {
         [SerializeField] private CanvasGroup _canvasGroup;
 

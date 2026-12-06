@@ -3,10 +3,11 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Decks
 {
-    internal class DeckCardBack : MonoBehaviour, IAutomaticFillComponents
+    internal class DeckCardBack : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private Transform _transform;
 

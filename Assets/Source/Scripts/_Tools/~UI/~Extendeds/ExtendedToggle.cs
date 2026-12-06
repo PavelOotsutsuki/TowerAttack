@@ -9,13 +9,27 @@ namespace Tools.UI.Extendeds
     {
         private Action<RectTransform> _onSelect;
 
+        protected override void OnDestroy()
+        {
+            _onSelect = null;
+            base.OnDestroy();
+
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name);
+        }
+
         public void Init(Action<RectTransform> onSelect)
         {
+            if (this == null)
+                throw new Exception($"Объект {GetType().Name} уже уничтожен!");
+
             _onSelect = onSelect;
         }
 
         public override void OnSelect(BaseEventData eventData)
         {
+            if (this == null)
+                throw new Exception($"Объект {GetType().Name} уже уничтожен!");
+
             _onSelect?.Invoke(gameObject.transform as RectTransform);
 
             base.OnSelect(eventData);

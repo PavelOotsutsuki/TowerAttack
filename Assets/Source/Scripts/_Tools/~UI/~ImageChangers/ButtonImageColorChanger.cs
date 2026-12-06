@@ -14,12 +14,16 @@ namespace Tools.UI.ImageChangers
 
         public void OnActivate()
         {
+            CheckThisIsAlive();
+
             Image.color = NormalColor;
             CurrentColor = Image.color;
         }
 
         public void OnPointerDown()
         {
+            CheckThisIsAlive();
+
             Image.color = PressedColor;
         }
 
@@ -28,6 +32,8 @@ namespace Tools.UI.ImageChangers
 
         public void OnPointerUp()
         {
+            CheckThisIsAlive();
+
             Image.color = CurrentColor;
         }
 

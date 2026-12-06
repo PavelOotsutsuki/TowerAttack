@@ -12,6 +12,7 @@ using GameFields.Seats;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 using GameFields.Persons.SelectMenues;
 using GameFields.Persons.SelectMenues.Choices;
@@ -44,7 +45,7 @@ using Servers;
 
 namespace GameFields.Persons
 {
-    public class PersonCreator : MonoBehaviour, IAutomaticFillComponents//, IDisposeMediator
+    public class PersonCreator : TowerAttackMonoBehaviour, IAutomaticFillComponents//, IDisposeMediator
     {
         private readonly int[] _cardNumbers = GameSettings.DefaultCardNumbers;
 

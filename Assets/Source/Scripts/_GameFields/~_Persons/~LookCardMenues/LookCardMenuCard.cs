@@ -13,12 +13,13 @@ using Tools.Settings;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuCard : MonoBehaviour, IWorkable<LookCardMenuCardActivateData>, IPointerExitHandler, IPointerEnterHandler, IAutomaticFillComponents
+    public class LookCardMenuCard : TowerAttackMonoBehaviour, IWorkable<LookCardMenuCardActivateData>, IPointerExitHandler, IPointerEnterHandler, IAutomaticFillComponents
     {
         [SerializeField, Min(0f)] private float _viewDuration = 0.5f;
         [SerializeField] private LookCardMenuCardViewLogic _viewLogic;

@@ -3,18 +3,18 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using System.Threading;
 using UnityEngine;
-using System.Reflection;
 using Tools;
+using System.Reflection;
 
 namespace Servers
 {
-    public class FightProcessDBManager : ICompletable
+    public class FightProcessDBManager : TowerAttackDisposableClass, ICompletable
     {
-        private readonly DBRoot _dBRoot;
+        private DBRoot _dBRoot; // readonly
         private readonly CancellationToken _gameFieldToken;
 
-        private readonly Queue<FightProcessDBActionData> _queueFightProcessActions;
-        private readonly List<FightProcessDBActionData> _datasInProcess;
+        private Queue<FightProcessDBActionData> _queueFightProcessActions; // readonly
+        private List<FightProcessDBActionData> _datasInProcess; // readonly
 
         // private readonly List<FightProcessDBActionData> _batchList;
         private int _countBatchInProcess;
@@ -38,12 +38,23 @@ namespace Servers
             StartProcess().Forget();
         }
 
-        public bool IsComplete => _queueFightProcessActions.Count == 0 && _datasInProcess.Count == 0 && _countBatchInProcess == 0;
+        protected override void OnDispose()
+        {
+            _dBRoot = null;
+            _queueFightProcessActions = null;
+            _datasInProcess = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _queueFightProcessActions.Count == 0 && _datasInProcess.Count == 0 && _countBatchInProcess == 0; } }
         // public bool IsComplete => _turnData.Count == 0;
-        public int LogCounter => _logCounter;
+        public int LogCounter { get { CheckThis(); return _logCounter; } }
 
         public void WriteFightProcessAction(int turnNumber, bool? isPlayersAction, string action_target, string action_type, string action_subtype)
         {
+            CheckThis();
+
             EnqueueQueue(new FightProcessDBActionData(turnNumber, isPlayersAction, action_target, action_type, action_subtype, _logCounter++));
             //_queueFightProcessActions.Enqueue(new FightProcessDBActionData(turnNumber, isPlayersAction, action_target, action_type, action_subtype, _logCounter++));
         }

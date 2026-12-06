@@ -1,9 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using GameFields.EndTurnButtons;
-using Sounds;
 using Tools;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
@@ -12,7 +9,7 @@ using UnityEngine;
 namespace Roots
 {
     [RequireComponent(typeof(AudioSource))]
-    public class SoundRoot : MonoBehaviour, IActivatable, IVolume, ISoundController, IAutomaticFillComponents
+    public class SoundRoot : TowerAttackMonoBehaviour, IActivatable, IVolume, ISoundController, IAutomaticFillComponents
     {
         [SerializeField] private AudioSource _audioSource;
         [SerializeField] private AudioClip[] _backgroundSounds;
@@ -28,10 +25,12 @@ namespace Roots
 
         private bool _isPaused;
 
-        public float Percent => _soundConfig.Percent;
+        public float Percent { get { CheckThis(); return _soundConfig.Percent; } }
 
         public void Init(IVolume soundConfig, CancellationToken gameFieldToken)
         {
+            StartInit();
+
             _soundConfig = soundConfig;
             _gameFieldToken = gameFieldToken;
 
@@ -46,23 +45,39 @@ namespace Roots
             PreloadBackgroundSounds(_gameFieldToken).Forget();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _processingCTS);
+
+            _audioSource = null;
+            _backgroundSounds = null;
+            _soundConfig = null;
+            _shuffleClips = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void SetVolumePercent(float percent)
         {
+            CheckThis();
+
             _soundConfig.SetVolumePercent(percent);
             _audioSource.volume = _maxVolume * Percent;
         }
 
         public void Activate()
         {
-            //_processing = StartCoroutine(Processing());
+            CheckThis();
+
             Utils.DestroyCTS(ref _processingCTS);
             _processingCTS = CancellationTokenSource.CreateLinkedTokenSource(_gameFieldToken);
             Processing(_processingCTS.Token).Forget();
-            //StartCoroutine(Pausing());
         }
 
         public void Stop()
         {
+            CheckThis();
+
             if (_isPaused)
                 return;
 
@@ -71,6 +86,8 @@ namespace Roots
 
         public void Continue()
         {
+            CheckThis();
+
             if (_isPaused == false)
                 return;
 
@@ -103,17 +120,6 @@ namespace Roots
                 await UniTask.WaitForSeconds(_delay, cancellationToken: token);
             }
         }
-
-        //private IEnumerator Pausing()
-        //{
-        //    while (true)
-        //    {
-        //        yield return new WaitForSeconds(30f);
-        //        Pause();
-        //        yield return new WaitForSeconds(10f);
-        //        Unpause();
-        //    }
-        //}
 
         private void Pause()
         {

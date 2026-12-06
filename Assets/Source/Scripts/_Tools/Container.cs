@@ -4,12 +4,20 @@ using UnityEngine;
 
 namespace Tools
 {
-    public abstract class Container : MonoBehaviour, IAutomaticFillComponents
+    public abstract class Container : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private Transform _transform;
+        protected override void OnBeforeDestroy()
+        {
+            base.OnBeforeDestroy();
+
+            _transform = null;
+        }
 
         public Transform GetTransform()
         {
+            CheckThisIsAlive();
+
             return _transform;
         }
 

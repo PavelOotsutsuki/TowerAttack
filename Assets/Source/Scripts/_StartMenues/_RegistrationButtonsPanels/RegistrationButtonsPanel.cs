@@ -9,10 +9,8 @@ using Tools.UI;
 using Tools.UI.Extendeds;
 using Tools.Utils;
 using UnityEngine;
-//using UnityEngine.EventSystems;
 using Zenject;
 using static TMPro.TMP_InputField;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace StartMenues.RegistrationButtonsPanels
@@ -33,9 +31,8 @@ namespace StartMenues.RegistrationButtonsPanels
         private CancellationToken _menuParentToken;
         private CancellationTokenSource _currentCTS;
 
-        //private List<ConfirmableFocusableButton> _focusableButtons;
         private Action _switchOnMainPanel;
-        //private RegistrationButtonsPanelSelectHandler _selectHandler;
+        private RegistrationButtonsPanelSelectHandler _selectHandler;
 
         [Inject]
         public void Construct(LoadRoot loadRoot, DBRoot dBRoot)
@@ -46,12 +43,11 @@ namespace StartMenues.RegistrationButtonsPanels
 
         public void Init(Action switchOnMainPanel, Action onBackButtonClick, CancellationToken menuParentToken)
         {
-            //_isComplete = true;
-            //_fadablePanel.Init();
             _switchOnMainPanel = switchOnMainPanel;
             _menuParentToken = menuParentToken;
+            _errorLabel.Init();
 
-            ISelectHandler selectHandler = new RegistrationButtonsPanelSelectHandler(_loginIF, _passwordIF, _passwordAgainIF, _registraitionButton,
+            _selectHandler = new RegistrationButtonsPanelSelectHandler(_loginIF, _passwordIF, _passwordAgainIF, _registraitionButton,
                 _backButton, _exitButton);
 
             List<ConfirmableFocusableButton> focusableButtons = new List<ConfirmableFocusableButton>()
@@ -61,7 +57,7 @@ namespace StartMenues.RegistrationButtonsPanels
                 _exitButton
             };
 
-            base.Init(selectHandler, focusableButtons);
+            base.Init(_selectHandler, focusableButtons);
 
             _backButton.Init(this, onBackButtonClick);
             _registraitionButton.Init(this, OnRegistration);
@@ -73,24 +69,30 @@ namespace StartMenues.RegistrationButtonsPanels
             _errorLabel.gameObject.SetActive(false);
         }
 
-        //private void OnRegistration()
-        //{
-        //    StartCoroutine(RegistrationProcessing());
-        //}
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+            _selectHandler.Dispose();
 
-        //private IEnumerator RegistrationProcessing()
-        //{
-        //    _loadRoot.Activate();
+            _loginIF = null;
+            _passwordIF = null;
+            _passwordAgainIF = null;
+            _registraitionButton = null;
+            _backButton = null;
+            _exitButton = null;
+            _errorLabel = null;
+            _loadRoot = null;
+            _dBRoot = null;
+            _switchOnMainPanel = null;
+            _selectHandler = null;
 
-        //    yield return new WaitForSeconds(3f);
-
-        //    _loadRoot.Deactivate();
-
-        //    _switchOnMainPanel.Invoke();
-        //}
+            base.OnBeforeDestroy();
+        }
 
         private void OnRegistration()
         {
+            CheckThis();
+
             _errorLabel.gameObject.SetActive(false);
             Utils.DestroyCTS(ref _currentCTS);
 
@@ -114,7 +116,6 @@ namespace StartMenues.RegistrationButtonsPanels
                 //Debug.Log(user);
                 //_userData.SetUserData(user);
                 await UniTask.Delay(1000, cancellationToken: token);
-                //yield return new WaitForSeconds(3f);
 
                 loadSession.Complete();
 
@@ -134,13 +135,8 @@ namespace StartMenues.RegistrationButtonsPanels
 
         private void CheckInputData()
         {
-            //StringBuilder errMsg = new StringBuilder();
-
             CheckLogin();
             CheckPassword();
-
-            //if (errMsg.ToString() != "")
-            //    throw new Exception(errMsg.ToString());
         }
 
         private void CheckLogin()
@@ -163,19 +159,11 @@ namespace StartMenues.RegistrationButtonsPanels
 
             if (password.Length < 3)
                 throw new Exception("Пароль не может быть меньше 3 символов!");
-
-
-
             //if (login == "")
             //    errMsg.Append("Логин не может быть пустым!");
 
             //if (Regex.IsMatch(login, @"^[a-zA-Z][a-zA-Z0-9_]{3,20}$") == false)
             //    errMsg.Append("Логин должен начинаться с буквы, иметь в себе только латинские буквы, цифры и _, не менее 3 символов и не более 20");
-        }
-
-        private void OnDestroy()
-        {
-            Utils.DestroyCTS(ref _currentCTS);
         }
     }
 }

@@ -9,6 +9,7 @@ using GameFields.Persons.EffectHandlers;
 using GameFields.Persons.EffectHandlers.Fires;
 using Tools.Utils;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {

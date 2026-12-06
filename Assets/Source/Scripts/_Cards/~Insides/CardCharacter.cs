@@ -7,12 +7,13 @@ using Cards.Views.BigCardViews.CardDescriptions;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Cards.Insides
 {
-    public class CardCharacter : MonoBehaviour, ICardState
+    public class CardCharacter : TowerAttackMonoBehaviour, ICardState
     {
         [SerializeField] private Image _iconImage;
         [SerializeField] private CardFeatureHelper _cardFeatureHelper;

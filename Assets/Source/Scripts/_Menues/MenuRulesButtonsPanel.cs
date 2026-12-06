@@ -18,17 +18,28 @@ namespace Menues
         [SerializeField] private TMP_Text _label;
         [SerializeField] private ScrollRect _scrollRect;
 
-        //public override bool? IsActive { get; protected set; } = null;
-
         public void Init(Action onClickGoBackOnMainPanelButton, CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _goBackOnMainPanelButton.Init(onClickGoBackOnMainPanelButton);
 
             _label.text = $"{DefaultRules}\n{cardCapabilityDescription.GetAllCapabilitiesDescription((CardCapability)(-1))}";
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _goBackOnMainPanelButton = null;
+            _label = null;
+            _scrollRect = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -45,19 +56,19 @@ namespace Menues
         }
 
         public override void OnDownArrow()
-        { }
+        { CheckThis(); }
 
         public override void OnEnterPress()
-        { }
+        { CheckThis(); }
 
         public override void OnUpArrow()
-        { }
+        { CheckThis(); }
 
         public override void OnLeftArrow()
-        { }
+        { CheckThis(); }
 
         public override void OnRightArrow()
-        { }
+        { CheckThis(); }
 
         #region AutomaticFillComponents
         [ContextMenu(nameof(DefineAllComponents) + nameof(MenuRulesButtonsPanel))]

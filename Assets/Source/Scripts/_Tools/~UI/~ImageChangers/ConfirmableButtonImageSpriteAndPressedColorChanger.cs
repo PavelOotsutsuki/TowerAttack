@@ -4,6 +4,8 @@ namespace Tools.UI.ImageChangers
     {
         public void OnPointerClick()
         {
+            CheckThisIsAlive();
+
             Image.color = NormalColor;
             Image.sprite = ClickSprite;
             CurrentSprite = Image.sprite;
@@ -11,6 +13,8 @@ namespace Tools.UI.ImageChangers
 
         public override void OnPointerEnter()
         {
+            CheckThisIsAlive();
+
             Image.color = NormalColor;
             Image.sprite = SelectSprite;
             CurrentSprite = SelectSprite;
@@ -18,6 +22,8 @@ namespace Tools.UI.ImageChangers
 
         public override void OnPointerExit()
         {
+            CheckThisIsAlive();
+
             CurrentSprite = NormalSprite;
             Image.color = NormalColor;
             Image.sprite = CurrentSprite;

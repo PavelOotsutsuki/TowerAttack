@@ -4,11 +4,12 @@ using Cards.Views.BigCardViews;
 using Cards.Views.BigCardViews.BigCards;
 using Cards.Views.BigCardViews.CardDescriptions;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 
 namespace Cards.Views
 {
-    public class CardFeatureHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public class CardFeatureHelper : TowerAttackMonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         ////private readonly Color _descriptionActivateColor = new Color32(236, 146, 146, 255); // Розовый 1
         ////private readonly Color _descriptionActivateColor = new Color32(91, 82, 82, 255); 

@@ -4,7 +4,7 @@ using System;
 
 namespace Tools.Utils.Movements
 {
-    public class Movement
+    public class Movement : TowerAttackDisposableClass
     {
         private Transform _transform;
         private Sequence _currentSequence;
@@ -14,8 +14,26 @@ namespace Tools.Utils.Movements
             _transform = transform;
         }
 
+        protected override void OnDispose()
+        {
+            if (_currentSequence != null)
+            {
+                if (_currentSequence.IsActive())
+                {
+                    _currentSequence.Kill();
+                }
+            }
+
+            _transform = null;
+            _currentSequence = null;
+
+            base.OnDispose();
+        }
+
         public void Stop()
         {
+            CheckThis();
+
             if (_currentSequence != null)
             {
                 if (_currentSequence.IsActive())
@@ -27,34 +45,46 @@ namespace Tools.Utils.Movements
 
         public void MoveLocalInstantly(Vector2 position, Vector3 rotation)
         {
+            CheckThis();
+
             _transform.SetLocalPositionAndRotation(position, Quaternion.Euler(rotation));
         }
 
         public void MoveLocalInstantly(Vector2 position, Vector3 rotation, Vector3 scaleVector)
         {
+            CheckThis();
+
             _transform.SetLocalPositionAndRotation(position, Quaternion.Euler(rotation));
             _transform.localScale = scaleVector;
         }
 
         public void MoveLocalInstantly(Vector2 position, Vector3 rotation, float scaleFactor)
         {
+            CheckThis();
+
             _transform.SetLocalPositionAndRotation(position, Quaternion.Euler(rotation));
             _transform.localScale = _transform.localScale * scaleFactor;
         }
 
         public void MoveInstantly(Vector2 position, Vector3 rotation, Vector3 scaleVector)
         {
+            CheckThis();
+
             _transform.SetPositionAndRotation(position, Quaternion.Euler(rotation));
             _transform.localScale = scaleVector;
         }
 
         public void MoveInstantly(Vector2 position, Vector3 rotation)
         {
+            CheckThis();
+
             _transform.SetPositionAndRotation(position, Quaternion.Euler(rotation));
         }
 
         public void MoveLocalSmoothly(Vector2 position, Vector3 rotation, float duration, Vector3 scaleVector, Action onCompleteCallback)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation, scaleVector);
@@ -74,6 +104,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLocalSmoothly(Vector2 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation, scaleVector);
@@ -91,6 +123,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLocalSmoothly(Vector2 position, Vector3 rotation, float duration)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation);
@@ -107,6 +141,8 @@ namespace Tools.Utils.Movements
 
         public void MoveSmoothly(Vector2 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveInstantly(position, rotation, scaleVector);
@@ -133,6 +169,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLocalLinear(Vector3 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation, scaleVector);
@@ -150,6 +188,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLocalLinear(Vector3 position, Vector3 rotation, float duration, Vector3 scaleVector, Action onCompleteCallback)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation, scaleVector);
@@ -169,6 +209,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLocalLinear(Vector3 position, Vector3 rotation, float duration)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation);
@@ -185,6 +227,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLinear(Vector3 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveInstantly(position, rotation, scaleVector);
@@ -202,6 +246,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLinear(Vector3 position, Vector3 rotation, float duration)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveInstantly(position, rotation);
@@ -218,6 +264,8 @@ namespace Tools.Utils.Movements
 
         public void MoveLinear(Vector3 position, Vector3 rotation, float duration, Action onCompleteCallback)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveInstantly(position, rotation);
@@ -236,6 +284,8 @@ namespace Tools.Utils.Movements
 
         public void MoveInBack(Vector3 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveInstantly(position, rotation, scaleVector);
@@ -253,6 +303,8 @@ namespace Tools.Utils.Movements
 
         public void MoveInOutBack(Vector3 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveInstantly(position, rotation, scaleVector);
@@ -271,6 +323,8 @@ namespace Tools.Utils.Movements
         // Закомментил тк не нужно. А так мб и правильно. Ни разу не тестил
         public void MoveLocalInOutBack(Vector3 position, Vector3 rotation, float duration, Vector3 scaleVector)
         {
+            CheckThis();
+
             if (Mathf.Approximately(duration, 0f))
             {
                 MoveLocalInstantly(position, rotation, scaleVector);

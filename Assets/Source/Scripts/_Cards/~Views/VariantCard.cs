@@ -5,10 +5,11 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace Cards.Views
 {
-    public class VariantCard : MonoBehaviour, IDiscoverable, IAutomaticFillComponents
+    public class VariantCard : TowerAttackMonoBehaviour, IDiscoverable, IAutomaticFillComponents
     {
         [SerializeField] private VariantCardConfig _config;
         [SerializeField] private RectTransform _rectTransform;

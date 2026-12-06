@@ -43,22 +43,22 @@ namespace Roots
             Container.Bind<LoadRoot>().FromInstance(_loadRoot).AsSingle();
 
             _audioLoader = new AudioLoader();
-            Container.Bind<AudioLoader>().FromInstance(_audioLoader).AsSingle();
+            Container.BindInterfacesAndSelfTo<AudioLoader>().FromInstance(_audioLoader).AsSingle();
 
             _imageLoader = new ImageLoader();
-            Container.Bind<ImageLoader>().FromInstance(_imageLoader).AsSingle();
+            Container.BindInterfacesAndSelfTo<ImageLoader>().FromInstance(_imageLoader).AsSingle();
 
             _dBRoot = new DBRoot(_loadRoot);
-            Container.Bind<DBRoot>().FromInstance(_dBRoot).AsSingle();
+            Container.BindInterfacesAndSelfTo<DBRoot>().FromInstance(_dBRoot).AsSingle();
 
             _screenRoot = new ScreenRoot(_gameRootCTS.Token);
-            Container.Bind<ScreenRoot>().FromInstance(_screenRoot).AsSingle();
+            Container.BindInterfacesAndSelfTo<ScreenRoot>().FromInstance(_screenRoot).AsSingle();
 
             _cardCapabilityDescription = new CardCapabilityDescription();
-            Container.Bind<CardCapabilityDescription>().FromInstance(_cardCapabilityDescription).AsSingle();
+            Container.BindInterfacesAndSelfTo<CardCapabilityDescription>().FromInstance(_cardCapabilityDescription).AsSingle();
 
             _gameRootCTSHolder = new GameRootCTSHolder(_gameRootCTS);
-            Container.Bind<GameRootCTSHolder>().FromInstance(_gameRootCTSHolder).AsSingle();
+            Container.BindInterfacesAndSelfTo<GameRootCTSHolder>().FromInstance(_gameRootCTSHolder).AsSingle();
         }
 
         private void DeclareSignals()

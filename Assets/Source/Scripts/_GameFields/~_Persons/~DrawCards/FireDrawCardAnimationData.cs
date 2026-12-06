@@ -4,6 +4,7 @@ using GameFields.Persons.Fires;
 using Tools.Settings;
 using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.DrawCards

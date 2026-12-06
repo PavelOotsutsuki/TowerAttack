@@ -5,10 +5,11 @@ using Tools;
 using Tools.CommonAnimations;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
-    public class SelectNumberAnimator : MonoBehaviour, IWorkable<SelectNumberAnimatorActivateData>, IAutomaticFillComponents
+    public class SelectNumberAnimator : TowerAttackMonoBehaviour, IWorkable<SelectNumberAnimatorActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private SuccessSelectNumberAnimation _successAnimation;
         [SerializeField] private ErrorSelectNumberAnimation _errorAnimation;

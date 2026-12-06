@@ -3,9 +3,9 @@ using Humanizer;
 
 namespace Tools.Utils.Orthographyes
 {
-    internal class EnglishRules : ILanguageRules
+    internal class EnglishRules : TowerAttackDisposableClass, ILanguageRules
     {
-        private readonly IReadOnlyDictionary<WordType, string> _defaultWords;
+        private IReadOnlyDictionary<WordType, string> _defaultWords; // readonly
 
         public EnglishRules()
         {
@@ -16,8 +16,17 @@ namespace Tools.Utils.Orthographyes
             };
         }
 
+        protected override void OnDispose()
+        {
+            _defaultWords = null;
+
+            base.OnDispose();
+        }
+
         public string GetWordByNumber(WordType wordType, int number)
         {
+            CheckThis();
+
             string result = _defaultWords[wordType];
 
             if (number != 1)
@@ -28,6 +37,8 @@ namespace Tools.Utils.Orthographyes
 
         public string GetStringByNumber(int number)
         {
+            CheckThis();
+
             return number.ToWords();
         }
     }

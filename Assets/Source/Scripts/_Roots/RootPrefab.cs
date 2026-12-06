@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using Tools;
 using UnityEngine;
@@ -6,7 +5,7 @@ using Zenject;
 
 namespace Roots
 {
-    public abstract class RootPrefab : MonoBehaviour, IWorkable, ICompletable
+    public abstract class RootPrefab : TowerAttackMonoBehaviour, IWorkable, ICompletable
     {
         [SerializeField] private GameObject _prefab;
 
@@ -24,6 +23,8 @@ namespace Roots
 
         protected void Init(DiContainer diContainer, Container container, CancellationToken gameRootToken)
         {
+            StartInit();
+
             IsActive = false;
 
             _diContainer = diContainer;
@@ -31,11 +32,24 @@ namespace Roots
             GameRootToken = gameRootToken;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _prefab = null;
+            CurrentGameObject = null;
+            _diContainer = null;
+            _container = null;
+            _localRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         protected abstract void OnActivate();
         protected abstract void OnDeactivate();
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -55,6 +69,8 @@ namespace Roots
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -65,6 +81,8 @@ namespace Roots
 
         public void ActivateInputSystem()
         {
+            CheckThis();
+
             _localRoot.ActivateInputSystem();
         }
     }

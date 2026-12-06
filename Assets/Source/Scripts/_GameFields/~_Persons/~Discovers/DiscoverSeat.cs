@@ -7,11 +7,12 @@ using Tools.Settings;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.Discovers
 {
-    public abstract class DiscoverSeat : MonoBehaviour, IDiscoverClickHandler, IAutomaticFillComponents
+    public abstract class DiscoverSeat : TowerAttackMonoBehaviour, IDiscoverClickHandler, IAutomaticFillComponents
     {
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField] private DiscoverCard _discoverCard;

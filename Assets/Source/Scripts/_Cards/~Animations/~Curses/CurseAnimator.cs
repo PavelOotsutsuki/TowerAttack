@@ -6,6 +6,7 @@ using System.Xml.Linq;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace Cards.Animations.Curses

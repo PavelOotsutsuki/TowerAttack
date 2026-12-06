@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using Tools;
 using Tools.UI;
 
 namespace Menues
 {
-    public class MainButtonsPanelSelectHandler : ISelectHandler
+    public class MainButtonsPanelSelectHandler : TowerAttackDisposableClass, ISelectHandler
     {
-        private readonly List<ConfirmableFocusableButton> _allFocusable;
+        private List<ConfirmableFocusableButton> _allFocusable; // readonly
 
         private ConfirmableFocusableButton _currentFocused;
 
@@ -17,18 +18,32 @@ namespace Menues
             _currentFocused = null;
         }
 
+        protected override void OnDispose()
+        {
+            _allFocusable = null;
+            _currentFocused = null;
+
+            base.OnDispose();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             _allFocusable[0].OnPointerEnter(null);
         }
 
         public void OnEnterPress()
         {
+            CheckThis();
+
             _currentFocused?.OnPointerClick(null);
         }
 
         public void OnDownArrow()
         {
+            CheckThis();
+
             if (_currentFocused == null)
                 return;
 
@@ -48,6 +63,8 @@ namespace Menues
 
         public void OnUpArrow()
         {
+            CheckThis();
+
             if (_currentFocused == null)
                 return;
 
@@ -66,13 +83,15 @@ namespace Menues
         }
 
         public void OnLeftArrow()
-        { }
+        { CheckThis(); }
 
         public void OnRightArrow()
-        { }
+        { CheckThis(); }
 
         public void SetFocused(ConfirmableFocusableButton focusedButton)
         {
+            CheckThis();
+
             if (_currentFocused == focusedButton)
                 return;
 

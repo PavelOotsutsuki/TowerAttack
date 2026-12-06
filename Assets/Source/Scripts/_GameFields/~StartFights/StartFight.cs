@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using Cysharp.Threading.Tasks;
 using GameFields.Seats;
 using Zenject;
@@ -17,7 +18,7 @@ using Servers;
 
 namespace GameFields.StartFights
 {
-    public class StartFight : MonoBehaviour, IFightStep, IAutomaticFillComponents
+    public class StartFight : TowerAttackMonoBehaviour, IFightStep, IAutomaticFillComponents
     {
         [SerializeField] private StartFightPanel _startTowerCardSelectionPanel;
         [SerializeField] private StartFightLabel _startTowerCardSelectionLabel;
@@ -153,7 +154,7 @@ namespace GameFields.StartFights
             }
         }
 
-        private void OnDestroy() // Это и все внутренности Dispose-ы - не обязательны
+        protected override void OnBeforeDestroy()
         {
             // _startTowerCardSelectionImitation.Dispose();
             // _startTowerCardSelectionPlayer.Dispose();
@@ -161,19 +162,40 @@ namespace GameFields.StartFights
             // _startTowerCardSelectionImitation = null;
             // _startTowerCardSelectionPlayer = null;
 
-            WeakReference weakRef_startFight = new WeakReference(this);
-            
-            UniTask.Delay(15000).ContinueWith(() =>
-            {
-                GC.Collect();
+            // WeakReference weakRef_startFight = new WeakReference(this);
 
-                if (weakRef_startFight.IsAlive)
-                    Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("StartFight успешно собран GC.");
+            // UniTask.Delay(15000).ContinueWith(() =>
+            // {
+            //     GC.Collect();
 
-            }).Forget();
+            //     if (weakRef_startFight.IsAlive)
+            //         Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
+            //     else
+            //         Debug.Log("StartFight успешно собран GC.");
+
+            // }).Forget();
         }
+        // private void OnDestroy() // Это и все внутренности Dispose-ы - не обязательны
+        // {
+        //     // _startTowerCardSelectionImitation.Dispose();
+        //     // _startTowerCardSelectionPlayer.Dispose();
+
+        //     // _startTowerCardSelectionImitation = null;
+        //     // _startTowerCardSelectionPlayer = null;
+
+        //     WeakReference weakRef_startFight = new WeakReference(this);
+
+        //     UniTask.Delay(15000).ContinueWith(() =>
+        //     {
+        //         GC.Collect();
+
+        //         if (weakRef_startFight.IsAlive)
+        //             Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
+        //         else
+        //             Debug.Log("StartFight успешно собран GC.");
+
+        //     }).Forget();
+        // }
 
         #region AutomaticFillComponents
 

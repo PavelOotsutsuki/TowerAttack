@@ -1,21 +1,27 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
-using DG.Tweening;
-using Tools.UI;
 using UnityEditor;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using Object = UnityEngine.Object;
+using Tools.Utils.Orthographyes;
 
 namespace Tools.Utils
 {
     public static class Utils
     {
+        private static DateTime _lastGCTime = DateTime.Now;
+        private static int _successCollect = 0;
+        private static int _erroredCollect = 0;
+
+        public static void DisposeAllStatics()
+        {
+            Orthography.Dispose();
+        }
         public static List<T> Shuffle<T>(IEnumerable<T> targets)
         {
             List<T> shuffleList = new List<T>();
@@ -52,17 +58,39 @@ namespace Tools.Utils
             return result;
         }
 
+        private static async UniTask QuitOnEditor()
+        {
+            GameObject root = GameObject.Find("_gameRoot");
+            GameObject root2 = GameObject.Find("GameSceneContext");
+
+            if (root2 == null)
+            {
+                Debug.Log("Не найден объект root");
+                return;
+            }
+
+            Object.Destroy(root);
+            Object.Destroy(root2);
+            await UniTask.Delay(15000);
+            Debug.Log($"errored collect: {_erroredCollect}|||success collect: {_successCollect}||| all: {_erroredCollect + _successCollect}");
+            await UniTask.Delay(100);
+            // GC.WaitForPendingFinalizers();
+            // GC.Collect();
+
+            EditorApplication.isPlaying = false;
+        }
+
         public static void Quit()
         {
-            #if UNITY_EDITOR
+#if UNITY_EDITOR
             {
-                EditorApplication.isPlaying = false;
+                QuitOnEditor().Forget();
             }
-            #else
+#else
             {
                 Application.Quit();
             }
-            #endif
+#endif
         }
 
         public static void DestroyCTS(ref CancellationTokenSource cts, [CallerMemberName] string callerMethod = "",
@@ -88,6 +116,84 @@ namespace Tools.Utils
             Debug.Log($"<b>Количество сборок:</b> Gen0={gen0Collections}, Gen1={gen1Collections}, Gen2={gen2Collections}");
         }
 
+        public static void CheckObjectOnExists(object obj, string name, int delay = 10000)
+        {
+#if UNITY_EDITOR
+            WeakReference weakRef = new WeakReference(obj);
+            UniTask.Delay(delay).ContinueWith(() =>
+            {
+                if ((DateTime.Now - _lastGCTime).TotalSeconds > 5)
+                {
+                    _lastGCTime = DateTime.Now;
+                    Resources.UnloadUnusedAssets();
+                    GC.Collect();
+                    // GC.WaitForPendingFinalizers();
+                    // GC.Collect();
+                }
+
+                if (weakRef.IsAlive)
+                {
+                    Debug.LogError($"🚨 УТЕЧКА: {name} всё ещё жив!");
+                    _erroredCollect++;
+                }
+                else
+                {
+                    Debug.Log($"✅ {name} собран GC.");
+                    _successCollect++;
+                }
+            }).Forget();
+#endif
+        }
+
+        public static void CheckThis_Disposable(bool isDisposed, string typeName)
+        {
+#if UNITY_EDITOR
+            if (isDisposed)
+                throw new Exception($"Объект {typeName} is Disposed!");
+#endif
+        }
+
+        public static bool Dispose_Disposable(ref bool isDisposed, string typeName)
+        {
+#if UNITY_EDITOR
+            if (isDisposed)
+            {
+                Debug.Log($"⚠️ Лишний Dispose() {typeName}-а");
+                return false;
+            }
+
+            isDisposed = true;
+            Debug.Log($"☑️ Dispose: {typeName}()");
+#endif
+            return true;
+        }
+
+        public static void StartInit_Monobeh(ref bool isInit, string typeName)
+        {
+#if UNITY_EDITOR
+            if (isInit)
+                throw new Exception($"Объект {typeName} уже проинициализирован!");
+
+            isInit = true;
+#endif
+        }
+
+        public static void CheckThisIsInit_Monobeh(bool isInit, string typeName)
+        {
+#if UNITY_EDITOR
+            if (isInit == false)
+                throw new Exception($"Объект {typeName} не проинициализирован!");
+#endif
+        }
+
+        public static void CheckThisIsAlive_Monobeh(MonoBehaviour obj, string typeName)
+        {
+#if UNITY_EDITOR
+            if (obj == null)
+                throw new Exception($"Объект {typeName} уже уничтожен!");
+#endif
+        }
+
         public static Color GetColorByString(string input, int divisor = 16)
         {
             if (string.IsNullOrWhiteSpace(input))
@@ -111,11 +217,11 @@ namespace Tools.Utils
                 // 3. Делим на 16 и получаем остаток (число от 0 до 15)
                 //if (hexResult.Length % 2 == 0)
                 //{
-                    int remainder = charCodeSum % divisor;
+                int remainder = charCodeSum % divisor;
 
-                    // 4. Преобразуем остаток в шестнадцатеричную цифру (0-9, A-F)
-                    // Формат "X" дает заглавные латинские буквы
-                    hexResult += remainder.ToString("X");
+                // 4. Преобразуем остаток в шестнадцатеричную цифру (0-9, A-F)
+                // Формат "X" дает заглавные латинские буквы
+                hexResult += remainder.ToString("X");
                 //}
                 //else
                 //{

@@ -8,25 +8,39 @@ namespace Tools.UI
 {
     //[RequireComponent(typeof(OnEnterColorChanger))]
     [RequireComponent(typeof(CanvasGroup))]
-    public abstract class SimpleButton : MonoBehaviour, IPointerClickHandler, IPointerExitHandler, IPointerUpHandler, IPointerEnterHandler, IPointerDownHandler, IAutomaticFillComponents
+    public abstract class SimpleButton : TowerAttackMonoBehaviour, IPointerClickHandler, IPointerExitHandler, IPointerUpHandler, IPointerEnterHandler, IPointerDownHandler, IAutomaticFillComponents
     {
         [SerializeField] protected CanvasGroup CanvasGroup;
 
         private IButtonImageChanger _imageChanger;
-        private readonly PointerDisableSettingsRoot _pointerDisableSettingsRoot = new PointerDisableSettingsRoot();
+        private PointerDisableSettingsRoot _pointerDisableSettingsRoot; // readonly // Нечего его тут создавать, в Unity создается постоянно из-за сцены
 
         public bool IsClicked { get; protected set; }
-        public bool IsTurnOff => CanvasGroup.blocksRaycasts == false;
+        public bool IsTurnOff { get { CheckThis(); return CanvasGroup.blocksRaycasts == false; } }
         public bool IsDisable { get; private set; }
         public bool? IsActive { get; protected set; } = null;
 
-        public PointerDisableSettingsRoot PointerDisableSettingsRoot => _pointerDisableSettingsRoot;
+        public PointerDisableSettingsRoot PointerDisableSettingsRoot { get { CheckThis(); return _pointerDisableSettingsRoot; } }
 
         public abstract void Init();
 
         protected void Init(IButtonImageChanger imageChanger)
         {
+            StartInit();
+
+            _pointerDisableSettingsRoot = new PointerDisableSettingsRoot();
             _imageChanger = imageChanger;
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _pointerDisableSettingsRoot.Dispose();
+
+            CanvasGroup = null;
+            _imageChanger = null;
+            _pointerDisableSettingsRoot = null;
+
+            base.OnBeforeDestroy();
         }
 
         protected void BaseActivate()
@@ -64,6 +78,8 @@ namespace Tools.UI
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
+
             if (IsTurnOff)
                 return;
 
@@ -77,6 +93,8 @@ namespace Tools.UI
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            CheckThis();
+
             if (IsTurnOff)
                 return;
 
@@ -85,6 +103,8 @@ namespace Tools.UI
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
+
             if (IsTurnOff)
                 return;
 
@@ -95,6 +115,8 @@ namespace Tools.UI
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            CheckThis();
+
             if (IsTurnOff)
                 return;
 
@@ -103,6 +125,8 @@ namespace Tools.UI
 
         public void SetDisableView()
         {
+            CheckThis();
+
             CanvasGroup.blocksRaycasts = false;
             _imageChanger.OnDisabled();
             IsDisable = true;
@@ -110,6 +134,8 @@ namespace Tools.UI
 
         public void SetUndisableView()
         {
+            CheckThis();
+
             CanvasGroup.blocksRaycasts = true;
             _imageChanger.OnActivate();
             IsDisable = false;
@@ -117,6 +143,8 @@ namespace Tools.UI
 
         public virtual bool CanBeClicked()
         {
+            CheckThis();
+
             return IsTurnOff == false;
         }
 
@@ -135,7 +163,7 @@ namespace Tools.UI
         [ContextMenu(nameof(DefineCanvasGroup))]
         private ComponentAttachInfo DefineCanvasGroup()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref CanvasGroup, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref CanvasGroup, ComponentLocationTypes.InThis);
         }
         #endregion 
     }

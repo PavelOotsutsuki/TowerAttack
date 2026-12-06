@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Decks
 {
-    internal class DeckCardBackViewer : MonoBehaviour, IAutomaticFillComponents
+    internal class DeckCardBackViewer : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private Transform _transform;
         [SerializeField] private DeckCardBack _template;

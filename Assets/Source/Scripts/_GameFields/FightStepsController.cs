@@ -6,6 +6,7 @@ using Cysharp.Threading.Tasks;
 using GameFields.EndFights;
 using GameFields.StartFights;
 using UnityEngine;
+using Tools;
 
 namespace GameFields
 {

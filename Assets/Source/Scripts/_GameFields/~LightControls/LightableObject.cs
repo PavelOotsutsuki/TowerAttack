@@ -5,10 +5,11 @@ using Tools;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.LightControls
 {
-    public abstract class LightableObject : MonoBehaviour, IViewable, IAutomaticFillComponents
+    public abstract class LightableObject : TowerAttackMonoBehaviour, IViewable, IAutomaticFillComponents
     {
         [SerializeField] private Transform _transform;
         [SerializeField] private LightFrame _lightFrame;

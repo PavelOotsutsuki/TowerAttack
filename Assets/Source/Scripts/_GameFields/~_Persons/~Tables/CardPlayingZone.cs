@@ -6,10 +6,11 @@ using GameFields.Persons;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.Tables
 {
-    public abstract class CardPlayingZone : MonoBehaviour, ICardDropPlace, IAutomaticFillComponents
+    public abstract class CardPlayingZone : TowerAttackMonoBehaviour, ICardDropPlace, IAutomaticFillComponents
     {
         //private readonly List<Card> _playedCards = new List<Card>();
 

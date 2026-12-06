@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Tools.UI
 {
     [Serializable]
-    public class LableData: IData
+    public class LabelData: IData
     {
         [field: SerializeField] public string StartText { get; private set; } = "";
     }

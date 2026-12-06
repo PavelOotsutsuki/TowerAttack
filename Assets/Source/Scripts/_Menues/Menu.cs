@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -10,13 +9,12 @@ using UnityEngine;
 
 namespace Menues
 {
-    public abstract class Menu : MonoBehaviour, IWorkable, ICompletable, IMenuInputActivateWatcher, IAutomaticFillComponents
+    public abstract class Menu : TowerAttackMonoBehaviour, IWorkable, ICompletable, IMenuInputActivateWatcher, IAutomaticFillComponents
     {
         [SerializeField] private MenuLabel _fightMenuLabel;
         [SerializeField] private MenuPanel _fightMenuPanel;
         [SerializeField] private CanvasGroup _canvasGroup;
 
-        //private InputRoot _inputRoot;
         protected MenuButtonsPanelRoot MenuButtonsPanelRoot;
         protected CancellationToken MenuParentToken;
 
@@ -25,10 +23,12 @@ namespace Menues
         public bool? IsActive { get; private set; } = null;
         public bool IsComplete { get; protected set; }
 
-        public IFocusedButtonEnterHandler CurrentMenuButtonInputHandler => MenuButtonsPanelRoot.CurrentMenuButtonInputHandler;
+        public IFocusedButtonEnterHandler CurrentMenuButtonInputHandler { get { CheckThis(); return MenuButtonsPanelRoot.CurrentMenuButtonInputHandler; } }
 
         protected void Init(MenuButtonsPanelRoot menuButtonsPanelRoot, CancellationToken menuParentToken)
         {
+            StartInit();
+
             gameObject.SetActive(false);
             IsComplete = true;
             IsActive = false;
@@ -37,27 +37,34 @@ namespace Menues
             MenuButtonsPanelRoot = menuButtonsPanelRoot;
             MenuParentToken = menuParentToken;
 
-            //_inputRoot = inputRoot;
-
             _fightMenuLabel.Init();
             _fightMenuPanel.Init();
-            //_menuButtonsPanelRoot.Init(playerLoseActions, this, cardVolume, musicVolume, cardCapabilityDescription);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _fightMenuLabel = null;
+            _fightMenuPanel = null;
+            _canvasGroup = null;
+            MenuButtonsPanelRoot = null;
+
+            base.OnBeforeDestroy();
+        }
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true || IsComplete == false)
                 return;
 
-            //_inputRoot.Pause();
             OnActivateInput();
 
             IsComplete = false;
             IsActive = true;
 
             Utils.DestroyCTS(ref _currentCTS);
-            //_currentCTS?.Cancel();
-            //_currentCTS?.Dispose();
             _currentCTS = CancellationTokenSource.CreateLinkedTokenSource(MenuParentToken);
 
             gameObject.SetActive(true);
@@ -69,16 +76,15 @@ namespace Menues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false || IsComplete == false)
                 return;
 
             IsActive = false;
             IsComplete = false;
-            //_inputRoot.Pause();
-            //_inputRoot.DeactivateFightMenu();
+
             Utils.DestroyCTS(ref _currentCTS);
-            //_currentCTS?.Cancel();
-            //_currentCTS?.Dispose();
             _currentCTS = CancellationTokenSource.CreateLinkedTokenSource(MenuParentToken);
 
             OnDeactivateInput();
@@ -96,7 +102,6 @@ namespace Menues
 
             await UniTask.WaitUntil(() => _fightMenuLabel.IsComplete && _fightMenuPanel.IsComplete && MenuButtonsPanelRoot.IsComplete, cancellationToken: token);
 
-            //_inputRoot.ActivateFightMenu();
             OnActivatingInput();
 
             IsComplete = true;
@@ -111,7 +116,6 @@ namespace Menues
             await UniTask.WaitUntil(() => _fightMenuLabel.IsComplete && _fightMenuPanel.IsComplete && MenuButtonsPanelRoot.IsComplete, cancellationToken: token);
 
             gameObject.SetActive(false);
-            //_inputRoot.DeactivateFightMenu();
             OnDeactivatingInput();
 
             IsComplete = true;

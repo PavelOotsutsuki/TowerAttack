@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using Cards;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
@@ -13,7 +14,7 @@ using System.Reflection;
 
 namespace GameFields.Seats
 {
-    public class Seat : MonoBehaviour, IAutomaticFillComponents
+    public class Seat : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private Transform _transform;
 

@@ -9,7 +9,7 @@ namespace Roots
 {
     [RequireComponent(typeof(FontRoot))]
     [RequireComponent(typeof(CanvasRoot))]
-    public abstract class LocalRoot : MonoBehaviour, IActivatable, IAutomaticFillComponents
+    public abstract class LocalRoot : TowerAttackMonoBehaviour, IActivatable, IAutomaticFillComponents
     {
         [SerializeField] private FontRoot _fontRoot;
         [SerializeField] private CanvasRoot _canvasRoot;
@@ -23,8 +23,20 @@ namespace Roots
 
         protected void Init()
         {
+            StartInit();
+
             _canvasRoot.Init();
             _fontRoot.Init();
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _localRootCTS);
+
+            _fontRoot = null;
+            _canvasRoot = null;
+
+            base.OnBeforeDestroy();
         }
 
         protected void SetToken(CTSHolder holder)
@@ -32,18 +44,10 @@ namespace Roots
             _localRootCTS = holder.ExtractCTS();
         }
 
-        public void OnDestroy()
-        {
-            //Debug.Log("LocalRoot.OnDestroy()");
-            Utils.DestroyCTS(ref _localRootCTS);
-            //_localRootCTS?.Cancel();
-            //_localRootCTS?.Dispose();
-        }
-
         public abstract void ActivateInputSystem();
 
         #region AutomaticFillComponents
-        [ContextMenu(nameof(DefineGameComponents), false, 10000)] 
+        [ContextMenu(nameof(DefineGameComponents), false, 10000)]
         private void DefineGameComponents()
         {
             List<ComponentAttachInfo> infos = new List<ComponentAttachInfo>();

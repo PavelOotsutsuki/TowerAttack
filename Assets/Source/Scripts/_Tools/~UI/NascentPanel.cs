@@ -8,7 +8,7 @@ using Tools.Extensions;
 
 namespace Tools.UI
 {
-    public class NascentPanel : MonoBehaviour, ICompletable, IWorkable<CancellationTokenData>, IAutomaticFillComponents
+    public class NascentPanel : TowerAttackMonoBehaviour, ICompletable, IWorkable<CancellationTokenData>, IAutomaticFillComponents
     {
         [SerializeField] private Transform _transform;
 
@@ -21,13 +21,26 @@ namespace Tools.UI
 
         public void Init()
         {
-            IsComplete = true;
+            StartInit();
 
+            IsComplete = true;
             Deactivate();
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            Utils.Utils.DestroyCTS(ref _currentCTS);
+
+            _transform = null;
+            _data = null;
+
+            base.OnBeforeDestroy();
         }
 
         public void Activate(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -42,6 +55,8 @@ namespace Tools.UI
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -53,6 +68,8 @@ namespace Tools.UI
 
         private void Complete()
         {
+            CheckThis();
+
             //Debug.Log("Complete");
             IsComplete = true;
         }

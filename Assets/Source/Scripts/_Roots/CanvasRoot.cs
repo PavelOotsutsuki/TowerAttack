@@ -1,22 +1,30 @@
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
-using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace Roots
 {
-    public class CanvasRoot : MonoBehaviour, IAutomaticFillComponents
+    public class CanvasRoot : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private CanvasScaler[] _allCanvasScalers;
         //[SerializeField] private Vector2 _defaultReferenceResolution = new Vector2(1920f, 1080f);
 
         public void Init()
         {
+            StartInit();
+
             SetReferenceResolution(_allCanvasScalers);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _allCanvasScalers = null;
+            
+            base.OnBeforeDestroy();
         }
 
         private void SetReferenceResolution(IEnumerable<CanvasScaler> canvasScalers)

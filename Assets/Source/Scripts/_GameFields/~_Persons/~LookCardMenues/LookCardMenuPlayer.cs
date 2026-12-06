@@ -14,11 +14,12 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuPlayer : MonoBehaviour, ILookCardMenu, IInputLogicObject, IEnterPressHandler,
+    public class LookCardMenuPlayer : TowerAttackMonoBehaviour, ILookCardMenu, IInputLogicObject, IEnterPressHandler,
         IRightArrowPressHandler, ILeftArrowPressHandler, IAutomaticFillComponents
     {
         //[SerializeField] private LookCardMenuSeat[] _seats;

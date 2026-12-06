@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using Tools.Utils.FillComponents;
 using Tools;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ using System;
 
 namespace Cards.Views.BigCardViews.BigCards
 {
-    public class BigCard : MonoBehaviour, IViewable<BigCardShowData>, IAutomaticFillComponents
+    public class BigCard : TowerAttackMonoBehaviour, IViewable<BigCardShowData>, IAutomaticFillComponents
     {
         [SerializeField, Min(1f)] private float _scaleFactor = 2f;
 

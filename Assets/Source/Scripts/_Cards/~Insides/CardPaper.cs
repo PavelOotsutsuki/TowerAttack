@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using Tools.Utils.FillComponents;
 using Tools;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ using System.Threading;
 namespace Cards.Insides
 {
     [RequireComponent(typeof(CardFireAnimator))]
-    internal class CardPaper : MonoBehaviour, IFeatureWatcher, ICardState, IAutomaticFillComponents
+    internal class CardPaper : TowerAttackMonoBehaviour, IFeatureWatcher, ICardState, IAutomaticFillComponents
     {
         private const SideType DefaultSide = SideType.Back;
         private const bool DefaultInteractionActive = false;

@@ -3,10 +3,11 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.Discovers
 {
-    public abstract class DiscoverViewLogic: MonoBehaviour, ICompletable, IShowable<DiscoverViewLogicData>, IAutomaticFillComponents
+    public abstract class DiscoverViewLogic: TowerAttackMonoBehaviour, ICompletable, IShowable<DiscoverViewLogicData>, IAutomaticFillComponents
     {
         [SerializeField] protected RectTransform RectTransform;
 

@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using Cards.Effects;
 using UnityEngine;
+using Tools;
 
 namespace Cards
 {
-    public class CardCreator : MonoBehaviour
+    public class CardCreator : TowerAttackMonoBehaviour
     {
         [SerializeField] private Card _simpleTemplate;
         [SerializeField] private Card _template_1_Zhyzha;

@@ -1,11 +1,10 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace Tools.Utils.Orthographyes
 {
-    internal class RussianRules : ILanguageRules
+    internal class RussianRules : TowerAttackDisposableClass, ILanguageRules
     {
-        private readonly IReadOnlyDictionary<WordType, RussianWordsEndings> _wordsRules; 
+        private IReadOnlyDictionary<WordType, RussianWordsEndings> _wordsRules; // readonly
 
         public RussianRules()
         {
@@ -17,20 +16,28 @@ namespace Tools.Utils.Orthographyes
             };
         }
 
+        protected override void OnDispose()
+        {
+            _wordsRules = null;
+
+            base.OnDispose();
+        }
+
         public string GetWordByNumber(WordType wordType, int number)
         {
+            CheckThis();
             //if (wordType == WordType.CARDS || wordType == WordType.NUMBERS)
             //{
             //Debug.Log(number);
 
-                if (number % 100 > 10 && number % 100 < 21)
-                    return _wordsRules[wordType].DefaultEnding;
+            if (number % 100 > 10 && number % 100 < 21)
+                return _wordsRules[wordType].DefaultEnding;
 
-                if (number % 10 == 1)
-                    return _wordsRules[wordType].OneEnding;
+            if (number % 10 == 1)
+                return _wordsRules[wordType].OneEnding;
 
-                if (number % 10 >= 2 && number % 10 <= 4)
-                    return _wordsRules[wordType].TwoThreeFourEnding;
+            if (number % 10 >= 2 && number % 10 <= 4)
+                return _wordsRules[wordType].TwoThreeFourEnding;
             //}
 
             //if (wordType == WordType.TIME)
@@ -44,6 +51,8 @@ namespace Tools.Utils.Orthographyes
 
         public string GetStringByNumber(int number)
         {
+            CheckThis();
+
             switch (number)
             {
                 case 1:

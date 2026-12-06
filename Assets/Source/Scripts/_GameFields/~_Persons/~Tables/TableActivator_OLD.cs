@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.Tables
 {
-    public class TableActivator_OLD : MonoBehaviour, IWorkable, IAutomaticFillComponents
+    public class TableActivator_OLD : TowerAttackMonoBehaviour, IWorkable, IAutomaticFillComponents
     {
         //[SerializeField] private CanvasGroup _canvasGroup;
         //[SerializeField] private float _activateDelay = 0.5f;

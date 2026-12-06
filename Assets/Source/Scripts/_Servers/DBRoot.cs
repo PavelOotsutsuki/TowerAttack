@@ -1,17 +1,16 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
 using System.Threading;
-using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Servers.DTO;
+using Tools;
 using Tools.Loads;
 using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Servers
 {
-    public class DBRoot
+    public class DBRoot : TowerAttackDisposableClass
     {
         private const string RootUri = "https://localhost:7206/api/Players";
         // private const string WarehouseUri = "https://localhost:7206";
@@ -38,7 +37,7 @@ namespace Servers
         private const string GetStartCardSoundsUrls_Uri = RootUri + "/" + GetStartCardSoundsUrls_UriFeature;
         private const string GetFightCardsData_Uri = RootUri + "/" + GetFightCardsData_UriFeature;
 
-        private readonly LoadRoot _loadRoot;
+        private LoadRoot _loadRoot; // readonly
 
         private Guid _currentIdUser;
         private DateTime? _lastLogInDate;
@@ -55,8 +54,16 @@ namespace Servers
             _currentEnemyIdUser = Guid.Empty;
         }
 
+        protected override void OnDispose()
+        {
+            _loadRoot = null;
+            
+            base.OnDispose();
+        }
+
         public async UniTask CreateUser(string name, string password, CancellationToken token)
         {
+            CheckThis();
             //CreateUserDTO user = new CreateUserDTO()
             //{
             //    //id = 7,
@@ -145,6 +152,8 @@ namespace Servers
 
         public async UniTask LogInUser(string name, string password, CancellationToken token)
         {
+            CheckThis();
+
             //CreateUserDTO user = new CreateUserDTO()
             //{
             //    //id = 7,
@@ -284,6 +293,8 @@ namespace Servers
 
         public async UniTask<GetMainMenuUserDataDTO> GetMainMenuUserData(CancellationToken token)
         {
+            CheckThis();
+
             try
             {
                 Guid id = _currentIdUser;
@@ -337,6 +348,8 @@ namespace Servers
 
         public async UniTask StartFightWithBot(int id_mode, CancellationToken token)
         {
+            CheckThis();
+
             //LoadSession loadSession = new LoadSession();
 
             try
@@ -392,6 +405,8 @@ namespace Servers
 
         public async UniTask FinishFightWithBot(bool? isYouWinner, int logCounter, CancellationToken token)
         {
+            CheckThis();
+
             string currentUri = $"{FinishFightWithBot_Uri}";
             Guid id_Fight = _currentIdFight;
             Guid id_winner;
@@ -443,6 +458,8 @@ namespace Servers
         public async UniTask WriteFightProcessAction(int logCounter, int turnNumber, bool? isPlayersAction, string action_target, string action_type, string action_subtype,
             CancellationToken token)
         {
+            CheckThis();
+
             try
             {
                 //Debug.Log("Логируем событие!");
@@ -489,6 +506,8 @@ namespace Servers
 
         public async UniTask WriteFightProcessActionBatch(List<FightProcessDBActionData> batchList, CancellationToken token)
         {
+            CheckThis();
+
             try
             {
                 List<FightProcessDBActionDTO> dtoBatchList = new List<FightProcessDBActionDTO>();
@@ -552,6 +571,8 @@ namespace Servers
 
         public async UniTask<int> GetLastAddedExp(CancellationToken token)
         {
+            CheckThis();
+
             try
             {
                 Guid id_user = _currentIdUser;
@@ -591,6 +612,8 @@ namespace Servers
 
         public async UniTask<StringIntPair[]> GetStartCardSoundsUrls(CancellationToken token)
         {
+            CheckThis();
+
             try
             {
                 // Guid id_user = _currentIdUser;
@@ -641,6 +664,8 @@ namespace Servers
 
         public async UniTask<GetFightCardsDataDTO[]> GetFightCardsData(CancellationToken token)
         {
+            CheckThis();
+
             try
             {
                 Guid id_fight = _currentIdFight;

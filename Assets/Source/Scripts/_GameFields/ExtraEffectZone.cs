@@ -4,6 +4,7 @@ using GameFields.CommonAnimations;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 using GameFields.Signals;
 using Cards.DependencyInterlayers;
@@ -15,7 +16,7 @@ using Servers;
 
 namespace GameFields.Persons.Hands
 {
-    public abstract class ExtraEffectZone : MonoBehaviour, IWorkable, ICompletable, IExtraEffectZone, IPlayerObject
+    public abstract class ExtraEffectZone : TowerAttackMonoBehaviour, IWorkable, ICompletable, IExtraEffectZone, IPlayerObject
     {
         [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private InvertCardAnimationData _invertCardAnimationData;

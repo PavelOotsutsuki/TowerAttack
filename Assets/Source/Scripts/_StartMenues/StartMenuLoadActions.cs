@@ -1,8 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using DG.Tweening;
 using Tools;
+using DG.Tweening;
 using Cards.Views.BigCardViews.Capabilities;
 using System;
 using StartMenues.InputSettings;
@@ -16,7 +14,7 @@ using Servers.DTO;
 
 namespace StartMenues
 {
-    public class StartMenuLoadActions : MonoBehaviour, IActivatable, IReactivatable<StartMenuButtonsPanelRootReactivateData>
+    public class StartMenuLoadActions : TowerAttackMonoBehaviour, IActivatable, IReactivatable<StartMenuButtonsPanelRootReactivateData>
     {
         private readonly float _colorChangeDuration = 2f;
 
@@ -35,11 +33,12 @@ namespace StartMenues
         private StartMenuInputRoot _inputRoot;
         private CancellationToken _startMenuRootToken;
         //private StartMenuSavedData _startMenuSavedData;
-        public IActivatable InputRoot => _inputRoot;
+        public IActivatable InputRoot { get { CheckThis(); return _inputRoot; } }
 
         public void Init(IVolume backgroundSoundConfig, IVolume foregroundSoundConfig, CardCapabilityDescription cardCapabilityDescription,
             Action<int> onPlayClick, CancellationToken startMenuRootToken)
         {
+            StartInit();
             //_startMenuSavedData = startMenuSavedData;
             _mainCamera = Camera.main;
             _startMenuRootToken = startMenuRootToken;
@@ -51,9 +50,34 @@ namespace StartMenues
             _stoneSpawner.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _inputRoot.Dispose();
+
+            _stoneSpawner = null;
+            _startMenu = null;
+            _loadRoot = null;
+            _dBRoot = null;
+            _audioLoader = null;
+            _imageLoader = null;
+            _mainCamera = null;
+            _inputRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             Activating(_startMenuRootToken).Forget();
+        }
+
+        public void Reactivate(StartMenuButtonsPanelRootReactivateData reactivateDataInvoker)
+        {
+            CheckThis();
+
+            _startMenu.Reactivate(reactivateDataInvoker);
         }
 
         private async UniTask Activating(CancellationToken token)
@@ -115,10 +139,5 @@ namespace StartMenues
                 callbackHandler.Complete();
             }
         }
-        public void Reactivate(StartMenuButtonsPanelRootReactivateData reactivateDataInvoker)
-        {
-            _startMenu.Reactivate(reactivateDataInvoker);
-        }
-
     }
 }

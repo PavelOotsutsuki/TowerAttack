@@ -3,30 +3,46 @@ using System.IO;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Tools;
 using UnityEngine.Networking;
 
 namespace Servers.Loaders
 {
-    public class ImageLoader
+    public class ImageLoader : TowerAttackDisposableClass
     {
         private const string WarehouseUri = "https://localhost:7206";
         private const string CardsUrlFeature = "currentCards";
         private readonly string _diskCachePath;
-        private readonly LoaderHelper<Texture2D> _loaderHelper;
+        private LoaderHelper<Texture2D> _loaderHelper; // readonly
 
-        private readonly Dictionary<string, Sprite> _createdSprites = new Dictionary<string, Sprite>();
+        private Dictionary<string, Sprite> _createdSprites = new Dictionary<string, Sprite>(); // readonly
 
         public ImageLoader()
         {
             _diskCachePath = Path.Combine(Application.persistentDataPath, "ImageCache");
-            Directory.CreateDirectory(_diskCachePath);
+
+            if (Directory.Exists(_diskCachePath) == false)
+                Directory.CreateDirectory(_diskCachePath);
+
             Debug.Log($"CAHCE DIRECTORY: {_diskCachePath}");
 
             _loaderHelper = new LoaderHelper<Texture2D>(".png", _diskCachePath, TryFindInDisk, GetFileByWebRequestMethod, "Image", GetUnityWebRequestByUrl);
         }
 
+        protected override void OnDispose()
+        {
+            _loaderHelper.Dispose();
+
+            _loaderHelper = null;
+            _createdSprites = null;
+
+            base.OnDispose();
+        }
+
         public async UniTask<Sprite> GetImageAsync(string url, CancellationToken token)
         {
+            CheckThis();
+
             if (_createdSprites.ContainsKey(url))
                 return _createdSprites[url];
 

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Tools.UI.UIHelpers
 {
     [RequireComponent(typeof(FadableLabel))]
-    public class UIHelperDescription : MonoBehaviour, ICompletable, IWorkable<UIHelperDescriptionActivateData>, IAutomaticFillComponents
+    public class UIHelperDescription : TowerAttackMonoBehaviour, ICompletable, IWorkable<UIHelperDescriptionActivateData>, IAutomaticFillComponents
     {
         //private const float ExtraWidth = 205.49f;
         //private const float ExtraHeight = 156.54f;
@@ -27,10 +27,20 @@ namespace Tools.UI.UIHelpers
 
         public bool? IsActive { get; private set; } = null;
 
-        public bool IsComplete => _fadableLabel.IsComplete;
+        public bool IsComplete
+        {
+            get
+            {
+                CheckThis();
+
+                return _fadableLabel.IsComplete;
+            }
+        }
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             gameObject.SetActive(true);
@@ -49,14 +59,27 @@ namespace Tools.UI.UIHelpers
             //Debug.Log($"_startScale={_startScale}\n_rectProportion={_rectProportion}\n_thisWidth={_thisWidth}\n_thisHeight={_thisHeight}\n_rectTransform.rect.width={_rectTransform.rect.width}\n_rectTransform.rect.height={_rectTransform.rect.height}");
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _text = null;
+            _fadableLabel = null;
+            _rectTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void SetText(string text)
         {
+            CheckThis();
+
             _fadableLabel.SetText(text);
         }
 
         // TODO: Нужно ли по итогу _rectTransform.SetSizeWithCurrentAnchors хз, с ним работает, без него лень проверять
         public void Activate(UIHelperDescriptionActivateData data)
         {
+            CheckThis();
+
             IsActive = true;
 
             //_rectTransform.position = data.LogicChildTransform;
@@ -88,12 +111,13 @@ namespace Tools.UI.UIHelpers
 
             _rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, startWidth);
 
-
             SetPosition(data.LogicChildTransform);
         }
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

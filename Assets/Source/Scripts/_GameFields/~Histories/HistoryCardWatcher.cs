@@ -9,6 +9,7 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Tools.Extensions;
@@ -16,7 +17,7 @@ using Tools.Extensions;
 
 namespace GameFields.Histories
 {
-    public class HistoryCardWatcher : MonoBehaviour, IPointerMoveHandler, IPointerExitHandler, IAutomaticFillComponents
+    public class HistoryCardWatcher : TowerAttackMonoBehaviour, IPointerMoveHandler, IPointerExitHandler, IAutomaticFillComponents
     {
         [SerializeField] private TextMeshProUGUI _historyText;
 
@@ -70,7 +71,7 @@ namespace GameFields.Histories
 
             DeactivateOverview();
 
-            Debug.Log($"Input.mousePosition: {Input.mousePosition}; _lastPosition: {_lastPosition}");
+            // Debug.Log($"Input.mousePosition: {Input.mousePosition}; _lastPosition: {_lastPosition}");
             eventData.position = Input.mousePosition;
 
             //List<RaycastResult> results = new List<RaycastResult>();

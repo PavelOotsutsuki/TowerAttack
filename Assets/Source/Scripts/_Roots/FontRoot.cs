@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using TMPro;
 using Tools;
+using TMPro;
 using System.Linq;
 
 namespace Roots
 {
-    public class FontRoot : MonoBehaviour, IFontSetter, IAutomaticFillComponents
+    public class FontRoot : TowerAttackMonoBehaviour, IFontSetter, IAutomaticFillComponents
     {
         [SerializeField] private TMP_Text[] _allTextMechProTexts;
         [SerializeField] private TMP_FontAsset _defaultFont;
@@ -15,11 +15,24 @@ namespace Roots
 
         internal void Init()
         {
+            StartInit();
+
             SetFont(_allTextMechProTexts);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _allTextMechProTexts = null;
+            _defaultFont = null;
+            _exceptions = null;
+
+            base.OnBeforeDestroy();
         }
 
         public void SetFont(IEnumerable<TMP_Text> texts)
         {
+            CheckThis();
+
             if (texts != null)
                 if (texts.Count() > 0)
                     foreach (TMP_Text TMP_Text in texts)

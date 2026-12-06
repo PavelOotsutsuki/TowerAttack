@@ -22,7 +22,7 @@ namespace Roots
             CancellationTokenSource startMenuCTS = CancellationTokenSource.CreateLinkedTokenSource(_gameRootCTSHolder.Token);
 
             _startMenuCTSHolder = new StartMenuCTSHolder(startMenuCTS);
-            Container.Bind<StartMenuCTSHolder>().FromInstance(_startMenuCTSHolder).AsSingle();
+            Container.BindInterfacesAndSelfTo<StartMenuCTSHolder>().FromInstance(_startMenuCTSHolder).AsSingle();
 
             //_screenRoot = new ScreenRoot();
             //Container.Bind<ScreenRoot>().FromInstance(_screenRoot).AsSingle();

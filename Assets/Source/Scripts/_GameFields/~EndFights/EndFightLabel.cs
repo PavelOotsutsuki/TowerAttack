@@ -5,11 +5,12 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.EndFights
 {
     [RequireComponent(typeof(NascentLabel))]
-    public class EndFightLabel : MonoBehaviour, ICompletable, IShowable<EndFightLabelActivateData>, IAutomaticFillComponents
+    public class EndFightLabel : TowerAttackMonoBehaviour, ICompletable, IShowable<EndFightLabelActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private NascentLabel _label;
         [SerializeField] private TMP_Text _TMPtext;

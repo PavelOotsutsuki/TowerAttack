@@ -5,11 +5,12 @@ using TMPro;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Histories
 {
-    public class HistoryMenu : MonoBehaviour, IWorkable, ICompletable, IHistoryInputType, IAutomaticFillComponents
+    public class HistoryMenu : TowerAttackMonoBehaviour, IWorkable, ICompletable, IHistoryInputType, IAutomaticFillComponents
     {
         //[SerializeField] private FightMenuLabel _fightMenuLabel;
         //[SerializeField] private FightMenuPanel _fightMenuPanel;

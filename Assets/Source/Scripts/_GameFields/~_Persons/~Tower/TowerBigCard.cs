@@ -11,12 +11,13 @@ using Tools.Utils;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.Towers
 {
     [RequireComponent(typeof(FadablePanel))]
-    public class TowerBigCard : MonoBehaviour, IViewable<TowerBigCardShowData>, ICompletable, IAutomaticFillComponents
+    public class TowerBigCard : TowerAttackMonoBehaviour, IViewable<TowerBigCardShowData>, ICompletable, IAutomaticFillComponents
     {
         [SerializeField, Min(1f)] private float _scaleFactor = 2f;
 

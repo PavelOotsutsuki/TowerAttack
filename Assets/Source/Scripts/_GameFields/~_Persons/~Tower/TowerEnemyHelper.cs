@@ -7,12 +7,13 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 
 namespace GameFields.Persons.Towers
 {
     [RequireComponent(typeof(CanvasGroup))]
-    public class TowerEnemyHelper : MonoBehaviour, IWorkable, IPointerEnterHandler, IPointerExitHandler
+    public class TowerEnemyHelper : TowerAttackMonoBehaviour, IWorkable, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private CanvasGroup _canvasGroup;
 

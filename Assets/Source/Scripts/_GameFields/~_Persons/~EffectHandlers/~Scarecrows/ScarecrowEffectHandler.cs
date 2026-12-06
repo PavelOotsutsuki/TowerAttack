@@ -5,6 +5,7 @@ using GameFields.Effects;
 using GameFields.Persons.Tables;
 using Servers;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.EffectHandlers.Scarecrows
 {

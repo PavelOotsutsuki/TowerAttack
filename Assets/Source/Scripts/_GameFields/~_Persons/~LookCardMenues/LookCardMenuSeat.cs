@@ -5,11 +5,12 @@ using Cards.Views.BigCardViews.Capabilities;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuSeat : MonoBehaviour, IAutomaticFillComponents
+    public class LookCardMenuSeat : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField] private LookCardMenuCard _lookCardMenuCard;

@@ -1,9 +1,10 @@
 using System.Linq;
 using UnityEngine;
+using Tools;
 
 namespace Cards.Sounds
 {
-    public abstract class CardSoundLogic : MonoBehaviour
+    public abstract class CardSoundLogic : TowerAttackMonoBehaviour
     {
         protected AudioClip[] AudioClips;
 

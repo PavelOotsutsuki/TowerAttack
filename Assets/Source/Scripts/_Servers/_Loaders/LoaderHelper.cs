@@ -6,19 +6,21 @@ using System.Text;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Tools;
 using UnityEngine.Networking;
+using System.Reflection;
 
 namespace Servers.Loaders
 {
-    internal class LoaderHelper<T> where T : class
+    internal class LoaderHelper<T> : TowerAttackDisposableClass where T : class
     {
         // private readonly Dictionary<string, T> _memoryCache = new Dictionary<string, T>();
-        private readonly Dictionary<string, UniTask<T>> _loadingTasks = new Dictionary<string, UniTask<T>>(); // защита от дублей
+        private Dictionary<string, UniTask<T>> _loadingTasks = new Dictionary<string, UniTask<T>>(); // защита от дублей // readonly
         private readonly string _extension;
         private readonly string _diskCachePath;
-        private readonly Func<string, CancellationToken, UniTask<T>> _tryFindInDiskMethod;
-        private readonly Func<UnityWebRequest, T> _getFileByWebRequestMethod;
-        private readonly Func<string, UnityWebRequest> _getUnityWebRequestByUrlMethod;
+        private Func<string, CancellationToken, UniTask<T>> _tryFindInDiskMethod; // readonly
+        private Func<UnityWebRequest, T> _getFileByWebRequestMethod; // readonly
+        private Func<string, UnityWebRequest> _getUnityWebRequestByUrlMethod; // readonly
         private readonly string _entityStringType;
 
         public LoaderHelper(string extension, string diskCachePath, Func<string, CancellationToken, UniTask<T>> tryFindInDiskMethod,
@@ -32,8 +34,19 @@ namespace Servers.Loaders
             _getUnityWebRequestByUrlMethod = getUnityWebRequestByUrlMethod;
         }
 
+        protected override void OnDispose()
+        {
+            _loadingTasks = null;
+            _tryFindInDiskMethod = null;
+            _getFileByWebRequestMethod = null;
+            _getUnityWebRequestByUrlMethod = null;
+
+            base.OnDispose();
+        }
+
         public async UniTask<T> GetFileAsync(string url, CancellationToken token)
         {
+            CheckThis();
             // Debug.Log($"НАЧАЛО {url}");
             // 1. Память — по URL
             // if (_memoryCache.TryGetValue(url, out T cached))
@@ -68,28 +81,36 @@ namespace Servers.Loaders
 
         private async UniTask<T> LoadInternalAsync(string url, CancellationToken token)
         {
-            string fileName = HashUrlToFileName(url);
-            string localPath = Path.Combine(_diskCachePath, fileName);
-
-            // 1. Диск
-            if (File.Exists(localPath))
+            try
             {
-                T file = await _tryFindInDiskMethod.Invoke(localPath, token);
+                string fileName = HashUrlToFileName(url);
+                string localPath = Path.Combine(_diskCachePath, fileName);
 
-                if (file != null)
-                    return file;
+                // 1. Диск
+                if (File.Exists(localPath))
+                {
+                    T file = await _tryFindInDiskMethod.Invoke(localPath, token);
+
+                    if (file != null)
+                        return file;
+                }
+
+                // 2. Сервер
+                using UnityWebRequest req = _getUnityWebRequestByUrlMethod.Invoke(url);
+                await req.SendWebRequest().ToUniTask(cancellationToken: token);
+
+                if (req.result != UnityWebRequest.Result.Success)
+                    throw new Exception($"{_entityStringType} load failed: {req.error}");
+
+                T downloaded = _getFileByWebRequestMethod.Invoke(req);
+                await File.WriteAllBytesAsync(localPath, req.downloadHandler.data, token);
+                return downloaded;
             }
-
-            // 2. Сервер
-            using UnityWebRequest req = _getUnityWebRequestByUrlMethod.Invoke(url);
-            await req.SendWebRequest().ToUniTask(cancellationToken: token);
-
-            if (req.result != UnityWebRequest.Result.Success)
-                throw new Exception($"{_entityStringType} load failed: {req.error}");
-
-            T downloaded = _getFileByWebRequestMethod.Invoke(req);
-            await File.WriteAllBytesAsync(localPath, req.downloadHandler.data, token);
-            return downloaded;
+            catch (OperationCanceledException)
+            {
+                Debug.Log($"ОТМЕНА ТОКЕНА: {MethodBase.GetCurrentMethod().DeclaringType.Name}: {GetType().Name}");
+                return null;
+            }
         }
 
         private string HashUrlToFileName(string url)

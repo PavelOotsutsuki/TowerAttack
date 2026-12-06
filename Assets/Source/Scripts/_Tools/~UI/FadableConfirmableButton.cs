@@ -9,7 +9,22 @@ namespace Tools.UI
     {
         [SerializeField] private FadablePanel _fadablePanel;
 
-        public bool IsComplete => _fadablePanel.IsComplete;
+        public bool IsComplete
+        {
+            get
+            {
+                CheckThis();
+
+                return _fadablePanel.IsComplete;
+            }
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _fadablePanel = null;
+
+            base.OnBeforeDestroy();
+        }
 
         public override void Init()
         {
@@ -49,7 +64,7 @@ namespace Tools.UI
         [ContextMenu(nameof(DefineFadablePanel))]
         private ComponentAttachInfo DefineFadablePanel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _fadablePanel, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _fadablePanel, ComponentLocationTypes.InThis);
         }
         #endregion 
     }

@@ -7,12 +7,13 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 
 namespace GameFields.Persons.Towers
 {
     [RequireComponent(typeof(CanvasGroup))]
-    public class TowerPlayerHelper : MonoBehaviour, IWorkable, IPointerEnterHandler, IPointerExitHandler
+    public class TowerPlayerHelper : TowerAttackMonoBehaviour, IWorkable, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private TowerCardView _towerCardView;
         [SerializeField] private RectTransform _rectTransform;

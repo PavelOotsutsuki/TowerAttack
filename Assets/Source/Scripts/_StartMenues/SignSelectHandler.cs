@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Tools;
 using Tools.InputSettings;
 using Tools.UI;
 using Tools.UI.Extendeds;
@@ -9,11 +10,11 @@ using ISelectHandler = Menues.ISelectHandler;
 
 namespace StartMenues
 {
-    public abstract class SignSelectHandler : ISelectHandler
+    public abstract class SignSelectHandler : TowerAttackDisposableClass, ISelectHandler
     {
-        private readonly List<ExtendedTMP_InputField> _subscribed;
-        private readonly IReadOnlyDictionary<object, NextFocusData> _allFocusableDictionary;
-        private readonly List<object> _allFocusableList;
+        private List<ExtendedTMP_InputField> _subscribed; // readonly
+        private IReadOnlyDictionary<object, NextFocusData> _allFocusableDictionary; // readonly
+        private List<object> _allFocusableList; // readonly
 
         private object _currentFocused;
 
@@ -35,18 +36,29 @@ namespace StartMenues
             _currentFocused = null;
         }
 
-        ~SignSelectHandler()
+        protected override void OnDispose()
         {
             UnsubscribeFocused();
+
+            _subscribed = null;
+            _allFocusableDictionary = null;
+            _allFocusableList = null;
+            _currentFocused = null;
+
+            base.OnDispose();
         }
 
         public void Activate()
         {
+            CheckThis();
+
             Select(_allFocusableList[0]);
         }
 
         public void OnEnterPress()
         {
+            CheckThis();
+
             if (_currentFocused == null)
                 return;
 
@@ -73,26 +85,36 @@ namespace StartMenues
 
         public void OnDownArrow()
         {
+            CheckThis();
+
             OnArrow(InputSideType.OnDown);
         }
 
         public void OnUpArrow()
         {
+            CheckThis();
+
             OnArrow(InputSideType.OnUp);
         }
 
         public void OnLeftArrow()
         {
+            CheckThis();
+
             OnArrow(InputSideType.OnLeft);
         }
 
         public void OnRightArrow()
         {
+            CheckThis();
+
             OnArrow(InputSideType.OnRight);
         }
 
         public void SetFocused(ConfirmableFocusableButton focused)
         {
+            CheckThis();
+
             if (_currentFocused == focused)
                 return;
 
@@ -108,6 +130,8 @@ namespace StartMenues
 
         public void SetFocused(ExtendedTMP_InputField inputField)
         {
+            CheckThis();
+
             if (_currentFocused == inputField)
                 return;
 

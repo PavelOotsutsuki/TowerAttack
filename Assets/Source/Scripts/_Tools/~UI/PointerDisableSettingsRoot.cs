@@ -1,14 +1,21 @@
 namespace Tools.UI
 {
-    public class PointerDisableSettingsRoot
+    public class PointerDisableSettingsRoot : TowerAttackDisposableClass
     {
-        private readonly PointerDisableSettings _onPointerExit;
+        private PointerDisableSettings _onPointerExit; // readonly
 
         public PointerDisableSettingsRoot()
         {
             _onPointerExit = new PointerDisableSettings();
         }
 
-        public PointerDisableSettings OnPointerExit => _onPointerExit;
+        public PointerDisableSettings OnPointerExit { get { CheckThis(); return _onPointerExit; } }
+
+        protected override void OnDispose()
+        {
+            _onPointerExit = null;
+
+            base.OnDispose();
+        }
     }
 }

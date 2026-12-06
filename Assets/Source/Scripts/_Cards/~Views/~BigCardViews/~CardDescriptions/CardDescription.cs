@@ -4,12 +4,13 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace Cards.Views.BigCardViews.CardDescriptions
 {
     [RequireComponent(typeof(FadableLabel))]
-    public class CardDescription : MonoBehaviour, IViewable<CardDescriptionActivateData>, IAutomaticFillComponents
+    public class CardDescription : TowerAttackMonoBehaviour, IViewable<CardDescriptionActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private FadableLabel _fadableLabel;
         [SerializeField] private Image _descriptionImage;

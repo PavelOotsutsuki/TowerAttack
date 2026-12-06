@@ -24,6 +24,16 @@ namespace Roots
             base.Init(diContainer, _gameFieldRootContainer, gameRootToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _gameFieldRootContainer = null;
+            _loadRoot = null;
+            _currentGameFieldRoot = null;
+            _onDestroyPrefab = null;
+
+            base.OnBeforeDestroy();
+        }
+
         protected override void OnActivate()
         {
             _currentGameFieldRoot = CurrentGameObject.GetComponent<GameFieldRoot>();

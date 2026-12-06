@@ -22,6 +22,15 @@ namespace Roots
             base.Init(diContainer, _startMenuRootContainer, gameRootToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _startMenuRootContainer = null;
+            _currentStartMenuRoot = null;
+            _onPlayClick = null;
+
+            base.OnBeforeDestroy();
+        }
+
         protected override void OnActivate()
         {
             if (_currentStartMenuRoot == null)

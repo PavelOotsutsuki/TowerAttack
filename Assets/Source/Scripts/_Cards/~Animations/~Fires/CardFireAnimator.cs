@@ -3,10 +3,11 @@ using Cysharp.Threading.Tasks;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace Cards.Animations.Fires
 {
-    internal class CardFireAnimator : MonoBehaviour, IWorkable<CancellationTokenData, CancellationTokenData>, ICompletable
+    internal class CardFireAnimator : TowerAttackMonoBehaviour, IWorkable<CancellationTokenData, CancellationTokenData>, ICompletable
     {
         [SerializeField] private CardFrameFireAnimation _cardFrameFireAnimation;
         [SerializeField] private CardFireAnimation _cardFireAnimation;

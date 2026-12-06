@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using Tools.UI;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace Tools.UI
 {
@@ -23,7 +20,7 @@ namespace Tools.UI
         private Action _onEnterClick;
         //private CancellationToken _menuParentToken;
 
-        public virtual void Init(IFocusCustomButtonWatcher focusWatcher, Action onEnterClick) 
+        public virtual void Init(IFocusCustomButtonWatcher focusWatcher, Action onEnterClick)
         {
             _focusWatcher = focusWatcher;
             _onEnterClick = onEnterClick;
@@ -36,8 +33,24 @@ namespace Tools.UI
             base.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _movement.Dispose();
+            _ROTransform.Dispose();
+
+            _transform = null;
+            _focusWatcher = null;
+            _movement = null;
+            _ROTransform = null;
+            _onEnterClick = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -46,6 +59,8 @@ namespace Tools.UI
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

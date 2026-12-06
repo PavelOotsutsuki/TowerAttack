@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -7,13 +6,11 @@ using Menues;
 using Servers;
 using Servers.DTO;
 using Tools;
-using Tools.Loads;
 using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.Orthographyes;
 using UnityEngine;
 using Zenject;
-using ISelectHandler = Menues.ISelectHandler;
 
 namespace StartMenues
 {
@@ -35,6 +32,7 @@ namespace StartMenues
 
         private Action<int> _onPlayClick;
         private IHidable _startMenuDeactivatable;
+        private MainButtonsPanelSelectHandler _selectHandler;
         private ICompletable _startMenuCompletable;
         private CancellationToken _startMenuToken;
 
@@ -42,7 +40,6 @@ namespace StartMenues
 
         //private bool _isComplete;
         //private ConfirmableFocusableButton _currentFocusedButton;
-        //private ISelectHandler _selectHandler;
 
         //public override bool? IsActive { get; protected set; } = null;
         //public bool IsComplete => _isComplete;
@@ -68,8 +65,8 @@ namespace StartMenues
                 _exitButton
             };
 
-            ISelectHandler selectHandler = new MainButtonsPanelSelectHandler(focusableButtons);
-            base.Init(selectHandler, focusableButtons);
+            _selectHandler = new MainButtonsPanelSelectHandler(focusableButtons);
+            base.Init(_selectHandler, focusableButtons);
 
             _labelLogin.Init();
             _labelLvl.Init();
@@ -88,8 +85,33 @@ namespace StartMenues
             _achievementsButton.SetDisableView();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _selectHandler.Dispose();
+
+            _playButton = null;
+            _campaignButton = null;
+            _collectionButton = null;
+            _achievementsButton = null;
+            _rulesButton = null;
+            _settingsButton = null;
+            _exitButton = null;
+            _labelLogin = null;
+            _labelLvl = null;
+            _labelEx = null;
+            _dBRoot = null;
+            _onPlayClick = null;
+            _startMenuDeactivatable = null;
+            _startMenuCompletable = null;
+            _selectHandler = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -107,6 +129,8 @@ namespace StartMenues
 
         public async UniTask Preactivate(CancellationToken token)
         {
+            CheckThis();
+
             _labelLogin.SetText("Загрузка");
             _labelLvl.SetText("Загрузка");
             _labelEx.SetText("Загрузка");
@@ -143,6 +167,8 @@ namespace StartMenues
 
         private void StartPlaying()
         {
+            CheckThis();
+
             StartingPlaying(_startMenuToken).Forget();
         }
 
@@ -151,7 +177,6 @@ namespace StartMenues
             _startMenuDeactivatable.Hide();
 
             await UniTask.WaitUntil(() => _startMenuCompletable.IsComplete, cancellationToken: token);
-            //yield return new WaitForSeconds(1f);
 
             _onPlayClick?.Invoke(1);
         }

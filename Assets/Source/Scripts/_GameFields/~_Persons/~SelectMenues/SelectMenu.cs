@@ -10,12 +10,13 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.SelectMenues
 {
     [RequireComponent(typeof(CanvasGroup))]
-    public abstract class SelectMenu : MonoBehaviour, ISelectMenuActivator, IWorkable<SelectMenuActivateData>, ICompletable, IPersonObject, IAutomaticFillComponents
+    public abstract class SelectMenu : TowerAttackMonoBehaviour, ISelectMenuActivator, IWorkable<SelectMenuActivateData>, ICompletable, IPersonObject, IAutomaticFillComponents
     {
         [SerializeField] private SelectMenuLabel _selectMenuLabel;
         [SerializeField] private SelectMenuPanel _selectMenuPanel;

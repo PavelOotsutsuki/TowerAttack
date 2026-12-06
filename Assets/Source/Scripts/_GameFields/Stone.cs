@@ -4,10 +4,11 @@ using System.Reflection;
 using DG.Tweening;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields
 {
-    public class Stone : MonoBehaviour, IAutomaticFillComponents
+    public class Stone : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         private const float BoomDuration = 0.8f;
         private const float Offset = 3f;

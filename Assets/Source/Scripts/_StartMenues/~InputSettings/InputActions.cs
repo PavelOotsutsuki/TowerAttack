@@ -13,6 +13,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Tools;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
 
@@ -30,7 +31,7 @@ namespace StartMenues.InputSettings
     /// using UnityEngine.InputSystem;
     ///
     /// // Example of using an InputActionMap named "Player" from a UnityEngine.MonoBehaviour implementing callback interface.
-    /// public class Example : MonoBehaviour, MyActions.IPlayerActions
+    /// public class Example : TowerAttackMonoBehaviour, MyActions.IPlayerActions
     /// {
     ///     private MyActions_Actions m_Actions;                  // Source code representation of asset.
     ///     private MyActions_Actions.PlayerActions m_Player;     // Source code representation of action map.

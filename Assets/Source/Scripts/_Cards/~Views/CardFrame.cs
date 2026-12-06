@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace Cards.Views
 {
     [RequireComponent(typeof(CanvasGroup))]
-    internal class CardFrame : MonoBehaviour, IViewable, IAutomaticFillComponents
+    internal class CardFrame : TowerAttackMonoBehaviour, IViewable, IAutomaticFillComponents
     {
         [SerializeField] private CanvasGroup _canvasGroup;
         [SerializeField] private Image _frameImage;

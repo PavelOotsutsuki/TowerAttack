@@ -3,11 +3,12 @@ using System.Threading;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.EndTurnButtons
 {
-    public class EndTurnButton : MonoBehaviour, IWorkable, IEndTurnButtonStateWatcher, IAutomaticFillComponents
+    public class EndTurnButton : TowerAttackMonoBehaviour, IWorkable, IEndTurnButtonStateWatcher, IAutomaticFillComponents
     {
         [SerializeField] private ChangeSideAnimatorData _data;
         [SerializeField] private Button _button;

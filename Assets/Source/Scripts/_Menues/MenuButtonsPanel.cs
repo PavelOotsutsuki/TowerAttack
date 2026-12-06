@@ -1,15 +1,16 @@
 using Tools;
 using Tools.InputSettings;
-using UnityEngine;
 
 namespace Menues
 {
-    public abstract class MenuButtonsPanel : MonoBehaviour, IWorkable, IFocusedButtonEnterHandler
+    public abstract class MenuButtonsPanel : TowerAttackMonoBehaviour, IWorkable, IFocusedButtonEnterHandler
     {
         public bool? IsActive { get; protected set; } = null;
 
         public virtual void Activate()
         {
+            CheckThisIsAlive();
+
             if (IsActive == true)
                 return;
 
@@ -19,6 +20,8 @@ namespace Menues
 
         public virtual void Deactivate()
         {
+            CheckThisIsAlive();
+
             if (IsActive == false)
                 return;
 

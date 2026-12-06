@@ -10,12 +10,13 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuSeatPanelRoot : MonoBehaviour, ICompletable, IWorkable<LookCardMenuSeatPanelRootActivateData>, IAutomaticFillComponents
+    public class LookCardMenuSeatPanelRoot : TowerAttackMonoBehaviour, ICompletable, IWorkable<LookCardMenuSeatPanelRootActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private LookCardMenuSeatPanel _seatPanelTemplate;
         [SerializeField] private LookCardMenuSeatPanelContainer _seatPanelContainer;

@@ -9,11 +9,12 @@ using Tools.Loads;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.EndFights
 {
-    public class EndFight: MonoBehaviour, IFightStep, IAutomaticFillComponents
+    public class EndFight: TowerAttackMonoBehaviour, IFightStep, IAutomaticFillComponents
     {
         [SerializeField] private EndFightPanel _panel;
         [SerializeField] private EndFightLabel _endFightLabel;

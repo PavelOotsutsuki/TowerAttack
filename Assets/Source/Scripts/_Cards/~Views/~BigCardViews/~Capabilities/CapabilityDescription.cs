@@ -5,11 +5,12 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace Cards.Views.BigCardViews.Capabilities
 {
     [RequireComponent(typeof(FadableLabel))]
-    public class CapabilityDescription : MonoBehaviour, IViewable<CapabilityDescriptionActivateData>, IAutomaticFillComponents
+    public class CapabilityDescription : TowerAttackMonoBehaviour, IViewable<CapabilityDescriptionActivateData>, IAutomaticFillComponents
     {
         // По опыту
         private const float ExtraWidth = 205.49f;

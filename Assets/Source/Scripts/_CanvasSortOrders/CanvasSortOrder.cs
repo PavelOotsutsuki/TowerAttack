@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
 
 namespace CanvasSortOrders
 {
     [RequireComponent(typeof(Canvas))]
-    public abstract class CanvasSortOrder : MonoBehaviour, IAutomaticFillComponents
+    public abstract class CanvasSortOrder : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private Canvas _canvas;
 
@@ -13,16 +14,29 @@ namespace CanvasSortOrders
 
         public void Init()
         {
+            StartInit();
+
             _defaultIndex = _canvas.sortingOrder;
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _canvas = null;
+
+            base.OnBeforeDestroy();
         }
 
         public void SetDefaultIndex()
         {
+            CheckThis();
+
             _canvas.sortingOrder = _defaultIndex;
         }
 
         public void SetSortIndex(int sortIndex)
         {
+            CheckThis();
+
             _canvas.sortingOrder = sortIndex;
         }
 

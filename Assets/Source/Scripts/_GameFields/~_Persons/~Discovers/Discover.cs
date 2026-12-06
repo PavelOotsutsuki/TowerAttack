@@ -9,10 +9,11 @@ using Tools.Settings;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.Discovers
 {
-    public abstract class Discover : MonoBehaviour, IDiscoverChoiceHandler, IActivatable<DiscoverActivateData>, IPersonObject, IAutomaticFillComponents
+    public abstract class Discover : TowerAttackMonoBehaviour, IDiscoverChoiceHandler, IActivatable<DiscoverActivateData>, IPersonObject, IAutomaticFillComponents
     {
         [SerializeField] protected DiscoverSeat[] Seats;
         //[SerializeField] private float _offset = 400f;

@@ -9,13 +9,14 @@ using GameFields.Persons.Towers;
 using Servers;
 using Tools;
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using Zenject;
 
 namespace GameFields.EndFights
 {
-    public class ExitFightMenu : MonoBehaviour, IActivatable<ExitFightMenuActivateData>//, IPointerClickHandler
+    public class ExitFightMenu : TowerAttackMonoBehaviour, IActivatable<ExitFightMenuActivateData>//, IPointerClickHandler
     {
         //private SwitchRootPanel _startEndGamePanel;
         [Inject] private DBRoot _dBRoot;

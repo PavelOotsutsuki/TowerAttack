@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Tools.CommonAnimations
 {
-    public abstract class SpriteAnimation : MonoBehaviour, ICompletable, IWorkable<SpriteAnimationActivateData>, IAutomaticFillComponents
+    public abstract class SpriteAnimation : TowerAttackMonoBehaviour, ICompletable, IWorkable<SpriteAnimationActivateData>, IAutomaticFillComponents
     {
         [SerializeField] private Image _image;
         [SerializeField] private List<Sprite> _animSprites; //Возможно, стоит заменить на массив
@@ -20,13 +20,15 @@ namespace Tools.CommonAnimations
 
         private bool _isComplete;
 
-        public float Duration => _duration;
+        public float Duration { get { CheckThis(); return _duration; } }
         public bool? IsActive { get; private set; } = null;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void Init()
         {
+            StartInit();
+
             IsActive = false;
             _isComplete = false;
 
@@ -36,8 +38,20 @@ namespace Tools.CommonAnimations
             _image.sprite = _defaultView;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _image = null;
+            _animSprites = null;
+            _defaultView = null;
+            _activeView = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(SpriteAnimationActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -50,6 +64,8 @@ namespace Tools.CommonAnimations
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -60,6 +76,8 @@ namespace Tools.CommonAnimations
 
         public void Play(CancellationToken token)
         {
+            CheckThis();
+
             _isComplete = false;
 
             SpriteAnimationActivateData data = new SpriteAnimationActivateData(false);
@@ -68,52 +86,6 @@ namespace Tools.CommonAnimations
 
             StartingAnimation(token).Forget();
         }
-
-        //private async UniTask StartingAnimation(CancellationToken token, string test)
-        //{
-        //    try
-        //    {
-        //        float startTime = Time.time;
-        //        //WaitForSeconds wait = new WaitForSeconds(Time.deltaTime - _duration / _animSprites.Count);
-
-        //        Debug.Log("Начало " + _animSprites.Count + "задержка " + _duration / _animSprites.Count + ". " + test);
-        //        int delay = Convert.ToInt32((_duration / _animSprites.Count) * 1000);
-
-        //        //int counter = 0;
-
-        //        //foreach (Sprite sprite in _animSprites)
-        //        //{
-        //        //    counter++;
-
-        //        //    _image.sprite = sprite;
-
-        //        //    int addFullTime = Convert.ToInt32(delay * counter * 1000);
-        //        //    int addSeconds = addFullTime / 1000;
-        //        //    int addMilliseconds = addFullTime % 1000;
-        //        //    TimeSpan addedTimeSpan = new TimeSpan(0, 0, 0, addSeconds, addMilliseconds);
-        //        //    Debug.Log("Процесс " + counter + "/" + _animSprites.Count + ". " + test + $". addFullTime = {addFullTime}; addSeconds = {addSeconds}; addMilliseconds = {addMilliseconds}; endTime: {addedTimeSpan}; now: {DateTime.Now.TimeOfDay}");
-
-        //        //    if (addedTimeSpan < DateTime.Now.TimeOfDay)
-        //        //        await UniTask.WaitUntil(() => DateTime.Now.TimeOfDay >= startTime.Add(addedTimeSpan), cancellationToken: token);
-        //        //    //yield return new WaitUntil(() => DateTime.Now.TimeOfDay >= startTime.Add(new TimeSpan(0,0,0, addSeconds, addMilliseconds)));
-        //        //    //yield return new WaitForSeconds((_duration / _animSprites.Count) - Time.deltaTime);
-        //        //}
-
-
-        //        foreach (Sprite sprite in _animSprites)
-        //        {
-        //            _image.sprite = sprite;
-        //            await UniTask.Delay(delay, cancellationToken: token);
-        //        }
-
-        //        _isComplete = true;
-        //        Debug.Log("Конец " + _animSprites.Count + " . Время: " + (Time.time - startTime) + ". " + test);
-        //    }
-        //    catch (OperationCanceledException)
-        //    {
-        //        Debug.Log($"ОТМЕНА ТОКЕНА: {MethodBase.GetCurrentMethod().DeclaringType.Name}: {GetType().Name}");
-        //    }
-        //}
 
         private async UniTask StartingAnimation(CancellationToken token)
         {

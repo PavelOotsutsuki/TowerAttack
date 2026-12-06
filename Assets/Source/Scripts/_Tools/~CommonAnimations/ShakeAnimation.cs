@@ -1,16 +1,15 @@
-using System.Collections;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Tools.CommonAnimations
 {
-    public class ShakeAnimation
+    public class ShakeAnimation : TowerAttackDisposableClass
     {
-        private readonly ShakeAnimationData _data;
-        private readonly Transform _targetTransform;
+        private ShakeAnimationData _data; // readonly
+        private Transform _targetTransform; // readonly
 
-        private readonly ShakeAnimation _cameraShakeAnimation;
+        private ShakeAnimation _cameraShakeAnimation; // readonly
 
         public ShakeAnimation(ShakeAnimationConfig config, bool isIncludeCamera = true)
         {
@@ -21,6 +20,16 @@ namespace Tools.CommonAnimations
                 _cameraShakeAnimation = new ShakeAnimation();
         }
 
+        protected override void OnDispose()
+        {
+            _cameraShakeAnimation?.Dispose();
+
+            _data = null;
+            _targetTransform = null;
+            _cameraShakeAnimation = null;
+
+            base.OnDispose();
+        }
         public ShakeAnimation()
         {
             _data = new ShakeAnimationData();
@@ -30,6 +39,8 @@ namespace Tools.CommonAnimations
 
         public void Play(CancellationToken token)
         {
+            CheckThis();
+
             _cameraShakeAnimation?.Play(token);
 
             Shaking(token).Forget();
@@ -39,8 +50,6 @@ namespace Tools.CommonAnimations
         {
             float duration = _data.Duration;
             Vector3 originalPosition = _targetTransform.position;
-
-            //WaitForSeconds delay = new WaitForSeconds(_data.Delay);
 
             float x;
             float y;

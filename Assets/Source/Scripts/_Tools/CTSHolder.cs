@@ -2,7 +2,7 @@ using System.Threading;
 
 namespace Tools
 {
-    public abstract class CTSHolder
+    public abstract class CTSHolder : TowerAttackDisposableClass
     {
         private readonly CancellationToken _token;
 
@@ -14,8 +14,17 @@ namespace Tools
             _token = _CTS.Token;
         }
 
+        protected override void OnDispose()
+        {
+            base.OnDispose();
+
+            Utils.Utils.DestroyCTS(ref _CTS);
+        }
+
         public CancellationTokenSource ExtractCTS()
         {
+            CheckThis();
+
             if (_CTS == null)
                 throw new System.Exception("Ошибка извлечения токена");
 
@@ -25,6 +34,14 @@ namespace Tools
             return CTS;
         }
 
-        public CancellationToken Token => _token;
+        public CancellationToken Token
+        {
+            get
+            {
+                CheckThis();
+
+                return _token;
+            }
+        }
     }
 }

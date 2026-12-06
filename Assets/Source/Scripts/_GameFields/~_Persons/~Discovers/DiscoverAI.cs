@@ -1,6 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.Discovers

@@ -11,11 +11,12 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace GameFields.Persons.Towers
 {
-    public abstract class Tower : MonoBehaviour, ITowerCardSeatable, ICardNumberKeeper, IBoomTower, IPersonObject, ICopyCardCreator,
+    public abstract class Tower : TowerAttackMonoBehaviour, ITowerCardSeatable, ICardNumberKeeper, IBoomTower, IPersonObject, ICopyCardCreator,
         IReadOnlyRectTransformable, ICardFeatureRechangablePlace, ITowerTransitable, IAutomaticFillComponents
     {
         private const SideType DefaultSideType = SideType.Back;

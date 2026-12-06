@@ -5,29 +5,45 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using Servers.DTO;
 using UnityEngine;
+using Tools;
 using UnityEngine.Networking;
 
 namespace Servers.Loaders
 {
-    public class AudioLoader
+    public class AudioLoader : TowerAttackDisposableClass
     {
         private const string WarehouseUri = "https://localhost:7206";
         private const string CardsUrlFeature = "currentCards";
         private readonly string _diskCachePath;
-        private readonly LoaderHelper<AudioClip> _loaderHelper;
-        private readonly Dictionary<string, AudioClip[]> _cachedClipsData = new Dictionary<string, AudioClip[]>();
+        private LoaderHelper<AudioClip> _loaderHelper; // readonly
+        private Dictionary<string, AudioClip[]> _cachedClipsData = new Dictionary<string, AudioClip[]>(); // readonly
 
         public AudioLoader()
         {
             _diskCachePath = Path.Combine(Application.persistentDataPath, "AudioCache");
-            Directory.CreateDirectory(_diskCachePath);
+
+            if (Directory.Exists(_diskCachePath) == false)
+                Directory.CreateDirectory(_diskCachePath);
+
             Debug.Log($"CAHCE DIRECTORY: {_diskCachePath}");
 
             _loaderHelper = new LoaderHelper<AudioClip>(".wav", _diskCachePath, TryFindInDisk, GetFileByWebRequest, "Audio", GetUnityWebRequestByUrl);
         }
 
+        protected override void OnDispose()
+        {
+            _loaderHelper.Dispose();
+
+            _loaderHelper = null;
+            _cachedClipsData = null;
+
+            base.OnDispose();
+        }
+
         public async UniTask<AudioClip[]> GetClipsAsync(StringIntPair urlData, CancellationToken token)
         {
+            CheckThis();
+
             if (_cachedClipsData.ContainsKey(urlData.key))
                 return _cachedClipsData[urlData.key];
 

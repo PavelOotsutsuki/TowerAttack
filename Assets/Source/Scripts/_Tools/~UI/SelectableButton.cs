@@ -24,8 +24,18 @@ namespace Tools.UI
             base.Init(_imageChanger);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _ISelectableButtonImageChanger = null;
+            _imageChanger = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void OnPointerClick(PointerEventData eventData)
         {
+            CheckThis();
+
             if (eventData != null) // Если null, значит насильно вызвали, значит надо
             {
                 if (CanBeClicked() == false)

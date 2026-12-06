@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using Cysharp.Threading.Tasks;
 
 namespace GameFields.Persons.Tables
 {
-    internal class TableSeat : MonoBehaviour, IAutomaticFillComponents
+    internal class TableSeat : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private RectTransform _rectTransform;
         [Inject] private FightProcessDBManager _fightProcessDBManager;

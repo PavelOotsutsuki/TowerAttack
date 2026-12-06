@@ -9,7 +9,7 @@ using UnityEngine.EventSystems;
 
 namespace Tools.UI.UIHelpers
 {
-    public class UIHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IAutomaticFillComponents
+    public class UIHelper : TowerAttackMonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IAutomaticFillComponents
     {
         [SerializeField] private RectTransform _rectTransform;
 
@@ -36,6 +36,8 @@ namespace Tools.UI.UIHelpers
 
         public void Init(UIHelperDescription UIHelperDescription, Func<string> textDescriptionGetter, CancellationToken gameFieldToken)
         {
+            StartInit();
+
             _UIHelperDescription = UIHelperDescription;
             _textDescriptionGetter = textDescriptionGetter;
             _gameFieldToken = gameFieldToken;
@@ -43,8 +45,22 @@ namespace Tools.UI.UIHelpers
             //gameObject.SetActive(false); // не надо, иначе скрывает сами иконки
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _rectTransform = null;
+            _UIHelperDescription = null;
+            _textDescriptionGetter = null;
+
+            Utils.Utils.DestroyCTS(ref _showingCTS);
+            Utils.Utils.DestroyCTS(ref _hiddingCTS);
+
+            base.OnBeforeDestroy();
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
+
             if (_gameFieldToken.IsCancellationRequested)
                 return;
 
@@ -56,6 +72,8 @@ namespace Tools.UI.UIHelpers
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
+
             if (_gameFieldToken.IsCancellationRequested)
                 return;
 

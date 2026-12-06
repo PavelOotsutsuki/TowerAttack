@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 
 namespace Tools.UI.Extendeds
 {
@@ -10,9 +11,22 @@ namespace Tools.UI.Extendeds
         // Тк все равно ебучий Dropdown создает каждый раз объект на основе template вместо того чтобы просто брать его. Нахуя...
 
         private ExtendedToggle[] _currentToggles;
-       
+
+        protected override void OnDestroy()
+        {
+            _scrollRect = null;
+            _currentToggles = null;
+
+            base.OnDestroy();
+
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name);
+        }
+
         private void Update()
         {
+            if (this == null)
+                throw new Exception($"Объект {GetType().Name} уже уничтожен!");
+
             if (IsExpanded)
             {
                 if (_scrollRect == null)
@@ -32,12 +46,17 @@ namespace Tools.UI.Extendeds
                             Scroll(currentToggle as RectTransform);
                         }
                     }
+
+                    _currentToggles = null;
                 }
             }
         }
 
         public void Scroll(RectTransform item)
         {
+            if (this == null)
+                throw new Exception($"Объект {GetType().Name} уже уничтожен!");
+
             if (item == null)
                 return;
 

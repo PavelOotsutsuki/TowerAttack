@@ -6,10 +6,11 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.InformationLabels
 {
-    public class InformationLabel : MonoBehaviour, IActivatable<InformationLabelActivateData>, ICompletable, IAutomaticFillComponents
+    public class InformationLabel : TowerAttackMonoBehaviour, IActivatable<InformationLabelActivateData>, ICompletable, IAutomaticFillComponents
     {
         [SerializeField] private InformationLabelLabel _informationLabel;
         [SerializeField] private InformationLabelPanel _panel;

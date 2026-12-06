@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 
 namespace Cards.Animations.Curses
 {

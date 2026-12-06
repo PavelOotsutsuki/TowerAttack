@@ -3,10 +3,11 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuCardViewLogic : MonoBehaviour, ICompletable, IShowable<LookCardMenuCardViewLogicData>, IAutomaticFillComponents
+    public class LookCardMenuCardViewLogic : TowerAttackMonoBehaviour, ICompletable, IShowable<LookCardMenuCardViewLogicData>, IAutomaticFillComponents
     {
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField, Min(1f)] private float _scaleFactor = 2f;

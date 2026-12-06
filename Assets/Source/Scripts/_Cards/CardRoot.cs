@@ -17,11 +17,12 @@ using TMPro;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 using Zenject;
 
 namespace Cards
 {
-    public class CardRoot : MonoBehaviour, ICardWatcher, ICardCreator, IAutomaticFillComponents
+    public class CardRoot : TowerAttackMonoBehaviour, ICardWatcher, ICardCreator, IAutomaticFillComponents
     {
         [SerializeField] private CurseAnimator _curseAnimator;
         [SerializeField] private CardCreator _cardCreator;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Tools;
 using UnityEngine.EventSystems;
 using Tools.Extensions;
 using Cards.DependencyInterlayers;
@@ -8,7 +9,7 @@ using Tools.Utils;
 
 namespace Cards.Insides
 {
-    internal class CardDragAndDrop : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
+    internal class CardDragAndDrop : TowerAttackMonoBehaviour, IDragHandler, IBeginDragHandler, IEndDragHandler
     {
         private CancellationTokenSource _viewCardAfterDropCTS;
         private bool _isForciblyDrag;

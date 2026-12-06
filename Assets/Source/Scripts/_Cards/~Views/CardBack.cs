@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace Cards.Views
 {
-    internal class CardBack : MonoBehaviour, IAutomaticFillComponents
+    internal class CardBack : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private RectTransform _rectTransform;
 

@@ -4,11 +4,12 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.LightControls
 {
     [RequireComponent(typeof(FadablePanel))]
-    public class LightPanel : MonoBehaviour, IViewable, IAutomaticFillComponents//FadablePanel
+    public class LightPanel : TowerAttackMonoBehaviour, IViewable, IAutomaticFillComponents//FadablePanel
     {
         [SerializeField] private FadablePanel _fadablePanel;
         [SerializeField] private Transform _transform;

@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons.Towers
 {
-    public class TowerActivator : MonoBehaviour, IWorkable, IAutomaticFillComponents
+    public class TowerActivator : TowerAttackMonoBehaviour, IWorkable, IAutomaticFillComponents
     {
         [SerializeField] private CanvasGroup _canvasGroup;
 

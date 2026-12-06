@@ -2,6 +2,7 @@ using System;
 using Cards.AiLogics;
 using Cards.Effects;
 using UnityEngine;
+using Tools;
 
 namespace GameFields.Persons
 {

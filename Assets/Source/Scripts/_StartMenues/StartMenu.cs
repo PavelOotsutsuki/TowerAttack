@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using Cards.Views.BigCardViews.Capabilities;
@@ -16,13 +15,10 @@ namespace StartMenues
         [SerializeField] private StartMenuButtonsPanelRoot _startMenuButtonsPanelRoot;
 
         private StartMenuInputRoot _inputRoot;
-        //private CancellationTokenSource _startMenuCTS;
 
         public void Init(StartMenuInputRoot inputRoot, IVolume cardVolume, IVolume musicVolume, CardCapabilityDescription cardCapabilityDescription,
             Action<int> onPlayClick, CancellationToken startMenuRootToken)
         {
-            //_inputRoot = inputRoot;
-
             _inputRoot = inputRoot;
 
             _startMenuButtonsPanelRoot.Init(cardVolume, musicVolume, cardCapabilityDescription, onPlayClick, this, startMenuRootToken);
@@ -31,8 +27,18 @@ namespace StartMenues
             _inputRoot.Activate();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _startMenuButtonsPanelRoot = null;
+            _inputRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Reactivate(StartMenuButtonsPanelRootReactivateData reactivateDataInvoker)
         {
+            CheckThis();
+
             IsComplete = false;
             _startMenuButtonsPanelRoot.Reactivate(reactivateDataInvoker);
 
@@ -42,6 +48,8 @@ namespace StartMenues
 
         public void Hide()
         {
+            CheckThis();
+
             _inputRoot.Deactivate();
         }
 
