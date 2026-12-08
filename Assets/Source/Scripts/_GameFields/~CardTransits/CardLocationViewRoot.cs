@@ -1,36 +1,23 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Cards;
 using GameFields.Decks;
 using GameFields.DiscardPiles;
-using GameFields.Persons;
 using GameFields.Persons.Fires;
 using GameFields.Persons.Hands;
 using GameFields.Persons.Tables;
-using GameFields.Persons.Towers;
-using Tools.Utils;
-using UnityEngine;
 using Tools;
-using UnityEngine.XR;
-using Random = UnityEngine.Random;
+using Tools.Utils;
 
 namespace GameFields.CardTransits
 {
-    public class CardLocationViewRoot
+    public class CardLocationViewRoot : TowerAttackDisposableClass
     {
-        private readonly ICardWatcher _allCardsWatcher;
-        private readonly IDeckView _deckView;
-        //private readonly ICardView _handPlayer;
-        //private readonly ICardView _handAI;
-        //private readonly ICardView _discardPile;
-        ////private readonly Tower _towerPlayer; //delete?
-        ////private readonly Tower _towerAI; //delete?
-        //private readonly ICardView _fireRoot;
+        private ICardWatcher _allCardsWatcher; // readonly
+        private IDeckView _deckView; // readonly
 
-        private readonly Dictionary<ViewType, ICardView> _views;
-        //private readonly List<Hand> _hands;
+        private Dictionary<ViewType, ICardView> _views; // readonly
 
         public CardLocationViewRoot(ICardWatcher allCardsWatcher, IDeckView deckView, HandPlayer handPlayer, HandAI handAI,
             DiscardPile discardPile, FireRoot fireRoot, Table tablePlayer, Table tableAI)
@@ -47,53 +34,29 @@ namespace GameFields.CardTransits
                 { ViewType.HandPlayer, handPlayer },
                 { ViewType.TableAI, tableAI },
                 { ViewType.TablePlayer, tablePlayer }
-            }; 
-
-            //_handPlayer = handPlayer;
-            //_handAI = handAI;
-            //_discardPile = discardPile;
-            ////_towerPlayer = towerPlayer;
-            ////_towerAI = towerAI;
-            //_fireRoot = fireRoot;
-
-            //_hands = new List<Hand>()
-            //{
-            //    _handPlayer,
-            //    _handAI
-            //};
+            };
         }
 
-        //public bool TryViewRandomCardsFromHand(out IReadOnlyList<Card> cards, IPersonObject sender, int countCards)
-        //{
-        //    ICardView hand;
+        protected override void OnDispose()
+        {
+            _allCardsWatcher = null;
+            _deckView = null;
+            _views = null;
 
-        //    if (sender is IPlayerObject)
-        //    {
-        //        hand = _handPlayer;
-        //    }
-        //    else if (sender is IEnemyAIObject) 
-        //    {
-        //        hand = _handAI;
-        //    }
-        //    else
-        //    {
-        //        throw new System.Exception("Неизвестный " + typeof(IPersonObject) + ": " + sender.ToString());
-        //    }
+            base.OnDispose();
+        }
 
-        //    return TryView(out cards, countCards, hand);
-        //}
-
-        //public bool TryViewRandomCardsFromDeck(out IReadOnlyList<Card> cards, int countCards)
-        //{
-        //    return TryView(out cards, countCards, _deckView);
-        //}
         public IEnumerable<Card> GetAllCards(ViewType viewType)
         {
+            CheckThis();
+
             return _views[viewType].AllCards;
         }
 
         public Card ViewRandomCardFromAllCards(IEnumerable<int> exceptions, IEnumerable<ViewType> noContains = null)
         {
+            CheckThis();
+
             IReadOnlyList<Card> cards = _allCardsWatcher.Cards;
 
             Func<int, bool> viewTypesContains = (int number) =>
@@ -131,33 +94,12 @@ namespace GameFields.CardTransits
             }
 
             return cards[0];
-            //while (exceptions.Contains(cards[randomIndex].ViewConfig.Number))
-            //{
-            //    randomIndex = Random.Range(0, cards.Count);
-            //}
-
-            //return cards[randomIndex];
-
-            //List<int> existingIndices = new List<int>();
-            //List<Card> result = new List<Card>();
-
-            //for (int i = 0; i < count; i++)
-            //{
-            //    int randomIndex = Random.Range(0, _cards.Count);
-
-            //    while (existingIndices.Contains(randomIndex))
-            //    {
-            //        randomIndex = Random.Range(0, _cards.Count);
-            //    }
-
-            //    result.Add(_cards[randomIndex]);
-            //}
-
-            //return result;
         }
 
         public int IndexOf(ViewType viewType, Card card)
         {
+            CheckThis();
+
             ICardView cardView = _views[viewType];
 
             return cardView.IndexOf(card);
@@ -165,6 +107,8 @@ namespace GameFields.CardTransits
 
         public bool TryViewDeckLastCards(out IReadOnlyList<Card> cards, int countCards)
         {
+            CheckThis();
+
             cards = null;
 
             if (_deckView.IsHasCards(1) == false)
@@ -177,13 +121,15 @@ namespace GameFields.CardTransits
                 if (_deckView.IsHasCards(i + 1))
                     currentCards.Add(_deckView.ViewCardFromEndDeck(i));
             }
-            
+
             cards = currentCards;
             return true;
         }
 
         public bool TryViewDeckTopCards(out IReadOnlyList<Card> cards, int countCards)
         {
+            CheckThis();
+
             cards = null;
 
             if (_deckView.IsHasCards(countCards) == false)
@@ -203,6 +149,8 @@ namespace GameFields.CardTransits
         // Пытается найти определенное кол-во карт. Если не находит, находит сколько есть. Если ничего нет - false
         public bool TryView(out IReadOnlyList<Card> cards, int countCards, ViewType viewType, IEnumerable<int> exceptions = null)
         {
+            CheckThis();
+
             exceptions ??= new List<int>();
 
             ICardView target = _views[viewType];
@@ -222,6 +170,5 @@ namespace GameFields.CardTransits
             cards = target.ViewRandomCards(realCountCards, exceptions);
             return true;
         }
-
     }
 }

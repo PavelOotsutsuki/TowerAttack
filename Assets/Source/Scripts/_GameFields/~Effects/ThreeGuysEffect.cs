@@ -17,13 +17,12 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(ThreeGuysEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();

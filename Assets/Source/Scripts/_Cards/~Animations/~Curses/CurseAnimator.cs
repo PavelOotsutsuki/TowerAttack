@@ -2,17 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using System.Xml.Linq;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
 using Tools;
 using UnityEngine.UI;
+using Tools.Utils;
 
 namespace Cards.Animations.Curses
 {
     [Serializable]
-    internal class CurseAnimator
+    internal class CurseAnimator : TowerAttackSerializableDisposableClass
     {
         [SerializeField] private Color _peakColor = new Color(77 / 255f, 73 / 255f, 73 / 255f, 1f);
         [SerializeField] private float _durationIn = 1f;
@@ -20,25 +20,45 @@ namespace Cards.Animations.Curses
         [SerializeField] private float _delayIn = 0.5f;
         [SerializeField] private float _delayOut = 1f;
 
-        private Sequence _sequence = null;
+        private Sequence _sequence;
         private CancellationToken _token;
 
-        private readonly Dictionary<Graphic, Color> _allGraphics = new Dictionary<Graphic, Color>();
-        private readonly Dictionary<Graphic, Color> _addedGraphics = new Dictionary<Graphic, Color>();
-        private readonly List<Graphic> _removedGraphics = new List<Graphic>();
+        private Dictionary<Graphic, Color> _allGraphics; // readonly
+        private Dictionary<Graphic, Color> _addedGraphics; // readonly
+        private List<Graphic> _removedGraphics; // readonly
 
         public void Init(CancellationToken token)
         {
+            StartInit();
+
+            _allGraphics = new Dictionary<Graphic, Color>();
+            _addedGraphics = new Dictionary<Graphic, Color>();
+            _removedGraphics = new List<Graphic>();
+
             _token = token;
 
             LogProcess(_token).Forget();
         }
 
+        protected override void OnDispose()
+        {            
+            Utils.StopSequence(_sequence);
+
+            _sequence = null;
+            _allGraphics = null;
+            _addedGraphics = null;
+            _removedGraphics = null;
+
+            base.OnDispose();
+        }
+
         public void AddCard(IReadOnlyDictionary<Graphic, Color> changedGraphics)
         {
+            CheckThis();
+
             foreach ((Graphic graphic, Color color) in changedGraphics)
             {
-                _addedGraphics.Add(graphic , color);
+                _addedGraphics.Add(graphic, color);
             }
 
             if (_sequence == null)
@@ -49,6 +69,8 @@ namespace Cards.Animations.Curses
 
         public void RemoveCard(Graphic[] changedGraphics)
         {
+            CheckThis();
+
             _removedGraphics.AddRange(changedGraphics);
 
             if (_sequence == null)
@@ -59,8 +81,6 @@ namespace Cards.Animations.Curses
 
         private async UniTask LogProcess(CancellationToken token)
         {
-            //Debug.Log("Начало LogProcess-а");
-            //Dictionary<string, string> colors = new Dictionary<string, string>();
             Dictionary<Graphic, Color> colorsCurrent = new Dictionary<Graphic, Color>();
 
             try
@@ -68,43 +88,12 @@ namespace Cards.Animations.Curses
                 while (true)
                 {
                     await UniTask.WaitForSeconds(3.4f, cancellationToken: token);
-                    //colors.Clear();
-
-                    //foreach ((Graphic g, Color c)  in _allGraphics)
-                    //{
-                    //    if (colors.ContainsKey(c.ToString()) == false)
-                    //    {
-                    //        colors.Add(c.ToString(), g.gameObject.GetInstanceID().ToString());
-                    //    }
-                    //    else
-                    //    {
-                    //        colors[c.ToString()] += $", {g.gameObject.GetInstanceID().ToString()}";
-                    //    }
-                    //}
+                   
                     colorsCurrent.Clear();
                     foreach (Graphic g in _allGraphics.Keys)
                     {
                         colorsCurrent.Add(g, g.color);
                     }
-
-                    //foreach ((Graphic g, Color c) in colorsCurrent)
-                    //{
-                    //    if (colors.ContainsKey(c.ToString()) == false)
-                    //    {
-                    //        colors.Add(c.ToString(), g.gameObject.GetInstanceID().ToString());
-                    //    }
-                    //    else
-                    //    {
-                    //        colors[c.ToString()] += $", {g.gameObject.GetInstanceID().ToString()}";
-                    //    }
-                    //}
-
-                    //int counter = 0;
-                    //foreach ((string k, string v) in colors)
-                    //{
-                    //    counter++;
-                    //    Debug.Log($"{counter}. {k} ::: {v}");
-                    //}
                 }
             }
             catch
@@ -127,7 +116,6 @@ namespace Cards.Animations.Curses
                             _allGraphics.Add(graphic, color);
                     }
 
-                    //_allGraphics.AddRange(_addedGraphics);
                     _addedGraphics.Clear();
                 }
 
@@ -156,7 +144,6 @@ namespace Cards.Animations.Curses
                 foreach (Graphic graphic in _allGraphics.Keys)
                 {
                     _sequence.Join(graphic.DOColor(_allGraphics[graphic], _durationOut).SetEase(Ease.InOutSine));
-                    //Debug.Log($"graphic = {graphic.gameObject.GetInstanceID()}. color = {_allGraphics[graphic]}");
                 }
 
                 _sequence.AppendInterval(_delayOut);
@@ -167,7 +154,6 @@ namespace Cards.Animations.Curses
             {
                 Debug.Log($"ERROR {nameof(CurseAnimator)}: {ex.Message}");
 
-                //_allGraphics.RemoveAll(g => g == null);
                 List<Graphic> forDelete = new List<Graphic>();
 
                 foreach (Graphic graphic in _allGraphics.Keys)

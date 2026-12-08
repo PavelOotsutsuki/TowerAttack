@@ -29,13 +29,12 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Стадо коров закончен");
         //}
-
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _viewRoot = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

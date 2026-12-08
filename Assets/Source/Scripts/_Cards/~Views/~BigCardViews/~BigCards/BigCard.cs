@@ -1,7 +1,6 @@
 using UnityEngine;
 using Tools;
 using Tools.Utils.FillComponents;
-using Tools;
 using System.Collections.Generic;
 using Tools.Utils.Screens;
 using Cards.Views.BigCardViews.Capabilities;
@@ -27,6 +26,8 @@ namespace Cards.Views.BigCardViews.BigCards
 
         internal void Init(CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _rectTransform.rotation = Quaternion.identity;
             _canvasHeight = ScreenView.Y();
             _cardView.Init(cardCapabilityDescription);
@@ -34,8 +35,20 @@ namespace Cards.Views.BigCardViews.BigCards
             Hide();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardView.Dispose();
+
+            _cardView = null;
+            _rectTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 
@@ -46,6 +59,8 @@ namespace Cards.Views.BigCardViews.BigCards
 
         public void Show(BigCardShowData data)
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -168,7 +183,7 @@ namespace Cards.Views.BigCardViews.BigCards
         [ContextMenu(nameof(DefineRectTransform))]
         private ComponentAttachInfo DefineRectTransform()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
         }
         #endregion 
     }

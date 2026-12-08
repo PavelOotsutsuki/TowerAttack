@@ -18,13 +18,12 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(DeadOgreEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _deactivePerson = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();

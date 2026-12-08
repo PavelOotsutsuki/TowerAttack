@@ -9,6 +9,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 using Object = UnityEngine.Object;
 using Tools.Utils.Orthographyes;
+using DG.Tweening;
 
 namespace Tools.Utils
 {
@@ -56,6 +57,17 @@ namespace Tools.Utils
             }
 
             return result;
+        }
+
+        public static void StopSequence(Sequence sequence)
+        {
+            if (sequence != null)
+            {
+                if (sequence.IsActive())
+                {
+                    sequence.Kill();
+                }
+            }
         }
 
         private static async UniTask QuitOnEditor()

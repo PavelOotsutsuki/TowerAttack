@@ -52,10 +52,8 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(DetectiveRhodesEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _deactivePerson = null;
             _viewRoot = null;
@@ -63,6 +61,8 @@ namespace GameFields.Effects
             _transitManager = null;
             _typesRoot = null;
             _drawCardManager = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()
@@ -115,12 +115,12 @@ namespace GameFields.Effects
                 return;
             }
 
-            DiscoverResult deckResult = new DiscoverResult();
+            using DiscoverResult deckResult = new DiscoverResult();
             List<ViewType> noContainsForDeck = new List<ViewType>() { ViewType.Deck, ViewType.TablePlayer, ViewType.TableAI };
             Discover(deckCard, _countDeckDiscoverCards, _activateDeckDiscoverMessage, deckResult, noContainsForDeck);
             await UniTask.WaitUntil(() => deckResult.IsComplete, cancellationToken: Token);
 
-            DiscoverResult handResult = new DiscoverResult();
+            using DiscoverResult handResult = new DiscoverResult();
             List<ViewType> noContainsForHand = new List<ViewType>() { deactiveHandView, ViewType.TablePlayer, ViewType.TableAI };
             Discover(handCard, _countHandDiscoverCards, _activateHandDiscoverMessage, handResult, noContainsForHand);
             await UniTask.WaitUntil(() => handResult.Result != null, cancellationToken: Token);

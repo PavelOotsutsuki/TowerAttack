@@ -8,7 +8,7 @@ using Tools;
 
 namespace GameFields.Histories
 {
-    public class HistoryData : IData
+    public class HistoryData// : IData // Убрал тк слишком жестко для IData
     {
         private const string PlayerColor = "00A107"; // Green
         private const string EnemyColor = "FF0000"; // Red

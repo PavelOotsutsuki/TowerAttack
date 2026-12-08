@@ -5,7 +5,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Views.BigCardViews.Capabilities
 {
@@ -27,13 +26,27 @@ namespace Cards.Views.BigCardViews.Capabilities
 
         public void Init(CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _cardCapabilityDescription = cardCapabilityDescription;
 
             _fadableLabel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _text = null;
+            _rectTransform = null;
+            _fadableLabel = null;
+            _cardCapabilityDescription = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(CapabilityDescriptionActivateData data)
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -65,6 +78,8 @@ namespace Cards.Views.BigCardViews.Capabilities
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

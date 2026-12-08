@@ -1,5 +1,3 @@
-using System.Threading;
-
 namespace Cards.DependencyInterlayers
 {
     public interface IExtraEffectZone

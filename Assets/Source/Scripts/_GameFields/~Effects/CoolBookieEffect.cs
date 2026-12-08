@@ -24,12 +24,13 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Четкого букмекера закончен");
         //}
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
+
+            base.OnDispose();
         }
+
         protected override async UniTask OnPlaying()
         {
             bool endChoice = false;

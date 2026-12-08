@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using Cards;
-using Cards.Animations.Fires;
 using Cards.Views;
 using Cysharp.Threading.Tasks;
 using GameFields.CommonAnimations;
@@ -16,23 +15,23 @@ using Tools;
 
 namespace GameFields.CardTransits
 {
-    public class CardTransitManager
+    public class CardTransitManager : TowerAttackDisposableClass
     {
-        private readonly ITransitable _playerHand;
-        private readonly ITowerTransitable _playerTower;
-        private readonly ITransitable _enemyHand;
-        private readonly ITowerTransitable _enemyTower;
-        private readonly ITransitable _deck;
-        private readonly ITransitable _discardPile;
-        private readonly ICardTakable _fireRoot;
-        private readonly IFirePoolSeatable _playerFirePool;
-        private readonly IFirePoolSeatable _enemyFirePool;
-        private readonly CardLocationViewRoot _cardLocationViewRoot;
-        private readonly ViewTransitTypesRoot _typesRoot;
-        private readonly HistoryRoot _historyRoot;
+        private ITransitable _playerHand; // readonly
+        private ITowerTransitable _playerTower; // readonly
+        private ITransitable _enemyHand; // readonly
+        private ITowerTransitable _enemyTower; // readonly
+        private ITransitable _deck; // readonly
+        private ITransitable _discardPile; // readonly
+        private ICardTakable _fireRoot; // readonly
+        private IFirePoolSeatable _playerFirePool; // readonly
+        private IFirePoolSeatable _enemyFirePool; // readonly
+        private CardLocationViewRoot _cardLocationViewRoot; // readonly
+        private ViewTransitTypesRoot _typesRoot; // readonly
+        private HistoryRoot _historyRoot; // readonly
 
-        private readonly IPlayerObject _playerObject;
-        private readonly IEnemyAIObject _enemyObject;
+        private IPlayerObject _playerObject; // readonly
+        private IEnemyAIObject _enemyObject; // readonly
 
         public CardTransitManager(HandPlayer playerHand, HandAI enemyHand, Tower playerTower, Tower enemyTower, Deck deck,
             DiscardPile discardPile, FireRoot fireRoot, FirePool playerFirePool, FirePool enemyFirePool, CardLocationViewRoot cardLocationViewRoot,
@@ -58,28 +57,33 @@ namespace GameFields.CardTransits
             _historyRoot = historyRoot;
 
             _playerObject = playerHand;
-            _enemyObject  = enemyHand;
+            _enemyObject = enemyHand;
         }
 
-        //public void InsertIntoDeck(Card card, int index, TransitFromType from)
-        //{
-        //    ICardTakable takable = from switch
-        //    {
-        //        TransitFromType.DiscardPile => _discardPile,
-        //        TransitFromType.HandEnemy => _enemyHand,
-        //        TransitFromType.HandPlayer => _playerHand,
-        //        TransitFromType.FireRoot => _fireRoot,
-        //        _ => throw new Exception($"Ошибка нахождения типа {typeof(TransitFromType)}: {from}")
-        //    };
+        protected override void OnDispose()
+        {
+            _playerHand = null;
+            _playerTower = null;
+            _enemyHand = null;
+            _enemyTower = null;
+            _deck = null;
+            _discardPile = null;
+            _fireRoot = null;
+            _playerFirePool = null;
+            _enemyFirePool = null;
+            _cardLocationViewRoot = null;
+            _typesRoot = null;
+            _historyRoot = null;
+            _playerObject = null;
+            _enemyObject = null;
 
-        //    if (takable.TryTakeAwayCard(card) == false)
-        //        throw new Exception("Ошибка: не найдена карта в from");
-
-        //    _deck.SeatCard(card, index);
-        //}
+            base.OnDispose();
+        }
 
         public void TransitCard(Card card, TransitFromType from, TransitToType to, Action callback = null, int index = -1)
         {
+            CheckThis();
+
             TransitingCard(card, from, to, index, callback).Forget();
         }
 
@@ -182,6 +186,8 @@ namespace GameFields.CardTransits
 
         public bool TryExchangeTower(Card cardToTower, IPersonObject exchangeObject, TowerTransitType transitType)
         {
+            CheckThis();
+
             ITowerTransitable exchangedTower = exchangeObject is IPlayerObject ? _playerTower : _enemyTower;
             ITransitable transitable = transitType switch
             {
@@ -208,7 +214,7 @@ namespace GameFields.CardTransits
             await UniTask.WaitForSeconds(duration, cancellationToken: token);
 
             InvertCardAnimationData invertCardAnimationData = new InvertCardAnimationData(0.5f, 0.5f, 0.5f, false, SideType.Front);
-            InvertCardAnimation invertCardAnimation = new InvertCardAnimation(invertCardAnimationData);
+            using InvertCardAnimation invertCardAnimation = new InvertCardAnimation(invertCardAnimationData);
             invertCardAnimation.Play(card, token);
 
             await UniTask.WaitUntil(() => invertCardAnimation.IsComplete, cancellationToken: token);

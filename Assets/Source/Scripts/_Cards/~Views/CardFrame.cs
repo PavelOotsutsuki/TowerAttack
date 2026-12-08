@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace Cards.Views
@@ -20,11 +19,23 @@ namespace Cards.Views
 
         public void Init()
         {
+            StartInit();
+
             _frameImage.color = _defaultColor;
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _canvasGroup = null;
+            _frameImage = null;
+
+            base.OnBeforeDestroy();
         }
 
         public void Block()
         {
+            CheckThis();
+
             _frameImage.color = _disableFrameColor;
 
             _canvasGroup.blocksRaycasts = false;
@@ -32,6 +43,8 @@ namespace Cards.Views
 
         public void Unblock()
         {
+            CheckThis();
+
             _frameImage.color = _enableFrameColor;
 
             _canvasGroup.blocksRaycasts = true;
@@ -39,6 +52,8 @@ namespace Cards.Views
 
         public void Neutral()
         {
+            CheckThis();
+
             _frameImage.color = _defaultColor;
 
             _canvasGroup.blocksRaycasts = false;
@@ -46,6 +61,8 @@ namespace Cards.Views
 
         public void Show()
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -56,6 +73,8 @@ namespace Cards.Views
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

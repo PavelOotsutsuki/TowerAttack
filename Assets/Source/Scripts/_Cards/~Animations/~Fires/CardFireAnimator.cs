@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Animations.Fires
 {
@@ -16,18 +15,32 @@ namespace Cards.Animations.Fires
 
         public bool? IsActive { get; private set; } = null;
 
-        public bool IsComplete => _cardFrameFireAnimation.IsComplete && _cardFireAnimation.IsComplete;
+        public bool IsComplete { get { CheckThis(); return _cardFrameFireAnimation.IsComplete && _cardFireAnimation.IsComplete; } }
 
         public void Init()
         {
+            StartInit();
+
             _cardFrameRiseAnimation.Init();
             _cardRiseAnimation.Init();
             _cardFrameFireAnimation.Init();
             _cardFireAnimation.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardFrameFireAnimation = null;
+            _cardFireAnimation = null;
+            _cardFrameRiseAnimation = null;
+            _cardRiseAnimation = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -39,6 +52,8 @@ namespace Cards.Animations.Fires
 
         public void Deactivate(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

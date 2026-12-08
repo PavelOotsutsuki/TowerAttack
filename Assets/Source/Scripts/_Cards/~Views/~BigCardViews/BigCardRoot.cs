@@ -5,7 +5,6 @@ using Cards.Views.BigCardViews.CardDescriptions;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Views.BigCardViews
 {
@@ -15,18 +14,31 @@ namespace Cards.Views.BigCardViews
         [SerializeField] private CapabilityDescription _capabilityDescription;
 
         private CardDescription _cardDescription;
-        
+
         public bool? IsActive { get; private set; } = false;
 
         public void Init(CardCapabilityDescription cardCapabilityDescription, CardDescription cardDescription)
         {
+            StartInit();
+
             _bigCard.Init(cardCapabilityDescription);
             _capabilityDescription.Init(cardCapabilityDescription);
             _cardDescription = cardDescription;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _bigCard = null;
+            _capabilityDescription = null;
+            _cardDescription = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(BigCardRootActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -44,6 +56,8 @@ namespace Cards.Views.BigCardViews
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

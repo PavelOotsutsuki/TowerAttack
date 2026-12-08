@@ -2,7 +2,6 @@ using Cysharp.Threading.Tasks;
 using Tools;
 using Tools.Settings;
 using UnityEngine;
-using Tools;
 using Zenject;
 using GameFields.Signals;
 using Cards;
@@ -12,11 +11,10 @@ using GameFields.Persons;
 using System.Threading;
 using Servers;
 using Cards.Effects;
-using System;
 
 namespace GameFields.Effects
 {
-    public abstract class Effect : ICompletable, IDisposable
+    public abstract class Effect : TowerAttackDisposableClass, ICompletable
     {
         private readonly float _endEffectDelay;
         private Card _card; // readonly
@@ -50,24 +48,7 @@ namespace GameFields.Effects
             Token = data.FightToken;
         }
 
-        ~Effect()
-        {
-            Debug.Log($"Desctructor: {GetType().Name}");
-        }
-
-        //public int Duration => _duration;
-        public bool IsComplete { get; private set; }
-
-        protected bool? IsPlayersAction => _activePerson is IPlayerObject ? true : _activePerson is IEnemyAIObject ? false : null;
-
-        public void End()
-        {
-            _bus.Fire(new DiscardCardsSignal(_card, Token));
-            _personEffectsHandlerRoot.EndEffect(_card);
-
-            Dispose();
-        }
-        public virtual void Dispose()
+        protected override void OnDispose()
         {
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersAction, GetType().Name, "END", "EFFECT");
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersAction, _card.EffectConfig.Type.ToString(), "END", "ORIGINAL_EFFECTTYPE");
@@ -83,7 +64,21 @@ namespace GameFields.Effects
             _activePerson = null;
             _fightProcessDBManager = null;
 
-            Debug.Log($"Dispose: {GetType().Name}");
+            base.OnDispose();
+        }
+        //public int Duration => _duration;
+        public bool IsComplete { get; private set; }
+
+        protected bool? IsPlayersAction => _activePerson is IPlayerObject ? true : _activePerson is IEnemyAIObject ? false : null;
+
+        public void End()
+        {
+            CheckThis();
+
+            _bus.Fire(new DiscardCardsSignal(_card, Token));
+            _personEffectsHandlerRoot.EndEffect(_card);
+
+            Dispose();
         }
 
         private string GetStartHistoryMsg()

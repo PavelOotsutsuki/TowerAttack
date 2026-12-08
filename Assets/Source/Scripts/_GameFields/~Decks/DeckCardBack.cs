@@ -3,7 +3,6 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Decks
 {
@@ -16,12 +15,28 @@ namespace GameFields.Decks
 
         public void Init()
         {
+            StartInit();
+
             _movement = new Movement(_transform);
             _ROTransform = new ReadOnlyTransform(_transform);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _movement.Dispose();
+            _ROTransform.Dispose();
+
+            _transform = null;
+            _movement = null;
+            _ROTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void MoveOn(Vector2 position)
         {
+            CheckThis();
+
             _movement.MoveLocalInstantly(position, _ROTransform.GetRotationVector());
         }
 

@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using Tools;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace Cards.Animations.Curses
 {
     [Serializable]
-    internal class CardCurseAnimation : IWorkable
+    internal class CardCurseAnimation : TowerAttackSerializableDisposableClass, IWorkable
     {
         [SerializeField] private Graphic[] _changedGraphics;
 
-        private readonly Dictionary<Graphic, Color> _changedGraphicsWithColor = new Dictionary<Graphic, Color>();
+        private Dictionary<Graphic, Color> _changedGraphicsWithColor; // readonly
 
         private CurseAnimator _curseAnimator;
 
@@ -20,6 +19,10 @@ namespace Cards.Animations.Curses
 
         public void Init(CurseAnimator curseAnimator)
         {
+            StartInit();
+
+            _changedGraphicsWithColor = new Dictionary<Graphic, Color>();
+
             if (_changedGraphics.Length <= 0)
                 throw new Exception("Ну и что ты собрался обновлять? Хоть один объект закинь");
 
@@ -30,9 +33,19 @@ namespace Cards.Animations.Curses
                 _changedGraphicsWithColor.Add(graphic, graphic.color);
             }
         }
+        protected override void OnDispose()
+        {
+            _changedGraphics = null;
+            _changedGraphicsWithColor = null;
+            _curseAnimator = null;
+
+            base.OnDispose();
+        }
 
         public void Reset()
         {
+            CheckThis();
+
             foreach ((Graphic graphic, Color color) in _changedGraphicsWithColor)
             {
                 graphic.color = color;
@@ -41,6 +54,8 @@ namespace Cards.Animations.Curses
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -51,6 +66,8 @@ namespace Cards.Animations.Curses
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

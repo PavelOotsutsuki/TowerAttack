@@ -1,11 +1,11 @@
 using System;
-using UnityEngine;
 using Tools;
+using UnityEngine;
 
 namespace GameFields.EndFights
 {
     [Serializable]
-    public class EndFightConfig
+    public class EndFightConfig : IData
     {
         [field: SerializeField] public EndFightLabelActivateData PlayerWinData { get; private set; }
         [field: SerializeField] public EndFightLabelActivateData EnemyWinData { get; private set; }

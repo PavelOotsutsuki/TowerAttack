@@ -29,11 +29,12 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Падшего Хранителя(1.1) закончен");
         //}
-        public override void Dispose()
-        {
-            base.Dispose();
 
+        protected override void OnDispose()
+        {
             _deactivePerson = null;
+
+            base.OnDispose();
         }
 
         protected override bool IsTrueChoice()

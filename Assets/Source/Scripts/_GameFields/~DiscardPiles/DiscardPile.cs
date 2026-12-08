@@ -13,13 +13,12 @@ using Servers;
 using Tools;
 using Tools.Utils;
 using UnityEngine;
-using Tools;
 using Zenject;
 using Random = UnityEngine.Random;
 
 namespace GameFields.DiscardPiles
 {
-    public class DiscardPile : ICardView, ITransitable, IDisposable
+    public class DiscardPile : TowerAttackDisposableClass, ICardView, ITransitable
     {
         private const float CenterRotation = 90f;
 
@@ -34,7 +33,6 @@ namespace GameFields.DiscardPiles
 
         private SignalBus _bus; // readonly
 
-        private bool _isDisposed = false;
         public DiscardPile(SeatPool seatPool, SignalBus bus, DiscardPileConfig discardPileConfig,
             FightProcessDBManager fightProcessDBManager)
         {
@@ -48,18 +46,11 @@ namespace GameFields.DiscardPiles
             _fightProcessDBManager = fightProcessDBManager;
             _bus.Subscribe<DiscardCardsSignal>(OnDiscardCardsSignal);
         }
-        public IEnumerable<Card> AllCards => _seats.Select(s => s.Card).ToList(); // ToList - чтобы далее работать с копией
-        public void Dispose()
-        {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
+        public IEnumerable<Card> AllCards { get { CheckThis(); return _seats.Select(s => s.Card).ToList(); } } // ToList - чтобы далее работать с копией
 
-            _isDisposed = true;
+        protected override void OnDispose()
+        {
             _bus.Unsubscribe<DiscardCardsSignal>(OnDiscardCardsSignal);
-            _seats.Clear();
 
             _seats = null;
             _discardPileConfig = null;
@@ -67,18 +58,12 @@ namespace GameFields.DiscardPiles
             _fightProcessDBManager = null;
             _bus = null;
 
-            Debug.Log($"Dispose: {GetType().Name}()");
-        }
-
-        ~DiscardPile()
-        {
-            Debug.Log($"Destructor: {GetType().Name}()");
+            base.OnDispose();
         }
 
         private void OnDiscardCardsSignal(DiscardCardsSignal signal)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             Card card = signal.Card;
             CancellationToken token = signal.Token;
@@ -97,13 +82,20 @@ namespace GameFields.DiscardPiles
 
             DiscardCardAnimation discardCardAnimation = new DiscardCardAnimation(_discardPileConfig.DiscardCardAnimationData, _discardPileConfig.RectTransform, card, cardAnimationCallbackHandler);
             discardCardAnimation.Play(token);
-            //DiscardingCards(card, token, cardAnimationCallbackHandler).Forget();
+
+            WaitUntilDispose(discardCardAnimation, cardAnimationCallbackHandler, token).Forget();
+        }
+
+        private async UniTask WaitUntilDispose(IDisposable animation, CallbackHandler callbackHandler,  CancellationToken token)
+        {
+            await UniTask.WaitUntil(() => callbackHandler.IsComplete, cancellationToken: token);
+
+            animation.Dispose();
         }
 
         public void SeatCard(Card card, int index = -1)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             if (index < 0 || index > _seats.Count)
                 index = _seats.Count;
@@ -119,8 +111,7 @@ namespace GameFields.DiscardPiles
 
         public bool TryTakeAwayCard(Card card)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             Seat seat = _seats.Where(s => s.Card == card).FirstOrDefault();
 
@@ -136,8 +127,7 @@ namespace GameFields.DiscardPiles
 
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             List<int> existingIndices = new List<int>();
             List<Card> result = new List<Card>();
@@ -186,44 +176,29 @@ namespace GameFields.DiscardPiles
             if (result.Count < count)
                 throw new Exception("Ошибка вычисления чисел. Слишком мало карт!");
 
-            //for (int i = 0; i < count; i++)
-            //{
-            //    int randomIndex = Random.Range(0, _seats.Count);
-
-            //    while (existingIndices.Contains(randomIndex) || exceptions.Contains(randomIndex))
-            //    {
-            //        randomIndex = Random.Range(0, _seats.Count);
-            //    }
-
-            //    result.Add(_seats[randomIndex].Card);
-            //}
-
             return result;
         }
 
         public bool IsHasCards(int count, IEnumerable<int> exceptions = null)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             exceptions ??= new List<int>();
 
             return _seats.Where(s => exceptions.Contains(s.Card.ViewData.Number) == false).Count() >= count;
-            // return _seats.Count(s => exceptions.Contains(s.Card.ViewData.Number) == false) >= count; 
+            // return _seats.Count(s => exceptions.Contains(s.Card.ViewData.Number) == false) >= count; // Компилятор пишет что это лучше, надо протестить
         }
 
         public bool Contains(int number)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             return _seats.Select(s => s.Card.ViewData.Number).Contains(number);
         }
 
         public int IndexOf(Card card)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             return _seats.IndexOf(_seats.Where(s => s.Card == card).First());
         }
@@ -235,23 +210,6 @@ namespace GameFields.DiscardPiles
             discardPileSeat.SetLocalPositionValues(FindCardSeatPosition(), FindCardSeatRotation());
             return discardPileSeat;
         }
-
-        //private IEnumerator DiscardingCards(IEnumerable<Card> discardingCards)
-        //{
-        //    foreach (Card card in discardingCards)
-        //    {
-        //        DiscardCardAnimation discardCardAnimation = new DiscardCardAnimation(_discardPileConfig.DiscardCardAnimationData, _discardPileConfig.RectTransform, card, SeatCard);
-        //        discardCardAnimation.Play();
-        //        yield return new WaitForSeconds(_discardPileConfig.DiscardDelay);
-        //    }
-        //}
-
-        //private async UniTask DiscardingCards(Card discardingCard, CancellationToken token, CallbackHandler cardAnimationCallbackHandler)
-        //{
-        //    DiscardCardAnimation discardCardAnimation = new DiscardCardAnimation(_discardPileConfig.DiscardCardAnimationData, _discardPileConfig.RectTransform, discardingCard, cardAnimationCallbackHandler);
-        //    discardCardAnimation.Play(token);
-        //    //await UniTask.WaitForSeconds(_discardPileConfig.DiscardDelay, cancellationToken: token);
-        //}
 
         private Vector3 FindCardSeatPosition()
         {

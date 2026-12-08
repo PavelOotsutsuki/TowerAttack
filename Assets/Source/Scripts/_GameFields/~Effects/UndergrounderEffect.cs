@@ -26,14 +26,13 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(UndergrounderEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _cardLocationViewRoot = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();

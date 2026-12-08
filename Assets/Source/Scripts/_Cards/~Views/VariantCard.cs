@@ -5,7 +5,6 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Views
 {
@@ -18,12 +17,14 @@ namespace Cards.Views
         private CardViewData _viewData;
 
         public ReadOnlyRectTransform RORTransform { get; private set; }
-        public CardViewData ViewData => _viewData;
-        public CardEffectConfig EffectConfig => _config.Effect;
-        public string LogID => _variantCardGlobalGuid.ToString();
+        public CardViewData ViewData { get { CheckThis(); return _viewData; } }
+        public CardEffectConfig EffectConfig { get { CheckThis(); return _config.Effect; } }
+        public string LogID { get { CheckThis(); return _variantCardGlobalGuid.ToString(); } }
 
         public void Init(Guid? variantCardGlobalGuid = null)
         {
+            StartInit();
+
             _variantCardGlobalGuid = variantCardGlobalGuid ?? Guid.NewGuid();
 
             RORTransform = new ReadOnlyRectTransform(_rectTransform);
@@ -32,8 +33,22 @@ namespace Cards.Views
             _viewData = new CardViewData(_config.CardViewConfig, _config.CardCapability);
         }
 
-        public void Destroy()
+        protected override void OnBeforeDestroy()
         {
+            RORTransform.Dispose();
+
+            _config = null;
+            _rectTransform = null;
+            _viewData = null;
+            RORTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
+        public void Kill()
+        {
+            CheckThis();
+
             Destroy(gameObject);
         }
 

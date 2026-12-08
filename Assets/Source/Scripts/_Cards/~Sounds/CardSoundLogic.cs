@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 using Tools;
 
@@ -10,7 +9,16 @@ namespace Cards.Sounds
 
         public void Init(AudioClip[] audioClips)
         {
+            StartInit();
+
             AudioClips = audioClips;
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            AudioClips = null;
+
+            base.OnBeforeDestroy();
         }
     }
 }

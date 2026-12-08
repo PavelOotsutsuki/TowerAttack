@@ -6,7 +6,6 @@ using GameFields.CardTransits;
 using GameFields.Persons;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Effects
 {
@@ -35,15 +34,14 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Падшего Хранителя(2.0) закончен");
         //}
-
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _viewRoot = null;
             _transitManager = null;
             _typesRoot = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

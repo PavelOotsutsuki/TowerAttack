@@ -1,6 +1,5 @@
 using System;
 using Cards.Effects;
-using Cards.Insides;
 using Cards.Sounds;
 using Tools;
 

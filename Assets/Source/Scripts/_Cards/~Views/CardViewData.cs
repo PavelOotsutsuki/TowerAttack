@@ -1,10 +1,9 @@
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Views
 {
-    public class CardViewData: IData//, IFeatureWatcher
+    public class CardViewData : IData//, IFeatureWatcher
     {
         private readonly Sprite _icon;
         private readonly int _number;

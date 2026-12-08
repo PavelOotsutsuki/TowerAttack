@@ -39,14 +39,14 @@ namespace GameFields.Effects
             Play();
         }
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _drawCardManager = null;
             _attackPerson = null;
             _firstCoroutine = null;
             _secondCoroutine = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

@@ -24,14 +24,14 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(CursedMailmanEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _drawCardManager = null;
             _fightProcessDBManager = null;
-        }
 
+            base.OnDispose();
+        }
+        
         protected override async UniTask OnPlaying()
         {
             bool isContinue = false;

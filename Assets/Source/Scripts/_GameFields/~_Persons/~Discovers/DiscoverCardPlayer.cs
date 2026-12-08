@@ -31,6 +31,14 @@ namespace GameFields.Persons.Discovers
             _cardCapabilityDescription = cardCapabilityDescription;
         }
 
+        public override void Init(Action clickCallback, IDiscoverClickHandler discoverClickHandler, float scaleFactor,
+            float viewDuration, CancellationToken fightToken)
+        {
+            _cardView.Init(_cardCapabilityDescription);
+
+            base.Init(clickCallback, discoverClickHandler, scaleFactor, viewDuration, fightToken);
+        }
+
         public override void Deactivate()
         {
             if (Token.IsCancellationRequested)
@@ -40,7 +48,7 @@ namespace GameFields.Persons.Discovers
                 return;
 
             IsActive = false;
-            _cardView.Init(_cardCapabilityDescription);
+            // _cardView.Init(_cardCapabilityDescription);
 
             Block();
 

@@ -18,11 +18,11 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(RushingMailmanEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _drawCardManager = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

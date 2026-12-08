@@ -25,6 +25,14 @@ namespace GameFields.DiscardPiles
             _gnomeEffectHandler = gnomeEffectHandler;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _drawCardManager = null;
+            _gnomeEffectHandler = null;
+
+            base.OnBeforeDestroy();
+        }
+
         protected override void OnEndProcessing(CancellationToken token)
         {
             _drawCardManager.DrawCards(1, token, () => Continue(token));

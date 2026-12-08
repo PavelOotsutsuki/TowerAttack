@@ -25,6 +25,8 @@ namespace Cards.Insides
 
         internal void Init(Transform cardTransform, CardDragAndDropActions cardDragAndDropActions, CancellationToken cardToken)
         {
+            StartInit();
+
             _cardTransform = cardTransform;
             _cardDragAndDropActions = cardDragAndDropActions;
             _isForciblyDrag = false;
@@ -33,14 +35,29 @@ namespace Cards.Insides
             _cardToken = cardToken;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _viewCardAfterDropCTS);
+
+            _cardTransform = null;
+            _cardDragAndDropActions = null;
+            _currentEventData = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void ResetDrag()
         {
+            CheckThis();
+
             IsDragable = false;
             _isForciblyDrag = false;
         }
 
         public void BlockDrag()
         {
+            CheckThis();
+
             //Debug.Log(_cardTransform.gameObject.name + ": BlockDrag");
 
             if (_currentEventData is null)
@@ -59,6 +76,8 @@ namespace Cards.Insides
 
         public void OnBeginDrag(PointerEventData eventData)
         {
+            CheckThis();
+
             //Debug.Log(_cardTransform.gameObject.name + ": OnBeginDrag");
 
             if (_cardDragAndDropActions.CanDrag() == false)
@@ -88,6 +107,8 @@ namespace Cards.Insides
 
         public void OnDrag(PointerEventData eventData)
         {
+            CheckThis();
+
             //Debug.Log(_cardTransform.gameObject.name + ": OnDrag");
             _currentEventData = eventData;
 
@@ -95,12 +116,14 @@ namespace Cards.Insides
             {
                 return;
             }
-            
+
             _cardTransform.position = eventData.position;
         }
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            CheckThis();
+
             //Debug.Log(_cardTransform.gameObject.name + ": OnEndDrag");
             if (IsDragable == false)
                 return;

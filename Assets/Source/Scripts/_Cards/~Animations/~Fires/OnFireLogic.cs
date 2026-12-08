@@ -4,11 +4,11 @@ using Tools;
 
 namespace Cards.Animations.Fires
 {
-    internal class OnFireLogic : IWorkable<OnFireLogicActivateData, CancellationTokenData>
+    internal class OnFireLogic : TowerAttackDisposableClass, IWorkable<OnFireLogicActivateData, CancellationTokenData>
     {
-        private readonly CardFireAnimator _cardFireAnimator;
-        private readonly CardSoundRoot _cardSoundRoot;
-        private readonly IFireSoundKeeper _fireSoundKeeper;
+        private CardFireAnimator _cardFireAnimator; // readonly
+        private CardSoundRoot _cardSoundRoot; // readonly
+        private IFireSoundKeeper _fireSoundKeeper; // readonly
 
         public OnFireLogic(CardFireAnimator cardFireAnimator, CardSoundRoot cardSoundRoot, CardSoundLogic cardSoundLogic)
         {
@@ -25,10 +25,21 @@ namespace Cards.Animations.Fires
             }
         }
 
+        protected override void OnDispose()
+        {
+            _cardFireAnimator = null;
+            _cardSoundRoot = null;
+            _fireSoundKeeper = null;
+
+            base.OnDispose();
+        }
+
         public bool? IsActive { get; protected set; } = null;
 
         public void Activate(OnFireLogicActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -42,6 +53,8 @@ namespace Cards.Animations.Fires
 
         public void Deactivate(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -52,7 +65,7 @@ namespace Cards.Animations.Fires
 
         private async UniTask Activating(OnFireLogicActivateData data)
         {
-            await UniTask.WaitForSeconds(data.Delay, cancellationToken: data.Token); 
+            await UniTask.WaitForSeconds(data.Delay, cancellationToken: data.Token);
 
             _cardFireAnimator.Activate(data);
 

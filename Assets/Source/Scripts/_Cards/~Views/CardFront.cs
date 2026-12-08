@@ -7,7 +7,6 @@ using Cards.Views.BigCardViews.CardDescriptions;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 
 namespace Cards.Views
@@ -29,12 +28,14 @@ namespace Cards.Views
         public bool IsBlock { get; private set; }
         public bool? IsShown { get; private set; } = null;
 
-        public string Feature => _cardView.Feature;
+        public string Feature { get { CheckThis(); return _cardView.Feature; } }
 
         internal void Init(CardViewData cardViewData, ReadOnlyRectTransform RORCartTransform,
             CardViewService cardViewService, Vector2 cardSize, CardFrame cardFrame,
             CardCapabilityDescription cardCapabilityDescription, CancellationToken cardToken)
         {
+            StartInit();
+
             _RORCardTransform = RORCartTransform;
             _cardViewService = cardViewService;
             _cardSize = cardSize;
@@ -48,8 +49,30 @@ namespace Cards.Views
             SetView(cardViewData);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardView.Dispose();
+
+            _canvasGroup = null;
+            _cardView = null;
+            _RORCardTransform = null;
+            _cardViewService = null;
+            _bigCardRootActivateData = null;
+            _cardFrame = null;
+
+            base.OnBeforeDestroy();
+        }
+
+        private void OnDisable()
+        {
+            if (_cardViewService.IsView(this))
+                EndReview();
+        }
+
         public void SetView(CardViewData cardViewData)
         {
+            CheckThis();
+
             _cardView.FillData(cardViewData);
 
             BigCardShowData bigCardShowData = new BigCardShowData(_cardSize, _RORCardTransform, cardViewData, BigCardPositionType.InsteadOfTarget);
@@ -62,6 +85,8 @@ namespace Cards.Views
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
+
             if (IsBlock)
             {
                 //Debug.Log("После canvas group.blockRaycasts это не должно вызываться");
@@ -73,32 +98,36 @@ namespace Cards.Views
 
         public void OnPointerExit(PointerEventData eventData)
         {
-            EndReview();
-        }
+            CheckThis();
 
-        private void OnDisable()
-        {
-            if (_cardViewService.IsView(this))
-                EndReview();
+            EndReview();
         }
 
         internal void StartReview()
         {
+            CheckThis();
+
             _cardViewService.SetOverview(this, _bigCardRootActivateData, _cardFrame);
         }
 
         internal void EndReview()
         {
+            CheckThis();
+
             _cardViewService.SetDefaultView();
         }
 
         public void RechangeFeature(IEnumerable<TagValuePair> givenPairs)
         {
+            CheckThis();
+
             _cardView.RechangeFeature(givenPairs);
         }
 
         internal void Block()
         {
+            CheckThis();
+
             if (gameObject.activeSelf)
                 _cardFrame.Block();
 
@@ -107,6 +136,8 @@ namespace Cards.Views
 
         internal void Unblock()
         {
+            CheckThis();
+
             if (gameObject.activeSelf)
                 _cardFrame.Unblock();
 
@@ -115,6 +146,8 @@ namespace Cards.Views
 
         public void Show()
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -125,6 +158,8 @@ namespace Cards.Views
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 
@@ -153,7 +188,7 @@ namespace Cards.Views
         [ContextMenu(nameof(DefineCanvasGroup))]
         private ComponentAttachInfo DefineCanvasGroup()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _canvasGroup, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _canvasGroup, ComponentLocationTypes.InThis);
         }
         #endregion 
     }

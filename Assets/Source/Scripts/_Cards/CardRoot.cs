@@ -6,9 +6,7 @@ using Cards.Effects;
 using Cards.Insides;
 using Cards.Sounds;
 using Cards.Views;
-using Cards.Views.BigCardViews;
 using Cards.Views.BigCardViews.Capabilities;
-using Cards.Views.BigCardViews.CardDescriptions;
 using Cysharp.Threading.Tasks;
 using Servers;
 using Servers.DTO;
@@ -17,7 +15,6 @@ using TMPro;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 
 namespace Cards
@@ -27,15 +24,13 @@ namespace Cards
         [SerializeField] private CurseAnimator _curseAnimator;
         [SerializeField] private CardCreator _cardCreator;
         [SerializeField] private StartCardsType _startCardsType;
-        //[SerializeField] private CardDescription _cardDescription;
+
         [Inject] private FightProcessDBManager _fightProcessDBManager;
         [Inject] private DBRoot _dBRoot;
         [Inject] private AudioLoader _audioLoader;
         [Inject] private ImageLoader _imageLoader;
 
-        private readonly List<Card> _allCards = new List<Card>();
-
-        //private BigCardRoot _bigCardRoot;
+        private List<Card> _allCards; // readonly
         private CardViewService _cardViewService;
 
         private IEffectFactory _effectFactory;
@@ -44,18 +39,20 @@ namespace Cards
         private CardSoundRoot _cardSoundRoot;
         private IFontSetter _fontSetter;
         private CancellationToken _fightToken;
-        private CardDescription _cardDescription;
-
-        public IReadOnlyList<Card> Cards => _allCards;
 
         private string _allcardsMsg = "";
 
+        public IReadOnlyList<Card> Cards { get { CheckThis(); return _allCards; } }
+
         public async UniTask Init(IEffectFactory effectFactory, ICardDragAndDropHandler cardDragAndDropHandler,
             CardCapabilityDescription cardCapabilityDescription, CardSoundRoot cardSoundRoot, IFontSetter fontSetter,
-            CancellationToken fightToken, CardViewService cardViewService, CardDescription cardDescription)
+            CancellationToken fightToken, CardViewService cardViewService)
         {
+            StartInit();
+
+            _allCards = new List<Card>();
+
             _fightToken = fightToken;
-            _cardDescription = cardDescription;
 
             _curseAnimator.Init(_fightToken);
             _cardCreator.Init();
@@ -74,7 +71,7 @@ namespace Cards
 
             if (_startCardsType != StartCardsType.DB)
             {
-                StartCards startCards = new StartCards(_startCardsType);
+                using StartCards startCards = new StartCards(_startCardsType);
 
                 foreach (EffectType cardName in startCards.StartCardNames)
                 {
@@ -97,16 +94,41 @@ namespace Cards
             }
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _curseAnimator.Dispose();
+
+            _curseAnimator = null;
+            _cardCreator = null;
+            _fightProcessDBManager = null;
+            _dBRoot = null;
+            _audioLoader = null;
+            _imageLoader = null;
+            _allCards = null;
+            _cardViewService = null;
+            _effectFactory = null;
+            _cardDragAndDropHandler = null;
+            _cardCapabilityDescription = null;
+            _cardSoundRoot = null;
+            _fontSetter = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public async UniTask<Card> CreateCard(GetFightCardsDataDTO cardData, Transform parent, CancellationToken token)
         {
+            CheckThis();
+
             return null;
         }
 
         public Card CreateCard(EffectType cardName, Transform parent)
         {
+            CheckThis();
+
             Card createdCard = _cardCreator.CreateInstantly(cardName, parent);
             createdCard.Init(_effectFactory, _cardViewService, _cardDragAndDropHandler, _curseAnimator,
-                _cardCapabilityDescription, _cardSoundRoot, _cardDescription, _fightToken, _dBRoot, null, null);
+                _cardCapabilityDescription, _cardSoundRoot, _fightToken, _dBRoot, null, null);
 
             _allcardsMsg += $"{createdCard.ViewData.Number}: {(int)createdCard.CardPersonType}\n";
             _fightProcessDBManager.WriteFightProcessAction(-1, null, createdCard.LogID, "CREATE", "CARD");
@@ -121,6 +143,8 @@ namespace Cards
 
         public async UniTask<Card> CreateCard(EffectType cardName, Transform parent, CancellationToken token)
         {
+            CheckThis();
+
             Card createdCard = _cardCreator.CreateInstantly(cardName, parent);
 
             try
@@ -134,7 +158,7 @@ namespace Cards
                 CardViewConfigDB cardViewConfigDB = new CardViewConfigDB(icon);
 
                 createdCard.Init(_effectFactory, _cardViewService, _cardDragAndDropHandler, _curseAnimator,
-                    _cardCapabilityDescription, _cardSoundRoot, _cardDescription, _fightToken, _dBRoot, cardSoundConfigDB, cardViewConfigDB);
+                    _cardCapabilityDescription, _cardSoundRoot, _fightToken, _dBRoot, cardSoundConfigDB, cardViewConfigDB);
 
                 _allcardsMsg += $"{createdCard.ViewData.Number}: {(int)createdCard.CardPersonType}\n";
                 _fightProcessDBManager.WriteFightProcessAction(-1, null, createdCard.LogID, "CREATE", "CARD");

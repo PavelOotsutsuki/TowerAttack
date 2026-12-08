@@ -4,7 +4,6 @@ using GameFields.Persons.Hands;
 using Tools;
 using Tools.UI;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 using Zenject;
 
@@ -32,8 +31,30 @@ namespace GameFields.Decks
             _deckCounter = deck;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            if (_hookups.Values.Count > 0)
+                foreach (ICardsCounter cardsCounter in _hookups.Values)
+                {
+                    if (cardsCounter != null)
+                        cardsCounter.OnSeatsCountChange -= SetText;
+                }
+            
+            _handPlayerHelpView = null;
+            _handEnemyHelpView = null;
+            _deckHelpView = null;
+            _handPlayerCounter = null;
+            _handEnemyCounter = null;
+            _deckCounter = null;
+            _hookups = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             _hookups = new Dictionary<FadableLabel, ICardsCounter>()
@@ -52,20 +73,11 @@ namespace GameFields.Decks
             {
                 cardsCounter.OnSeatsCountChange += SetText;
             }
-
-        }
-
-        public void OnDestroy()
-        {
-            foreach (ICardsCounter cardsCounter in _hookups.Values)
-            {
-                if (cardsCounter != null)
-                    cardsCounter.OnSeatsCountChange -= SetText;
-            }
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
             //Debug.Log("OnPointerEnter: DeckHelper");
 
             //foreach (ICardsCounter cardsCounter in _hookups.Values)
@@ -78,6 +90,7 @@ namespace GameFields.Decks
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
             //Debug.Log("OnPointerExit: DeckHelper");
 
             //foreach (ICardsCounter cardsCounter in _hookups.Values)

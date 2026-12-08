@@ -1,15 +1,16 @@
 using Cards.Animations;
 using Cards.Views;
+using Tools;
 
 namespace Cards.Insides
 {
-    internal class CardSideFlipper
+    internal class CardSideFlipper : TowerAttackDisposableClass
     {
-        private readonly CardFront _front;
-        private readonly CardBack _back;
-        private readonly CardDragAndDrop _cardDragAndDrop;
-        private readonly CardFrame _cardFrame;
-        private readonly CardSpriteManager _cardSpriteManager;
+        private CardFront _front; // readonly
+        private CardBack _back; // readonly
+        private CardDragAndDrop _cardDragAndDrop; // readonly
+        private CardFrame _cardFrame; // readonly
+        private CardSpriteManager _cardSpriteManager; // readonly
 
         private SideType _currentSide;
 
@@ -23,10 +24,23 @@ namespace Cards.Insides
             _cardSpriteManager = cardSpriteManager;
         }
 
-        public SideType CurrentSide => _currentSide;
+        protected override void OnDispose()
+        {
+            _front = null;
+            _back = null;
+            _cardDragAndDrop = null;
+            _cardFrame = null;
+            _cardSpriteManager = null;
+
+            base.OnDispose();
+        }
+
+        public SideType CurrentSide { get { CheckThis(); return _currentSide; } }
 
         public void SetSide(SideType side)
         {
+            CheckThis();
+
             _front.gameObject.SetActive(side == SideType.Front);
             _back.gameObject.SetActive(side == SideType.Back);
 
@@ -49,12 +63,16 @@ namespace Cards.Insides
 
         public void ActivateInteraction()
         {
+            CheckThis();
+
             _cardDragAndDrop.enabled = true;
             _front.Unblock();
         }
 
         public void DeactivateInteraction()
         {
+            CheckThis();
+
             _cardDragAndDrop.enabled = false;
             _front.Block();
         }

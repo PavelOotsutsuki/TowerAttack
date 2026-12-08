@@ -10,7 +10,6 @@ using Cards.Insides;
 using Cards.Sounds;
 using Cards.Views;
 using Cards.Views.BigCardViews.Capabilities;
-using Cards.Views.BigCardViews.CardDescriptions;
 using Servers;
 using Tools;
 using Tools.Settings;
@@ -18,7 +17,6 @@ using Tools.Utils;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
-using Tools;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -54,18 +52,20 @@ namespace Cards
 
         public ReadOnlyRectTransform RORTransform { get; private set; }
         public Movement CardMovement { get; private set; }
-        public Vector3 DefaultScaleVector => _defaultScaleVector;
-        public CardViewData ViewData => _viewData;
-        public Image Background => _background;
-        public SideType CurrentSide => _cardPaper.CurrentSide;
-        public CardCapability CardCapability => _config.CardCapability;
-        public CardPersonType CardPersonType => _config.CardPersonType; // ДЛЯ ТЕСТА. В ИГРЕ НЕ НУЖНО ПОКА
-        public EffectType EffectType => _config.Effect.Type;
-        public ICardEffectConfig EffectConfig => _config.Effect;
+        public Vector3 DefaultScaleVector { get { CheckThis(); return _defaultScaleVector; } }
+        public CardViewData ViewData { get { CheckThis(); return _viewData; } }
+        public Image Background { get { CheckThis(); return _background; } }
+        public SideType CurrentSide { get { CheckThis(); return _cardPaper.CurrentSide; } }
+        public CardCapability CardCapability { get { CheckThis(); return _config.CardCapability; } }
+        public CardPersonType CardPersonType { get { CheckThis(); return _config.CardPersonType; } }// ДЛЯ ТЕСТА. В ИГРЕ НЕ НУЖНО ПОКА
+        public EffectType EffectType { get { CheckThis(); return _config.Effect.Type; } }
+        public ICardEffectConfig EffectConfig { get { CheckThis(); return _config.Effect; } }
         public bool IsVisibleByPlayer
         {
             get
             {
+                CheckThis();
+
                 if (_isVisibleForPlayerExtra == true)
                 {
                     _isVisibleForPlayerExtra = false;
@@ -75,25 +75,25 @@ namespace Cards
                 return _cardPaper.CurrentSide == SideType.Front || _currentState is CardCharacter;
             }
         }
-        //public string Name => _config.CardViewConfig.Name;
-
-        public bool IsCursed => _cardSpriteModeManager.IsCursed;
-        public bool IsLuckyHorseshoe => _config.Effect.Type == EffectType.LuckyHorseshoe;
-        public bool IsFired => _cardPaper.IsFired;
-        public bool IsPyromancersManuscript => _config.Effect.Type == EffectType.PyromancersManuscript;
-        public CancellationToken CardToken => _cardCTS.Token;
-        public Guid GUID => _cardGlobalGuid;
-        public string LogID => $"{_cardGlobalGuid.ToString()} + ({_configSO.CardViewConfig.Number.ToString()})";
-        public CardDataForAiLogic CardDataForAiLogic => new CardDataForAiLogic(CardCapability, EffectType, IsCursed);
+        public bool IsCursed { get { CheckThis(); return _cardSpriteModeManager.IsCursed; } }
+        public bool IsLuckyHorseshoe { get { CheckThis(); return _config.Effect.Type == EffectType.LuckyHorseshoe; } }
+        public bool IsFired { get { CheckThis(); return _cardPaper.IsFired; } }
+        public bool IsPyromancersManuscript { get { CheckThis(); return _config.Effect.Type == EffectType.PyromancersManuscript; } }
+        public CancellationToken CardToken { get { CheckThis(); return _cardCTS.Token; } }
+        public Guid GUID { get { CheckThis(); return _cardGlobalGuid; } }
+        public string LogID { get { CheckThis(); return $"{_cardGlobalGuid.ToString()} + ({_configSO.CardViewConfig.Number.ToString()})"; } }
+        public CardDataForAiLogic CardDataForAiLogic { get { CheckThis(); return new CardDataForAiLogic(CardCapability, EffectType, IsCursed); } }
 
         internal void Init(IEffectFactory effectFactory, CardViewService cardViewService,
             ICardDragAndDropHandler cardDragAndDropHandler, CurseAnimator curseAnimator,
             CardCapabilityDescription cardCapabilityDescription, CardSoundRoot cardSoundRoot,
-            CardDescription cardDescription, CancellationToken fightToken, DBRoot dBRoot, CardSoundConfigDB cardSoundConfigDB,
+            CancellationToken fightToken, DBRoot dBRoot, CardSoundConfigDB cardSoundConfigDB,
             CardViewConfigDB cardViewConfigDB
             //CardConfigDB cardConfigDB
             )
         {
+            StartInit();
+
             _cardCTS = CancellationTokenSource.CreateLinkedTokenSource(fightToken);
 
             // if (cardConfigDB == null)
@@ -114,7 +114,6 @@ namespace Cards
 
             _isVisibleForPlayerExtra = false;
             RORTransform = new ReadOnlyRectTransform(_rectTransform);
-            //_cardDescription = cardDescription;
             _cardViewService = cardViewService;
             _cardSoundLogic.Init(_config.SoundConfig.Sounds);
             _cardEffectManager = new CardEffectManager(_config.Effect, effectFactory, _cardSoundLogic);
@@ -124,60 +123,50 @@ namespace Cards
             _rectTransform.localScale = _defaultScaleVector;
             CardMovement = new Movement(_rectTransform);
 
-            _cardPaper.Init(this, cardViewService, ViewData, _rectTransform, cardDragAndDropHandler, _cardSpriteModeManager,
+            _cardPaper.Init(this, cardViewService, ViewData, RORTransform, _rectTransform, cardDragAndDropHandler, _cardSpriteModeManager,
                 curseAnimator, cardCapabilityDescription, cardSoundRoot, _cardSoundLogic, CardToken);
 
             CreateCardCharacter();
             SetState(_cardPaper);
         }
 
-        //private Transform _parent;
-        //private static int counter = 1;
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _cardCTS);
+            _cardEffectManager.Dispose();
+            RORTransform.Dispose();
+            CardMovement.Dispose();
 
-        //public void Update()
-        //{
-        //    if (_parent == transform.parent)
-        //        return;
+            _rectTransform = null;
+            _cardPaper = null;
+            _configSO = null;
+            _background = null;
+            _cardSoundLogic = null;
+            _cardCharacterTemplate = null;
+            _character = null;
+            _cardEffectManager = null;
+            _viewData = null;
+            _cardSpriteModeManager = null;
+            _cardViewService= null;
+            _config = null;
+            _currentState = null;
+            RORTransform = null;
+            CardMovement = null;
 
-        //    if (_fightProcessDBManager == null)
-        //        return;
-
-        //    if (_cardCTS == null)
-        //        return;
-
-        //    if (_cardCTS.IsCancellationRequested)
-        //        return;
-
-        //    //if (_parent == null)
-        //    //{
-        //    string oldParent = _parent?.ToString()?.Replace("(UnityEngine.RectTransform)", "")?.Trim() ?? "<ПУСТО>";
-        //    if (oldParent != "<ПУСТО>")
-        //    {
-        //        oldParent = _parent.gameObject.name;
-        //    }
-
-        //    _parent = transform.parent;
-
-        //    //string newParent = _parent?.ToString() ?? "<ПУСТО>";
-        //    string newParent = _parent?.ToString()?.Replace("(UnityEngine.RectTransform)", "")?.Trim() ?? "<ПУСТО>";
-        //    if (newParent != "<ПУСТО>")
-        //    {
-        //        newParent = _parent.gameObject.name;
-        //    }
-
-
-        //    _fightProcessDBManager.WriteFightProcessAction(1, true, _viewData.Number.ToString(), "OLD: " + oldParent, " NEW: " + newParent);
-        //    //    return;
-        //    //}
-        //}
+            base.OnBeforeDestroy();
+        }
 
         public void SetVisibleForPlayerExtra()
         {
+            CheckThis();
+
             _isVisibleForPlayerExtra = true;
         }
 
         public void SetCurseMode()
         {
+            CheckThis();
+
             if (IsCursed)
                 return;
 
@@ -189,31 +178,43 @@ namespace Cards
 
         public bool IsSuccessChoice(int number)
         {
+            CheckThis();
+
             return _config.CardViewConfig.Number == number;
         }
 
         public void ResetDrag()
         {
+            CheckThis();
+
             _cardPaper.ResetDrag();
         }
 
         public void EndDrag()
         {
+            CheckThis();
+
             _cardPaper.EndDrag();
         }
 
         public void Kill()
         {
+            CheckThis();
+
             Destroy(gameObject);
         }
 
         public void RechangeFeature(IEnumerable<TagValuePair> givenPairs = null)
         {
+            CheckThis();
+
             _cardPaper.RechangeFeature(givenPairs);
         }
 
         public void Play()
         {
+            CheckThis();
+
             CheckStateByNull();
 
             if (_currentState is not CardPaper)
@@ -233,6 +234,8 @@ namespace Cards
 
         public void SetDiscardSide()
         {
+            CheckThis();
+
             CheckStateByNull();
 
             if (_currentState is not CardCharacter)
@@ -245,6 +248,8 @@ namespace Cards
 
         public void SetSide(SideType sideType)
         {
+            CheckThis();
+
             if (_currentState is not CardPaper)
             {
                 SetState(_cardPaper);
@@ -255,11 +260,15 @@ namespace Cards
 
         public void SetActiveInteraction(bool isActive)
         {
+            CheckThis();
+
             _cardPaper.SetActiveInteraction(isActive);
         }
 
         public void Fire(float delay, CallbackHandler callbackHandler)
         {
+            CheckThis();
+
             if (_currentState is not CardPaper)
             {
                 throw new Exception("Try fire not CardPaper. Card state: " + _currentState.ToString());
@@ -271,6 +280,8 @@ namespace Cards
 
         public void Rise()
         {
+            CheckThis();
+
             if (_currentState is not CardPaper)
                 throw new Exception("Try rise not CardPaper. Card state: " + _currentState.ToString());
 
@@ -289,7 +300,7 @@ namespace Cards
             _character = Instantiate(_cardCharacterTemplate, _rectTransform);
             //_character.Init(_config.SoundConfig, _cardSoundVolume);
             //_character.Init(_config.CardViewConfig.Icon, _cardDescription, _cardPaper, CardToken);
-            _character.Init(_config.CardViewConfig.Icon, _cardViewService, GameSettings.CardSize, RORTransform, _viewData, CardToken);
+            _character.Init(_config.CardViewConfig.Icon, _cardViewService, GameSettings.CardSize, RORTransform, _viewData);
         }
 
         private void CheckStateByNull()
@@ -304,12 +315,6 @@ namespace Cards
             _currentState = state;
             _currentState.Show();
         }
-
-        private void OnDestroy()
-        {
-            Utils.DestroyCTS(ref _cardCTS);
-        }
-
         #region AutomaticFillComponents
         [ContextMenu(nameof(DefineAllComponents) + nameof(Card))]
         public List<ComponentAttachInfo> DefineAllComponents()

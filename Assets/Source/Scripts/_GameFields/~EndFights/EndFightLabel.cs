@@ -5,7 +5,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.EndFights
 {
@@ -17,17 +16,29 @@ namespace GameFields.EndFights
 
         private CancellationToken _gameFieldToken;
 
-        public bool IsComplete => _label.IsComplete;
+        public bool IsComplete { get { CheckThis(); return _label.IsComplete; } }
 
         public void Init(CancellationToken gameFieldToken)
         {
+            StartInit();
+
             _gameFieldToken = gameFieldToken;
 
             _label.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _label = null;
+            _TMPtext = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(EndFightLabelActivateData data)
         {
+            CheckThis();
+
             _TMPtext.color = data.TextColor;
 
             _label.Show(new LabelActivateDataAsync(data.NascentLabelActivateData, _gameFieldToken));

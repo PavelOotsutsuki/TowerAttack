@@ -37,17 +37,16 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(SharperEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _drawCardManager = null;
             _viewRoot = null;
             _transitManager = null;
             _typesRoot = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();
@@ -70,14 +69,14 @@ namespace GameFields.Effects
                 return;
             }
 
-            DiscoverResult deckResult = new DiscoverResult();
+            using DiscoverResult deckResult = new DiscoverResult();
             _activePerson.DiscoverCards(deckCards, DiscoverDeckMessage, deckResult);
 
             await UniTask.WaitUntil(() => deckResult.IsComplete, cancellationToken: Token);
 
             Card cardFromDeck = (Card)deckResult.Result;
 
-            DiscoverResult handResult = new DiscoverResult();
+            using DiscoverResult handResult = new DiscoverResult();
             _activePerson.DiscoverCards(handCards, DiscoverHandMessage, handResult);
 
             await UniTask.WaitUntil(() => handResult.Result != null, cancellationToken: Token);

@@ -4,7 +4,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace Cards.Views.BigCardViews.CardDescriptions
@@ -22,14 +21,27 @@ namespace Cards.Views.BigCardViews.CardDescriptions
 
         public void Init()
         {
+            StartInit();
+
             _outline.enabled = false;
             gameObject.SetActive(true);
 
             _fadableLabel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _fadableLabel = null;
+            _descriptionImage = null;
+            _outline = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(CardDescriptionActivateData data)
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -46,6 +58,8 @@ namespace Cards.Views.BigCardViews.CardDescriptions
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

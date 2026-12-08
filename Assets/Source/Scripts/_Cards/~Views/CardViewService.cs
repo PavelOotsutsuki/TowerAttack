@@ -3,9 +3,9 @@ using Tools;
 
 namespace Cards.Views
 {
-    public class CardViewService
+    public class CardViewService : TowerAttackDisposableClass
     {
-        private readonly BigCardRoot _bigCardRoot;
+        private BigCardRoot _bigCardRoot; // readonly
 
         private IViewable _currentCard;
         private IViewable _currentCardFrame;
@@ -16,13 +16,26 @@ namespace Cards.Views
             _currentCard = null;
         }
 
+        protected override void OnDispose()
+        {
+            _bigCardRoot = null;
+            _currentCard = null;
+            _currentCardFrame = null;
+
+            base.OnDispose();
+        }
+
         public bool IsView(IViewable viewable)
         {
+            CheckThis();
+
             return _currentCard == viewable;
         }
 
         public void SetOverview(IViewable showableCard, BigCardRootActivateData bigCardRootActivateData, IViewable cardFrame)
         {
+            CheckThis();
+
             ShowCurrentCard();
 
             _currentCard = showableCard;
@@ -35,6 +48,8 @@ namespace Cards.Views
 
         public void SetDefaultView()
         {
+            CheckThis();
+
             _bigCardRoot.Deactivate();
 
             ShowCurrentCard();

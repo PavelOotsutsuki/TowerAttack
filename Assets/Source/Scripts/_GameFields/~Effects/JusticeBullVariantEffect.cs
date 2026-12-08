@@ -28,15 +28,15 @@ namespace GameFields.Effects
             _activePerson = data.ActivePerson;
         }
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _informationLabel = null;
             _effectCreator = null;
             _cardEffectData = null;
             _effectDuration = null;
+
+            base.OnDispose();
         }
 
         //public override void End()

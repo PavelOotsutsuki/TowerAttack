@@ -30,16 +30,15 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(LeftEyedSisterEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _viewRoot = null;
             _transitManager = null;
             _typesRoot = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();
@@ -53,7 +52,7 @@ namespace GameFields.Effects
 
             if (_viewRoot.TryView(out IReadOnlyList<Card> cards, CountDiscoverFromHand, handView))
             {
-                DiscoverResult discoverResult = new DiscoverResult();
+                using DiscoverResult discoverResult = new DiscoverResult();
                 _activePerson.DiscoverCards(cards, "Выберите новую карту в замок", discoverResult);
 
                 await UniTask.WaitUntil(() => discoverResult.IsComplete, cancellationToken: Token);

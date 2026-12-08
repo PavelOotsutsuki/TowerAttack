@@ -16,13 +16,7 @@ namespace Tools.Utils.Movements
 
         protected override void OnDispose()
         {
-            if (_currentSequence != null)
-            {
-                if (_currentSequence.IsActive())
-                {
-                    _currentSequence.Kill();
-                }
-            }
+            Utils.StopSequence(_currentSequence);
 
             _transform = null;
             _currentSequence = null;
@@ -34,13 +28,7 @@ namespace Tools.Utils.Movements
         {
             CheckThis();
 
-            if (_currentSequence != null)
-            {
-                if (_currentSequence.IsActive())
-                {
-                    _currentSequence.Kill();
-                }
-            }
+            Utils.StopSequence(_currentSequence);
         }
 
         public void MoveLocalInstantly(Vector2 position, Vector3 rotation)

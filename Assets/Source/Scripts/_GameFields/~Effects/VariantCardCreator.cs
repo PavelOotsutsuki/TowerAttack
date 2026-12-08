@@ -50,48 +50,78 @@ namespace GameFields.Effects
         [SerializeField] private VariantCard _fallenGuardian_NightSight_template;
         [SerializeField] private VariantCard _fallenGuardian_HeightenedSenses_template;
 
-        private readonly Dictionary<EffectType, VariantCard[]> _effectsVariantsTemplates = new Dictionary<EffectType, VariantCard[]>(); 
+        private Dictionary<EffectType, VariantCard[]> _effectsVariantsTemplates; // readonly
 
         public void Init()
         {
-            _effectsVariantsTemplates.Add(EffectType.FateMistress,
-                new VariantCard[2]
-                {
-                    _fateMistress_FatefulAttack_template,
-                    _fateMistress_FatesInevitability_template
-                });
+            StartInit();
 
-            _effectsVariantsTemplates.Add(EffectType.JusticeBull,
-                new VariantCard[2]
+            _effectsVariantsTemplates = new Dictionary<EffectType, VariantCard[]>
+            {
                 {
-                    _justiceBull_SmallerOnesArmy_template,
-                    _justiceBull_BigOnesArmy_template
-                });
+                    EffectType.FateMistress,
+                    new VariantCard[2]
+                    {
+                        _fateMistress_FatefulAttack_template,
+                        _fateMistress_FatesInevitability_template
+                    }
+                },
+                {
+                    EffectType.JusticeBull,
+                    new VariantCard[2]
+                    {
+                        _justiceBull_SmallerOnesArmy_template,
+                        _justiceBull_BigOnesArmy_template
+                    }
+                },
+                {
+                    EffectType.HungryOgre,
+                    new VariantCard[2]
+                    {
+                        _hungryOgre_SilentSearch_template,
+                        _hungryOgre_HighProfileCrime_template
+                    }
+                },
+                {
+                    EffectType.StrongOgre,
+                    new VariantCard[2]
+                    {
+                        _strongOgre_WeakBlow_template,
+                        _strongOgre_StrongBlow_template
+                    }
+                },
+                {
+                    EffectType.FallenGuardian,
+                    new VariantCard[2]
+                    {
+                        _fallenGuardian_NightSight_template,
+                        _fallenGuardian_HeightenedSenses_template
+                    }
+                }
+            };
+        }
 
-            _effectsVariantsTemplates.Add(EffectType.HungryOgre,
-                new VariantCard[2]
-                {
-                    _hungryOgre_SilentSearch_template,
-                    _hungryOgre_HighProfileCrime_template
-                });
+        protected override void OnBeforeDestroy()
+        {
+            _fateMistress_FatefulAttack_template = null;
+            _fateMistress_FatesInevitability_template = null;
+            _justiceBull_SmallerOnesArmy_template = null;
+            _justiceBull_BigOnesArmy_template = null;
+            _hungryOgre_SilentSearch_template = null;
+            _hungryOgre_HighProfileCrime_template = null;
+            _strongOgre_WeakBlow_template = null;
+            _strongOgre_StrongBlow_template = null;
+            _fallenGuardian_NightSight_template = null;
+            _fallenGuardian_HeightenedSenses_template = null;
+            _effectsVariantsTemplates = null;
 
-            _effectsVariantsTemplates.Add(EffectType.StrongOgre,
-                new VariantCard[2]
-                {
-                    _strongOgre_WeakBlow_template,
-                    _strongOgre_StrongBlow_template
-                });
-
-            _effectsVariantsTemplates.Add(EffectType.FallenGuardian,
-                new VariantCard[2]
-                {
-                    _fallenGuardian_NightSight_template,
-                    _fallenGuardian_HeightenedSenses_template
-                });
+            base.OnBeforeDestroy();
         }
 
         public IReadOnlyList<VariantCard> CreateByEffect(EffectType type)
         {
+            CheckThis();
+
             if (_effectsVariantsTemplates.ContainsKey(type) == false)
                 throw new NullReferenceException("Variants is not founded");
 

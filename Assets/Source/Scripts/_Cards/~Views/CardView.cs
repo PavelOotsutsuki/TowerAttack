@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace Cards.Views
 {
     [Serializable]
-    public class CardView : IFeatureWatcher
+    public class CardView : TowerAttackSerializableDisposableClass, IFeatureWatcher
     {
         [SerializeField] private Image _icon;
         [SerializeField] private TMP_Text _number;
@@ -18,18 +18,37 @@ namespace Cards.Views
 
         private CardCapabilityDescription _cardCapabilityDescription;
 
-        private CardFeatureTags _cardFeatureTags = null;
-        private CardViewData _cardViewData = null;
+        private CardFeatureTags _cardFeatureTags;
+        private CardViewData _cardViewData;
 
-        public string Feature => _feature.text;
+        public string Feature { get { CheckThis(); return _feature.text; } }
 
         public void Init(CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _cardCapabilityDescription = cardCapabilityDescription;
+        }
+
+        protected override void OnDispose()
+        {
+            _cardFeatureTags?.Dispose();
+
+            _icon = null;
+            _number = null;
+            _name = null;
+            _feature = null;
+            _cardCapabilityDescription = null;
+            _cardFeatureTags = null;
+            _cardViewData = null;
+
+            base.OnDispose();
         }
 
         public void FillData(CardViewData cardViewData)
         {
+            CheckThis();
+
             _icon.sprite = cardViewData.Icon;
             _number.text = cardViewData.Number.ToString();
             _name.text = cardViewData.Name;
@@ -48,6 +67,8 @@ namespace Cards.Views
 
         public void RechangeFeature(IEnumerable<TagValuePair> givenPairs)
         {
+            CheckThis();
+
             if (_cardFeatureTags != null)
             {
                 _feature.text = _cardFeatureTags.CreateFeature(givenPairs);
@@ -109,6 +130,7 @@ namespace Cards.Views
                     featureCopy = featureCopy.Substring(end + 1);
                 }
 
+                _cardFeatureTags?.Dispose();
                 _cardFeatureTags = new CardFeatureTags(feature, result, defaultResult);
                 return true;
             }

@@ -32,18 +32,17 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(WiseMonkEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _viewRoot = null;
             _discardManager = null;
             _effectsHandlerRoot = null;
             _typesRoot = null;
             _deactivePerson = null;
             _card = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();

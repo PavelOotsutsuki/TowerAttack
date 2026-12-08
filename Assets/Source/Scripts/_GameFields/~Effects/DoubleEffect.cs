@@ -31,30 +31,28 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(DoubleEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _effectCreator = null;
             _effectConfig = null;
             _effectDuration = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()
         {
             //Effect effect1 = _effectCreator.Invoke(_effectConfig, _callback);
-            Effect effect1 = _effectCreator.Invoke(_effectConfig, _effectDuration);
-
-            await UniTask.WaitUntil(() => effect1.IsComplete, cancellationToken: Token);
-
-            effect1.Dispose();
+            using (Effect effect1 = _effectCreator.Invoke(_effectConfig, _effectDuration))
+            {
+                await UniTask.WaitUntil(() => effect1.IsComplete, cancellationToken: Token);
+            }
 
             //Effect effect2 = _effectCreator.Invoke(_effectConfig, _callback);
-            Effect effect2 = _effectCreator.Invoke(_effectConfig, _effectDuration);
-
-            await UniTask.WaitUntil(() => effect2.IsComplete, cancellationToken: Token);
-
-            effect2.Dispose();
+            using (Effect effect2 = _effectCreator.Invoke(_effectConfig, _effectDuration))
+            {
+                await UniTask.WaitUntil(() => effect2.IsComplete, cancellationToken: Token);
+            }
         }
 
         //public override void End()

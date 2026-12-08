@@ -1,9 +1,9 @@
-using UnityEngine;
 using Tools;
+using UnityEngine;
 
 namespace GameFields.CommonAnimations
 {
-    public class InvertCardAnimationPlayData
+    public class InvertCardAnimationPlayData : IData
     {
         private Vector3 _startSidePosition;
         private Vector3 _startSideScale;

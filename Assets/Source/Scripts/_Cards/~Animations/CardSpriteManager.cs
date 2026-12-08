@@ -2,12 +2,11 @@ using System;
 using Cards.Animations.Curses;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Animations
 {
     [Serializable]
-    internal class CardSpriteManager : IWorkable
+    internal class CardSpriteManager : TowerAttackSerializableDisposableClass, IWorkable
     {
         [SerializeField] private CardCurseAnimation _cardCurseAnimation;
 
@@ -17,13 +16,27 @@ namespace Cards.Animations
 
         public void Init(CardSpriteModeManager cardSpriteModeManager, CurseAnimator curseAnimator)
         {
+            StartInit();
+
             _cardSpriteModeManager = cardSpriteModeManager;
 
             _cardCurseAnimation.Init(curseAnimator);
         }
 
+        protected override void OnDispose()
+        {
+            _cardCurseAnimation.Dispose();
+
+            _cardCurseAnimation = null;
+            _cardSpriteModeManager = null;
+
+            base.OnDispose();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -35,6 +48,8 @@ namespace Cards.Animations
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -45,6 +60,8 @@ namespace Cards.Animations
 
         public void Reset()
         {
+            CheckThis();
+
             _cardCurseAnimation.Reset();
         }
     }

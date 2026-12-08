@@ -15,36 +15,31 @@ namespace GameFields.Backgrounds
         private SmoothlyImageChanger _smoothlyImageChanger;
         private CancellationToken _fightToken;
 
-        private Queue<Sprite> _backgroundsQueue = new Queue<Sprite>(); // readonly
-
-        private bool _isInit = false;
+        private Queue<Sprite> _backgroundsQueue; // readonly
 
         public void Init(SmoothlyImageChanger smoothlyImageChanger, CancellationToken fightToken)
         {
-            if (_isInit)
-                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
+            StartInit();
 
-            _isInit = true;
-
+            _backgroundsQueue = new Queue<Sprite>();
             _smoothlyImageChanger = smoothlyImageChanger;
             _fightToken = fightToken;
         }
 
-        public void Activate()
-        {
-            if (_isInit == false)
-                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
-
-            Activating(_fightToken).Forget();
-        }
-
         protected override void OnBeforeDestroy()
         {
-            base.OnBeforeDestroy();
-
             _backgrounds = null;
             _smoothlyImageChanger = null;
             _backgroundsQueue = null;
+
+            base.OnBeforeDestroy();
+        }
+
+        public void Activate()
+        {
+            CheckThis();
+
+            Activating(_fightToken).Forget();
         }
 
         private async UniTask Activating(CancellationToken token)

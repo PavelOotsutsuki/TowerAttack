@@ -36,15 +36,15 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект ВАРИАНТ Падшего Хранителя закончен");
         //}
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _informationLabel = null;
             _effectCreator = null;
             _cardEffectData = null;
             _effectDuration = null;
+
+            base.OnDispose();
         }
 
         protected abstract bool IsTrueChoice();

@@ -19,13 +19,13 @@ namespace GameFields.Effects
             Play();
         }
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _deactivePerson = null;
             _activePerson = null;
             _card = null;
+
+            base.OnDispose();
         }
 
         protected override string GetName() => nameof(SchemerEffect);

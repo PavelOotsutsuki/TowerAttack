@@ -1,7 +1,6 @@
 using UnityEngine;
 using Tools;
 using Tools.Utils.FillComponents;
-using Tools;
 using System.Collections.Generic;
 using Tools.Settings;
 using Cards.Animations;
@@ -32,23 +31,23 @@ namespace Cards.Insides
         private OnFireLogic _onFireLogic;
 
         public bool? IsShown { get; private set; } = null;
-        public SideType CurrentSide => _cardSideFlipper.CurrentSide;
-        public bool IsFired => _onFireLogic.IsActive == true;
-        public string Feature => _cardFront.Feature;
+        public SideType CurrentSide { get { CheckThis(); return _cardSideFlipper.CurrentSide; } }
+        public bool IsFired { get { CheckThis(); return _onFireLogic.IsActive == true; } }
+        public string Feature { get { CheckThis(); return _cardFront.Feature; } }
 
-        internal void Init(Card me, CardViewService cardViewService, CardViewData cardViewData,
+        internal void Init(Card me, CardViewService cardViewService, CardViewData cardViewData, ReadOnlyRectTransform RORTransform,
             RectTransform cardTransform, ICardDragAndDropHandler cardDragAndDropHandler,
             CardSpriteModeManager cardSpriteModeManager, CurseAnimator curseAnimator,
             CardCapabilityDescription cardCapabilityDescription, CardSoundRoot cardSoundRoot,
             CardSoundLogic cardSoundLogic, CancellationToken cardToken)
         {
-            ReadOnlyRectTransform readOnlyRectTransform = new ReadOnlyRectTransform(cardTransform);
+            StartInit();
 
             Vector2 cardSizeFront = GameSettings.CardSize;
             Vector2 cardSizeBack = GameSettings.CardSize;
 
             _cardSpriteManager.Init(cardSpriteModeManager, curseAnimator);
-            _cardFront.Init(cardViewData, readOnlyRectTransform, cardViewService, cardSizeFront, _cardFrame,
+            _cardFront.Init(cardViewData, RORTransform, cardViewService, cardSizeFront, _cardFrame,
                 cardCapabilityDescription, cardToken);
             _cardBack.Init(cardSizeBack);
             _cardFireAnimator.Init();
@@ -64,43 +63,79 @@ namespace Cards.Insides
             SetActiveInteraction(DefaultInteractionActive);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardSpriteManager.Dispose();
+            _cardDragAndDropActions.Dispose();
+            _cardSideFlipper.Dispose();
+            _onFireLogic.Dispose();
+
+            _cardBack = null;
+            _cardFront = null;
+            _cardDragAndDrop = null;
+            _cardFrame = null;
+            _cardSpriteManager = null;
+            _cardFireAnimator = null;
+            _cardDragAndDropActions = null;
+            _cardSideFlipper = null;
+            _onFireLogic = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void ResetDrag()
         {
+            CheckThis();
+
             _cardDragAndDrop.ResetDrag();
         }
 
         public void EndDrag()
         {
+            CheckThis();
+
             _cardDragAndDrop.BlockDrag();
         }
 
         public void Fire(OnFireLogicActivateData onFireLogicActivateData)
         {
+            CheckThis();
+
             _onFireLogic.Activate(onFireLogicActivateData);
         }
 
         public void RiseFromTheAshes(CancellationTokenData tokenData)
         {
+            CheckThis();
+
             _onFireLogic.Deactivate(tokenData);
         }
 
         public void SetView(CardViewData cardViewData)
         {
+            CheckThis();
+
             _cardFront.SetView(cardViewData);
         }
 
         public void RechangeFeature(IEnumerable<TagValuePair> givenPairs)
         {
+            CheckThis();
+
             _cardFront.RechangeFeature(givenPairs);
         }
 
         public void SetSide(SideType sideType)
         {
+            CheckThis();
+
             _cardSideFlipper.SetSide(sideType);
         }
 
         public void SetActiveInteraction(bool isActive)
         {
+            CheckThis();
+
             if (isActive == false)
             {
                 _cardSideFlipper.DeactivateInteraction();
@@ -119,6 +154,8 @@ namespace Cards.Insides
 
         public void Show()
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -132,6 +169,8 @@ namespace Cards.Insides
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

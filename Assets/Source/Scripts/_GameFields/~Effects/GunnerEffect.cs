@@ -8,7 +8,6 @@ using GameFields.Persons;
 using GameFields.Persons.DrawCards;
 using GameFields.Persons.LookCardMenues;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Effects
 {
@@ -57,10 +56,8 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Артеллериста закончен");
         //}
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _deactivePerson = null;
             _drawCardManager = null;
@@ -69,6 +66,8 @@ namespace GameFields.Effects
             _cardSoundRoot = null;
             _gunnerCardSoundLogic = null;
             _typesRoot = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

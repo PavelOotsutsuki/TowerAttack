@@ -1,10 +1,9 @@
 using UnityEngine;
-using Tools;
 
 namespace Cards.Sounds
 {
     public class DefaultCardSoundLogic : CardSoundLogic, IAwakeSoundKeeper
     {
-        public AudioClip AwakeSound => AudioClips[0];
+        public AudioClip AwakeSound { get { CheckThis(); return AudioClips[0]; } }
     }
 }

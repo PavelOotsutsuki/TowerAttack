@@ -1,5 +1,4 @@
 using UnityEngine;
-using Tools;
 
 namespace Cards.Views
 {

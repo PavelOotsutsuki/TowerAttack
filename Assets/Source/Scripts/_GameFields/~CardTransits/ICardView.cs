@@ -3,7 +3,7 @@ using Cards;
 
 namespace GameFields.CardTransits
 {
-    public interface ICardView: ICardCheck
+    public interface ICardView : ICardCheck
     {
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions);
         public IEnumerable<Card> AllCards { get; }

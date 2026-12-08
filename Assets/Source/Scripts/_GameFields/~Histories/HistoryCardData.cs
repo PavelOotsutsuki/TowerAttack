@@ -4,7 +4,7 @@ using Tools;
 
 namespace GameFields.Histories
 {
-    public class HistoryCardData : IData
+    public class HistoryCardData// : IData // Убрал тк слишком жестко для IData
     {
         private readonly bool _canView;
         private readonly CardViewData _cardViewData;

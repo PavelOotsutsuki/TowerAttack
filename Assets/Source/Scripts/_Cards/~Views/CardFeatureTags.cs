@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Tools;
 using Tools.Utils.Orthographyes;
 
 namespace Cards.Views
 {
-    internal class CardFeatureTags
+    internal class CardFeatureTags : TowerAttackDisposableClass
     {
         private readonly string _featureTemplate;
-        private readonly IEnumerable<TagValuePair> _tagValuePairs;
-        private readonly IEnumerable<DefaultTagValuePair> _defaultTagValuePairs;
+        private IEnumerable<TagValuePair> _tagValuePairs; // readonly
+        private IEnumerable<DefaultTagValuePair> _defaultTagValuePairs; // readonly
 
         public CardFeatureTags(string feature, IEnumerable<TagValuePair> tagValuePairs,
             IEnumerable<DefaultTagValuePair> defaultTagValuePairs)
@@ -19,8 +20,18 @@ namespace Cards.Views
             _defaultTagValuePairs = defaultTagValuePairs;
         }
 
+        protected override void OnDispose()
+        {
+            _tagValuePairs = null;
+            _defaultTagValuePairs = null;
+
+            base.OnDispose();
+        }
+
         public string CreateFeature(IEnumerable<TagValuePair> givenPairs = null)
         {
+            CheckThis();
+
             givenPairs ??= _tagValuePairs;
 
             string result = _featureTemplate;
@@ -52,6 +63,8 @@ namespace Cards.Views
 
         public string UpdateTemplate(IEnumerable<TagValuePair> givenPairs)
         {
+            CheckThis();
+
             givenPairs ??= _tagValuePairs;
 
             string result = _featureTemplate;

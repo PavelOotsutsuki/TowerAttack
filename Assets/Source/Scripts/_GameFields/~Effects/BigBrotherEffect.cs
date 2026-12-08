@@ -25,16 +25,16 @@ namespace GameFields.Effects
         }
 
         protected override string GetName() => nameof(BigBrotherEffect);
-        
-        public override void Dispose()
-        {
-            base.Dispose();
 
+
+        protected override void OnDispose()
+        {
             _activePerson = null;
             _drawCardManager = null;
             _brothersEffectHandlerRoot = null;
-        }
 
+            base.OnDispose();
+        }
 
         //public override void End()
         //{

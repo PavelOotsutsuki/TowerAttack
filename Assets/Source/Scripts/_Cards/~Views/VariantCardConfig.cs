@@ -1,7 +1,6 @@
 using Cards.Effects;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Views
 {

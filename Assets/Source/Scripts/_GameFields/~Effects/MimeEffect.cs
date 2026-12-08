@@ -46,10 +46,8 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(MimeEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _deactivePerson = null;
             _viewRoot = null;
@@ -57,6 +55,8 @@ namespace GameFields.Effects
             _typesRoot = null;
             _card = null;
             _effectDuration = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()
@@ -123,7 +123,7 @@ namespace GameFields.Effects
                 return;
             }
 
-            DiscoverResult discoverResult = new DiscoverResult();
+            using DiscoverResult discoverResult = new DiscoverResult();
 
             List<Card> discoverCards = new List<Card>()
             {

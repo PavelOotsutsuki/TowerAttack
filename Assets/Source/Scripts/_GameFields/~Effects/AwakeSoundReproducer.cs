@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Cards.Sounds;
 using GameFields.CardTransits;
@@ -7,13 +6,13 @@ using Tools;
 
 namespace GameFields.Effects
 {
-    public class AwakeSoundReproducer : IDisposable
+    public class AwakeSoundReproducer : TowerAttackDisposableClass
     {
         private CardSoundRoot _cardSoundRoot; // readonly
         private CardLocationViewRoot _viewRoot; // readonly
         private IPersonsState _personsState; // readonly
         private ViewTransitTypesRoot _typesRoot; // readonly
-        private bool _isDisposed = false;
+
         public AwakeSoundReproducer(CardSoundRoot cardSoundRoot, CardLocationViewRoot viewRoot, ViewTransitTypesRoot typesRoot,
             IPersonsState personsState)
         {
@@ -22,31 +21,20 @@ namespace GameFields.Effects
             _personsState = personsState;
             _typesRoot = typesRoot;
         }
-        public void Dispose()
+
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-            Debug.Log($"Dispose: {GetType().Name}()");
-
             _cardSoundRoot = null;
             _viewRoot = null;
             _personsState = null;
             _typesRoot = null;
-        }
-        ~AwakeSoundReproducer()
-        {
-            Debug.Log($"Destructor: {GetType().Name}()");
+
+            base.OnDispose();
         }
 
         public void Play(CardSoundLogic cardSoundLogic)
-        {            
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+        {
+            CheckThis();
 
             switch (cardSoundLogic)
             {

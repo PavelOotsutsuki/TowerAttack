@@ -33,15 +33,15 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(MafiaBossEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _deactivePerson = null;
             _transitManager = null;
             _viewRoot = null;
             _typesRoot = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()
@@ -68,7 +68,7 @@ namespace GameFields.Effects
                 return;
             }
 
-            DiscoverResult discoverResult = new DiscoverResult();
+            using DiscoverResult discoverResult = new DiscoverResult();
             _activePerson.DiscoverCards(cardsHand, _activateDiscoverMessage, discoverResult);
 
             await UniTask.WaitUntil(() => discoverResult.Result != null, cancellationToken: Token);

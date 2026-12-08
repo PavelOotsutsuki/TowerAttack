@@ -15,7 +15,7 @@ using Zenject;
 
 namespace GameFields.Effects
 {
-    public class EffectFactory : IEffectFactory, IDisposable
+    public class EffectFactory : TowerAttackDisposableClass, IEffectFactory
     {
         private IPersonsState _personsState; // readonly
         private CardLocationViewRoot _viewRoot; // readonly
@@ -63,17 +63,9 @@ namespace GameFields.Effects
 
             _voidEffectConfig = ScriptableObject.CreateInstance<CardEffectConfig>();
         }
-        public void Dispose()
+
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-            Debug.Log($"Dispose: {GetType().Name}()");
-
             _awakeSoundReproducer.Dispose();
 
             _personsState = null;
@@ -92,12 +84,13 @@ namespace GameFields.Effects
             _typesRoot = null;
             _historyRoot = null;
             _fightProcessDBManager = null;
+
+            base.OnDispose();
         }
 
         public void Create(CardEffectConfigPair cardEffectConfigPair)
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             CardSoundLogic currentCardSoundLogic = cardEffectConfigPair.CardEffectData.CardSoundLogic;
 

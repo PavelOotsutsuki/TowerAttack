@@ -1,9 +1,10 @@
 using System;
 using System.Linq;
+using Tools;
 
 namespace Cards.Views.BigCardViews.Capabilities
 {
-    public class CardCapabilityDescription
+    public class CardCapabilityDescription : TowerAttackDisposableClass
     {
         private const string AttackDescription = "Атакуйте картой замок, чтобы попытаться угадать номер карты противника. Если угадаете — победа.";
         private const string PlayDescription = "Положите карту на стол, чтобы разыграть её эффект.";
@@ -35,8 +36,8 @@ namespace Cards.Views.BigCardViews.Capabilities
         private readonly string BrothersBondsColorTag = PurpleColorTag;
         private readonly string HandTransferColorTag = GrayColorTag;
 
-        private readonly CardCapability[] _cardCapabilities;
-        private readonly CardCapabilityLookUp _cardCapabilityLookUp;
+        private CardCapability[] _cardCapabilities; // readonly
+        private CardCapabilityLookUp _cardCapabilityLookUp; // readonly
 
         public CardCapabilityDescription()
         {
@@ -59,15 +60,34 @@ namespace Cards.Views.BigCardViews.Capabilities
                 HandTransferColorTag);
         }
 
-        public bool ContainsTag(string tag) => _cardCapabilityLookUp.ContainsTag(tag);
+        protected override void OnDispose()
+        {
+            _cardCapabilityLookUp.Dispose();
+
+            _cardCapabilities = null;
+            _cardCapabilityLookUp = null; // Пока закоммичу, ибо не вижу смысла
+
+            base.OnDispose();
+        }
+
+        public bool ContainsTag(string tag)
+        {
+            CheckThis();
+
+            return _cardCapabilityLookUp.ContainsTag(tag);
+        }
 
         public string GetCardFeatureText(string tag)
         {
+            CheckThis();
+
             return _cardCapabilityLookUp.GetTextByTag(tag);
         }
 
         public string GetAllCapabilitiesToStringValue(CardCapability cardCapability)
         {
+            CheckThis();
+
             string result = "";
             int valueCounter = 1;
 
@@ -88,6 +108,8 @@ namespace Cards.Views.BigCardViews.Capabilities
 
         public string GetAllCapabilitiesDescription(CardCapability cardCapability)
         {
+            CheckThis();
+
             string result = "";
 
             for (int i = 0; i < _cardCapabilities.Length; i++)

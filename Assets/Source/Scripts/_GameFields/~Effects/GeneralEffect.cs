@@ -24,11 +24,11 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Генерала закончен");
         //}
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

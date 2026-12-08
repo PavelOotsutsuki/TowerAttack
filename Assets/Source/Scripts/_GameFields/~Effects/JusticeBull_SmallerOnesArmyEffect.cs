@@ -23,11 +23,11 @@ namespace GameFields.Effects
 
         protected override string GetName() => nameof(JusticeBull_SmallerOnesArmyEffect);
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _deactivePerson = null;
+
+            base.OnDispose();
         }
         //public override void End()
         //{

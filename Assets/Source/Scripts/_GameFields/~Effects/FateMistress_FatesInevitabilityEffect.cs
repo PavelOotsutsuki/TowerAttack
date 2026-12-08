@@ -28,14 +28,14 @@ namespace GameFields.Effects
         //    Debug.Log("Эффект Неизбежность судьбы закончен");
         //}
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _card = null;
-        }
 
+            base.OnDispose();
+        }
+        
         protected override UniTask OnPlaying()
         {
             _activePerson.ActivateFatesInevitability(_card, _duration);

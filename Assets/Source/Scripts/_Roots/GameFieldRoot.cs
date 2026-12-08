@@ -333,7 +333,7 @@ namespace Roots
                 _cardSoundRoot, typesRoot, _historyRoot, fightCTS.Token, _fightProcessDBManager);
 
             await _cardRoot.Init(_effectFactory, cardDragAndDropHandler, _cardCapabilityDescription, _cardSoundRoot, base.FontSetter,
-                fightCTS.Token, cardViewService, _cardDescription);
+                fightCTS.Token, cardViewService);
             _deck.Init(_seatPool, _cardRoot.Cards, fightCTS.Token, true);
 
 

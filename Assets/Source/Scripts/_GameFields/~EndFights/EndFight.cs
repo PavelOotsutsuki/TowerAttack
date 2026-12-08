@@ -9,12 +9,11 @@ using Tools.Loads;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 
 namespace GameFields.EndFights
 {
-    public class EndFight: TowerAttackMonoBehaviour, IFightStep, IAutomaticFillComponents
+    public class EndFight : TowerAttackMonoBehaviour, IFightStep, IAutomaticFillComponents
     {
         [SerializeField] private EndFightPanel _panel;
         [SerializeField] private EndFightLabel _endFightLabel;
@@ -40,6 +39,8 @@ namespace GameFields.EndFights
         public void Init(IReadonlyFightResult fightResult, Action onDestroyPrefab, CancellationToken gameFieldToken,
             CancellationTokenSource fightCTS, ICompletable fightProcessDBManager)
         {
+            StartInit();
+
             gameObject.SetActive(false);
             _isComplete = false;
 
@@ -56,15 +57,37 @@ namespace GameFields.EndFights
             _addedExperienceLabel.Init(_gameFieldToken);
         }
 
-        public bool IsComplete => _isComplete;
+        protected override void OnBeforeDestroy()
+        {
+            if (_fightCTS != null)
+            {
+                Utils.DestroyCTS(ref _fightCTS);
+                Debug.LogError("Какого хрена на стадии Destroy-я EndFight, токен Fight-а еще существует!?");
+            }
+
+            _panel = null;
+            _endFightLabel = null;
+            _exitFightLabel = null;
+            _exitFightMenu = null;
+            _addedExperienceLabel = null;
+            _config = null;
+            _dBRoot = null;
+            _loadRoot = null;
+            _fightResult = null;
+            _fightProcessDBManager = null;
+
+            base.OnBeforeDestroy();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void StartStep()
         {
+            CheckThis();
+
             gameObject.SetActive(true);
 
             Utils.DestroyCTS(ref _fightCTS);
-            //_fightCTS?.Cancel();
-            //_fightCTS?.Dispose();
 
             StartingEndFight(_fightResult.Result, _gameFieldToken).Forget();
             _isComplete = true;
@@ -107,8 +130,8 @@ namespace GameFields.EndFights
 
                 await UniTask.WaitUntil(() => _exitFightLabel.IsComplete, cancellationToken: token);
 
-                ExitFightMenuActivateData exitFightMenuActivateData = new ExitFightMenuActivateData(result);
-                _exitFightMenu.Activate(exitFightMenuActivateData);
+                // ExitFightMenuActivateData exitFightMenuActivateData = new ExitFightMenuActivateData(result);
+                _exitFightMenu.Activate();
             }
             catch (OperationCanceledException)
             {

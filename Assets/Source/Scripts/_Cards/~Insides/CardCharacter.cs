@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Threading;
 using Cards.Views;
 using Cards.Views.BigCardViews.BigCards;
-using Cards.Views.BigCardViews.CardDescriptions;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -20,33 +18,32 @@ namespace Cards.Insides
 
         public bool? IsShown { get; private set; } = null;
 
-        //public void Init(Sprite icon, CardDescription cardDescription, IFeatureWatcher featureWatcher, CancellationToken cardToken)
-        //{
-        //    _iconImage.sprite = icon;
-        //    transform.localPosition = Vector2.zero;
-        //    _cardFeatureHelper.Init(cardDescription, () => featureWatcher.Feature, cardToken);
-
-        //    IsShown = true;
-        //    Hide();
-        //}
-
         private DateTime? _lastActivate = null;
 
-        public void Init(Sprite icon, CardViewService cardViewService, Vector2 cardSize, ReadOnlyRectTransform RORTransform, CardViewData cardViewData,
-            CancellationToken cardToken)
+        public void Init(Sprite icon, CardViewService cardViewService, Vector2 cardSize, ReadOnlyRectTransform RORTransform, CardViewData cardViewData)
         {
+            StartInit();
+
             _iconImage.sprite = icon;
             transform.localPosition = Vector2.zero;
-            _cardFeatureHelper.Init(cardViewService, () => new BigCardShowData(cardSize, RORTransform, cardViewData, BigCardPositionType.RightUp), cardToken, IsDelayTimeAfterActivateIsOver);
+            _cardFeatureHelper.Init(cardViewService, () => new BigCardShowData(cardSize, RORTransform, cardViewData, BigCardPositionType.RightUp), IsDelayTimeAfterActivateIsOver);
 
             IsShown = true;
             Hide();
         }
 
-        //private bool IsDelayTimeAfterActivateIsOver => _lastActivate == null ? true : (DateTime.Now - _lastActivate.Value).Milliseconds > 100;
+        protected override void OnBeforeDestroy()
+        {
+            _iconImage = null;
+            _cardFeatureHelper = null;
+
+            base.OnBeforeDestroy();
+        }
 
         public void Show()
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -58,6 +55,8 @@ namespace Cards.Insides
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 
@@ -69,6 +68,8 @@ namespace Cards.Insides
 
         private bool IsDelayTimeAfterActivateIsOver()
         {
+            CheckThis();
+
             DateTime now = DateTime.Now;
 
             // Debug.Log("(DateTime.Now - _lastActivate.Value).Milliseconds: " + (now - _lastActivate.Value).TotalMilliseconds);

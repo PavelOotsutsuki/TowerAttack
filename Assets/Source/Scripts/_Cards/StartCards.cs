@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using Cards.Effects;
-using Cards.Views;
-using Servers;
+using Tools;
 
 namespace Cards
 {
-    public class StartCards
+    public class StartCards : TowerAttackDisposableClass
     {
-        private readonly List<EffectType> _startCardNames;
+        private List<EffectType> _startCardNames; // readonly
 
         public StartCards(StartCardsType startCardsType)
         {
@@ -23,16 +22,22 @@ namespace Cards
             }
         }
 
+        protected override void OnDispose()
+        {
+            _startCardNames = null;
+
+            base.OnDispose();
+        }
+
         // public StartCards(DBRoot dBRoot)
         // {
         //     dBRoot
         // }
 
-        public IReadOnlyList<EffectType> StartCardNames => _startCardNames;
+        public IReadOnlyList<EffectType> StartCardNames { get { CheckThis(); return _startCardNames; } }
 
         private void CreateDefaultFiftyCards()
         {
-
             for (int i = 1; i <= 50; i++)
             {
                 EffectType cardName = (EffectType)i;

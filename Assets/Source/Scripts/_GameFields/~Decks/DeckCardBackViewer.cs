@@ -12,21 +12,36 @@ namespace GameFields.Decks
         [SerializeField] private float _offsetX = -10f;
         [SerializeField] private float _offsetY = 0f;
 
-        private readonly Stack<DeckCardBack> _cardBacks = new Stack<DeckCardBack>();
+        private Stack<DeckCardBack> _cardBacks; // readonly
 
         private float _startPositionX;
         private float _startPositionY;
 
         public void Init(float startPositionX, float startPositionY)
         {
+            StartInit();
+
+            _cardBacks = new Stack<DeckCardBack>();
+
             _startPositionX = startPositionX;
             _startPositionY = startPositionY;
         }
 
-        public int Count => _cardBacks.Count;
+        protected override void OnBeforeDestroy()
+        {
+            _transform = null;
+            _template = null;
+            _cardBacks = null;
+
+            base.OnBeforeDestroy();
+        }
+
+        public int Count { get { CheckThis(); return _cardBacks.Count; } }
 
         public void Add()
         {
+            CheckThis();
+
             int factor = _cardBacks.Count;
 
             DeckCardBack deckCardBack = Instantiate(_template, _transform);
@@ -41,6 +56,8 @@ namespace GameFields.Decks
 
         public void Remove()
         {
+            CheckThis();
+
             if (_cardBacks.Count > 0)
             {
                 DeckCardBack deckCardBack = _cardBacks.Pop();

@@ -59,11 +59,16 @@ namespace Cards
         [SerializeField] private Card _template_49_LastChance;
         [SerializeField] private Card _template_50_FallenGuardian;
 
-        private readonly Dictionary<EffectType, Card> _createPairs = new Dictionary<EffectType, Card>();
-        private readonly Dictionary<EffectType, string> _audioUrls = new Dictionary<EffectType, string>();
+        private Dictionary<EffectType, Card> _createPairs; // readonly
+        private Dictionary<EffectType, string> _audioUrls; // readonly
 
         public void Init()
         {
+            StartInit();
+
+            _createPairs = new Dictionary<EffectType, Card>();
+            _audioUrls = new Dictionary<EffectType, string>();
+
             _createPairs.Add(EffectType.Zhyzha, _template_1_Zhyzha);
             _createPairs.Add(EffectType.Greedy, _template_2_Greedy);
             _createPairs.Add(EffectType.Pyromancer, _template_3_Pyromancer);
@@ -218,8 +223,69 @@ namespace Cards
             _audioUrls.Add(EffectType.FallenGuardian, "3/Pyromancer_3");
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _simpleTemplate = null;
+            _template_1_Zhyzha = null;
+            _template_2_Greedy = null;
+            _template_3_Pyromancer = null;
+            _template_4_CoolBookie = null;
+            _template_5_BlindOldMan = null;
+            _template_6_DetectiveRhodes = null;
+            _template_7_BlueGnome = null;
+            _template_8_TimeLord = null;
+            _template_9_ThreeGuys = null;
+            _template_10_TimeMistress = null;
+            _template_11_SharpSnake = null;
+            _template_12_ImpArmy = null;
+            _template_13_CursedMark = null;
+            _template_14_RushingMailman = null;
+            _template_15_Schemer = null;
+            _template_16_Mime = null;
+            _template_17_RedGnome = null;
+            _template_18_TimeChild = null;
+            _template_19_Undergrounder = null;
+            _template_20_RobinGood = null;
+            _template_21_General = null;
+            _template_22_FateMistress = null;
+            _template_23_FoolishMonk = null;
+            _template_24_LeftEyedSister = null;
+            _template_25_JusticeBull = null;
+            _template_26_PatriarchCorall = null;
+            _template_27_GreenGnome = null;
+            _template_28_LittleBrother = null;
+            _template_29_BrothersMother = null;
+            _template_30_Scarecrow = null;
+            _template_31_LuckyHorseshoe = null;
+            _template_32_WiseMonk = null;
+            _template_33_CowsHerd = null;
+            _template_34_HungryOgre = null;
+            _template_35_Sharper = null;
+            _template_36_Gunner = null;
+            _template_37_WhiteGnome = null;
+            _template_38_MiddleBrother = null;
+            _template_39_DeadOgre = null;
+            _template_40_OutOfControlBus = null;
+            _template_41_CursedMailman = null;
+            _template_42_RightEyedSister = null;
+            _template_43_StrongOgre = null;
+            _template_44_MafiaBoss = null;
+            _template_45_PyromancersManuscript = null;
+            _template_46_FalsePrince = null;
+            _template_47_BlackGnome = null;
+            _template_48_BigBrother = null;
+            _template_49_LastChance = null;
+            _template_50_FallenGuardian = null;
+            _createPairs = null;
+            _audioUrls = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public Card CreateInstantly(EffectType cardName, Transform parent)
         {
+            CheckThis();
+
             Card template = _createPairs[cardName];
 
             Card createdCard = Instantiate(template, parent);
@@ -229,6 +295,8 @@ namespace Cards
 
         public Card CreateInstantly(Transform parent)
         {
+            CheckThis();
+
             Card template = _simpleTemplate;
 
             Card createdCard = Instantiate(template, parent);
@@ -238,11 +306,15 @@ namespace Cards
 
         public string GetAudioUrl(EffectType cardName)
         {
+            CheckThis();
+
             return _audioUrls[cardName];
         }
 
         public Card CreateInstantly(EffectType cardName)
         {
+            CheckThis();
+
             Card template = _createPairs[cardName];
 
             Card createdCard = Instantiate(template);
@@ -252,6 +324,8 @@ namespace Cards
 
         public Card CreateInstantly()
         {
+            CheckThis();
+
             Card template = _simpleTemplate;
 
             Card createdCard = Instantiate(template);

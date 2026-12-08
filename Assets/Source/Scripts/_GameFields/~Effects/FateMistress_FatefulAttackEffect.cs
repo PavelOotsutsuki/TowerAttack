@@ -6,7 +6,6 @@ using GameFields.CardTransits;
 using GameFields.Persons;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Effects
 {
@@ -36,14 +35,14 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Судьбоносный удар закончен");
         //}
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _viewRoot = null;
             _loseActionsRoot = null;
             _typesRoot = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnPlaying()

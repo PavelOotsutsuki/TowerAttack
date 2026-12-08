@@ -4,13 +4,12 @@ using Cysharp.Threading.Tasks;
 using Tools;
 using Tools.Utils.Movements;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.CommonAnimations
 {
-    public class InvertCardAnimation : ICompletable
+    public class InvertCardAnimation : TowerAttackDisposableClass, ICompletable
     {
-        private readonly InvertCardAnimationData _data;
+        private InvertCardAnimationData _data; // readonly
 
         private Card _card;
         private Movement _cardMovement;
@@ -24,10 +23,23 @@ namespace GameFields.CommonAnimations
             _data = data;
         }
 
+        protected override void OnDispose()
+        {
+            _data = null;
+            _card = null;
+            _cardMovement = null;
+            _readOnlyCardTransform = null;
+            _playData = null;
+
+            base.OnDispose();
+        }
+
         public bool IsComplete { get; private set; }
 
         public void Play(Card card, CancellationToken token, InvertCardAnimationPlayData data = null)
         {
+            CheckThis();
+
             IsComplete = false;
 
             _card = card;

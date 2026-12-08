@@ -26,19 +26,23 @@ namespace GameFields.Decks
 
         private readonly float _startCardAddPositionX = 0f;
         private readonly float _startCardAddPositionY = 0f;
-        private List<Seat> _seats = new List<Seat>(); // Да, не ридонли. Из-за Shuffle. Не хорошо, но и не хуево
+        private List<Seat> _seats; // Да, не ридонли. Из-за Shuffle. Не хорошо, но и не хуево // UPD: норм
         //[Inject] private FightProcessDBManager _fightProcessDBManager;
 
         private SeatPool _deckSeatPool;
 
         public event Action OnSeatsCountChange;
 
-        public int CountCards => _seats.Count;
+        public int CountCards { get { CheckThis(); return _seats.Count; } }
 
-        public IEnumerable<Card> AllCards => _seats.Select(s => s.Card);
+        public IEnumerable<Card> AllCards { get { CheckThis(); return _seats.Select(s => s.Card); } }
 
         public void Init(SeatPool seatPool, IEnumerable<Card> cards, CancellationToken fightToken, bool withShuffle)
         {
+            StartInit();
+
+            _seats = new List<Seat>();
+
             _deckSeatPool = seatPool;
             _cardBackViewer.Init(_startCardAddPositionX, _startCardAddPositionY);
             _deckHelper.Init(fightToken);
@@ -51,8 +55,6 @@ namespace GameFields.Decks
 
                 //_seats.Add(deckSeat);
 
-
-
                 //BindCard(card.ReadOnlyRectTransform, card.CardMovement);
             }
 
@@ -60,8 +62,23 @@ namespace GameFields.Decks
                 ShuffleCards();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardContainer = null;
+            _cardBackViewer = null;
+            _deckHelper = null;
+            _fightProcessDBManager = null;
+            _seats = null;
+            _deckSeatPool = null;
+            OnSeatsCountChange = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public bool IsHasCards(int count, IEnumerable<int> exceptions = null)
         {
+            CheckThis();
+
             exceptions ??= new List<int>();
 
             return _seats.Where(c => exceptions.Contains(c.Card.ViewData.Number) == false).Count() >= count;
@@ -69,11 +86,15 @@ namespace GameFields.Decks
 
         public bool Contains(int number)
         {
+            CheckThis();
+
             return _seats.Select(c => c.Card.ViewData.Number).Contains(number);
         }
 
         public void SeatCard(Card card, int index = -1)
         {
+            CheckThis();
+
             bool isShuffle = index == -1;
 
             if (index < 0 || index > _seats.Count)
@@ -82,14 +103,9 @@ namespace GameFields.Decks
             Seat deckSeat = GetSeat();
             deckSeat.SetCard(card, SideType.Back, 0.5f);
 
-            //if (AllCards.Count() % _countCardsInGroup == 1)
-            //{
-            //    _cardBackViewer.Add();
-            //}
             CheckBackViewer();
 
             _seats.Insert(index, deckSeat);
-            //_fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, null, card.ViewData.Number.ToString(), "Seat", "Deck");
 
             OnSeatsCountChange?.Invoke();
             WriteFullListIntoDB();
@@ -98,23 +114,17 @@ namespace GameFields.Decks
                 ShuffleCards();
         }
 
-        //public void SeatCardWithoutShuffle(Card card)
-        //{
-        //    int position = Random.Range(0, _cards.Count);
-        //    _cards.Insert(position, card);
-
-        //    OnSeatsCountChange?.Invoke();
-
-        //    BindCard(card.ReadOnlyRectTransform, card.CardMovement);
-        //}
-
         public Card TakeTopCard()
         {
+            CheckThis();
+
             return TakeCardByIndex(_seats.Count - 1);
         }
 
         public int IndexOf(Card card)
         {
+            CheckThis();
+
             Seat seat = _seats.Where(s => s.Card == card).FirstOrDefault();
 
             if (seat == null)
@@ -125,6 +135,8 @@ namespace GameFields.Decks
 
         public bool TryTakeAwayCard(Card card)
         {
+            CheckThis();
+
             if (IsHasCards(1) == false)
                 return false;
 
@@ -135,6 +147,8 @@ namespace GameFields.Decks
 
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions)
         {
+            CheckThis();
+
             List<int> existingIndices = new List<int>();
             List<Card> result = new List<Card>();
 
@@ -187,11 +201,15 @@ namespace GameFields.Decks
 
         public Card ViewCardFromTopDeck(int index = 0)
         {
+            CheckThis();
+
             return _seats[_seats.Count - 1 - index].Card;
         }
 
         public Card ViewCardFromEndDeck(int index = 0)
         {
+            CheckThis();
+
             return _seats[index].Card;
         }
 
@@ -209,16 +227,6 @@ namespace GameFields.Decks
         {
             _seats = Utils.Shuffle(_seats);
             WriteFullListIntoDB();
-            //List<Card> shuffleCards = new List<Card>();
-
-            //while (_cards.Count > 0)
-            //{
-            //    Card card = _cards[Random.Range(0, _cards.Count)];
-            //    shuffleCards.Add(card);
-            //    _cards.Remove(card);
-            //}
-
-            //_cards = shuffleCards;
         }
 
         private void RemoveCard(Card card)
@@ -230,32 +238,13 @@ namespace GameFields.Decks
 
             _seats.Remove(seat);
             seat.Reset();
-            //_fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, null, card.ViewData.Number.ToString(), "Remove", "Deck");
 
             OnSeatsCountChange?.Invoke();
             WriteFullListIntoDB();
 
-            //if (AllCards.Count() % _countCardsInGroup == 0)
-            //{
-            //    _cardBackViewer.Remove();
-            //}
-
             CheckBackViewer();
         }
 
-        //private void BindCard(ReadOnlyTransform cardTransform, Movement cardMovement)
-        //{
-        //    cardTransform.SetParent(_cardContainer.GetTransform());
-
-        //    Vector2 cardAddPosition = new Vector2(_startCardAddPositionX, _startCardAddPositionY);
-
-        //    cardMovement.MoveLocalInstantly(cardAddPosition, cardTransform.GetRotationVector());
-
-        //    if (_seats.Count % _countCardsInGroup == 1)
-        //    {
-        //        _cardBackViewer.Add();
-        //    }
-        //}
         private void CheckBackViewer()
         {
             int countNeed = (AllCards.Count() + (_countCardsInGroup - 1)) / _countCardsInGroup;

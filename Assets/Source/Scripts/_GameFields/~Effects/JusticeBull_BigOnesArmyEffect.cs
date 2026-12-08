@@ -29,12 +29,13 @@ namespace GameFields.Effects
 
         //    Debug.Log("Эффект Быка правосудия(1.1) закончен");
         //}
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _deactivePerson = null;
+
+            base.OnDispose();
         }
+
         protected override bool IsTrueChoice()
         {
             int fromNumber = 26;

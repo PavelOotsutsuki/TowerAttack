@@ -4,10 +4,10 @@ using Tools;
 
 namespace Cards.Views.BigCardViews.Capabilities
 {
-    internal class CardCapabilityLookUp : IData
+    internal class CardCapabilityLookUp : TowerAttackDisposableClass, IData
     {
-        private readonly Dictionary<CardCapability, CardCapabilityData> _dataByEnum;
-        private readonly Dictionary<string, string> _textByTag;
+        private Dictionary<CardCapability, CardCapabilityData> _dataByEnum; // readonly
+        private Dictionary<string, string> _textByTag; // readonly
 
         public CardCapabilityLookUp()
         {
@@ -15,19 +15,36 @@ namespace Cards.Views.BigCardViews.Capabilities
             _textByTag = new Dictionary<string, string>();
         }
 
+        protected override void OnDispose()
+        {
+            // Закоммичу тк думаю что и без этого освободится
+            _dataByEnum = null;
+            _textByTag = null;
+
+            base.OnDispose();
+        }
         public void Add(CardCapability cardCapability, string tag, string toStringValue,
             string description, string colorTag)
         {
+            CheckThis();
+
             _dataByEnum.Add(cardCapability, new CardCapabilityData(toStringValue, description, colorTag));
 
             _textByTag.Add(tag, $"<b><color=#{colorTag}>");
             _textByTag.Add($"/{tag}", "</color></b>");
         }
 
-        public bool ContainsTag(string tag) => _textByTag.ContainsKey(tag);
+        public bool ContainsTag(string tag)
+        {
+            CheckThis();
+
+            return _textByTag.ContainsKey(tag);
+        }
 
         public string GetToStringValue(CardCapability cardCapability)
         {
+            CheckThis();
+
             CheckCardCapability(cardCapability);
 
             return _dataByEnum[cardCapability].ToStringValue;
@@ -35,6 +52,8 @@ namespace Cards.Views.BigCardViews.Capabilities
 
         public string GetDescription(CardCapability cardCapability)
         {
+            CheckThis();
+
             CheckCardCapability(cardCapability);
 
             return _dataByEnum[cardCapability].ToStringValue.ToUpper() + ": " + _dataByEnum[cardCapability].Description;
@@ -42,6 +61,8 @@ namespace Cards.Views.BigCardViews.Capabilities
 
         public string GetTextByTag(string tag)
         {
+            CheckThis();
+
             CheckTag(tag);
 
             return _textByTag[tag];

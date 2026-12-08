@@ -1,12 +1,11 @@
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace Cards.Sounds
 {
-    public class CardSoundRoot : IVolume
+    public class CardSoundRoot : TowerAttackDisposableClass, IVolume
     {
-        private readonly IVolume _soundConfig;
+        private IVolume _soundConfig; // readonly
         private readonly float _maxVolume = 1f;
 
         public CardSoundRoot(IVolume soundConfig)
@@ -14,17 +13,28 @@ namespace Cards.Sounds
             _soundConfig = soundConfig;
         }
 
-        public float Percent => _soundConfig.Percent;
+        protected override void OnDispose()
+        {
+            _soundConfig = null;
 
-        private float Volume => _maxVolume * _soundConfig.Percent;
+            base.OnDispose();
+        }
+
+        public float Percent { get { CheckThis(); return _soundConfig.Percent; } }
+
+        private float Volume { get { CheckThis(); return _maxVolume * _soundConfig.Percent; } }
 
         public void Play(AudioClip clip)
         {
+            CheckThis();
+
             AudioSource.PlayClipAtPoint(clip, Vector3.zero, Volume);
         }
 
         public void SetVolumePercent(float percent)
         {
+            CheckThis();
+
             _soundConfig.SetVolumePercent(percent);
         }
     }

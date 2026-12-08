@@ -1,9 +1,7 @@
 using Cards;
 using UnityEngine;
 using Tools;
-using System;
 using Cysharp.Threading.Tasks;
-using Tools;
 using Tools.Utils.Movements;
 using GameFields.CommonAnimations;
 using Cards.Views;
@@ -11,17 +9,17 @@ using System.Threading;
 
 namespace GameFields.DiscardPiles
 {
-    public class DiscardCardAnimation
+    public class DiscardCardAnimation : TowerAttackDisposableClass
     {
-        private readonly Card _card;
-        private readonly ReadOnlyTransform _readOnlyCardTransform;
-        private readonly Movement _cardMovement;
+        private Card _card; // readonly
+        private ReadOnlyTransform _readOnlyCardTransform; // readonly
+        private Movement _cardMovement; // readonly
 
-        private readonly InvertCardAnimation _invertCardAnimation;
+        private InvertCardAnimation _invertCardAnimation; // readonly
 
-        private readonly DiscardCardAnimationData _data;
-        private readonly Transform _container;
-        private readonly CallbackHandler _callbackHandler;
+        private DiscardCardAnimationData _data; // readonly
+        private Transform _container; // readonly
+        private CallbackHandler _callbackHandler; // readonly
 
         public DiscardCardAnimation(DiscardCardAnimationData data, Transform container, Card card, CallbackHandler callbackHandler)
         {
@@ -36,15 +34,32 @@ namespace GameFields.DiscardPiles
             _cardMovement = _card.CardMovement;
         }
 
+        protected override void OnDispose()
+        {
+            _invertCardAnimation.Dispose();
+
+            _card = null;
+            _readOnlyCardTransform = null;
+            _cardMovement = null;
+            _invertCardAnimation = null;
+            _data = null;
+            _container = null;
+            _callbackHandler = null;
+
+            base.OnDispose();
+        }
+
         public void Play(CancellationToken token)
         {
+            CheckThis();
+
             DiscardingCard(token).Forget();
         }
 
         private async UniTask DiscardingCard(CancellationToken token)
         {
             _readOnlyCardTransform.SetParent(_container);
-            
+
             _card.SetDiscardSide();
 
             _card.SetActiveInteraction(false);
@@ -55,36 +70,10 @@ namespace GameFields.DiscardPiles
 
             _invertCardAnimation.Play(_card, token);
 
-            //InvertCardFront();
-            //yield return new WaitForSeconds(_data.InvertCardFrontDuration);
-
-            //_card.SetSide(SideType.Back);
-
-            //InvertCardBack();
-            //yield return new WaitForSeconds(_data.InvertCardBackDuration + _data.DelayAfterInvert);
-
             await UniTask.WaitUntil(() => _invertCardAnimation.IsComplete, cancellationToken: token);
 
-            //_callbackHandler?.Invoke(_card);
             _callbackHandler.Complete();
         }
-
-        //private void InvertCardFront()
-        //{
-        //    Vector3 scaleVector = _card.DefaultScaleVector;
-        //    Vector3 position = _readOnlyCardTransform.GetPosition();
-
-        //    //_cardMovement.MoveLinear(position, _data.InvertRotation, _data.InvertCardFrontDuration, scaleVector);
-        //    _cardMovement.MoveLinear(position, new Vector3(0f, -45f, 0f), _data.InvertCardFrontDuration, scaleVector);
-        //}
-
-        //private void InvertCardBack()
-        //{
-        //    Vector3 endRotationVector = Vector3.zero;
-        //    Vector3 position = _readOnlyCardTransform.GetPosition();
-
-        //    _cardMovement.MoveSmoothly(position, endRotationVector, _data.InvertCardBackDuration, _readOnlyCardTransform.GetLocalScale());
-        //}
 
         private void IncreaseCard()
         {

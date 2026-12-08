@@ -31,17 +31,16 @@ namespace GameFields.Effects
             Play();
         }
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
-            base.Dispose();
-
             _activePerson = null;
             _variantCardCreator = null;
             _effectCreator = null;
             _data = null;
             _effectDuration = null;
-        }
 
+            base.OnDispose();
+        }
         //public override void End()
         //{
         //    base.End();
@@ -53,7 +52,7 @@ namespace GameFields.Effects
         {
             IReadOnlyList<VariantCard> variantCards = _variantCardCreator.CreateByEffect(_effectType);
 
-            DiscoverResult discoverResult = new DiscoverResult();
+            using DiscoverResult discoverResult = new DiscoverResult();
             _activePerson.DiscoverCards(variantCards, "Выберите эффект", discoverResult);
 
             await UniTask.WaitUntil(() => discoverResult.IsComplete, cancellationToken: Token);
@@ -62,17 +61,15 @@ namespace GameFields.Effects
             CardEffectConfig effectConfig = variantCard.EffectConfig;
 
             //Effect realEffect = _effectCreator.Invoke(effectConfig, _callback);
-            Effect realEffect = _effectCreator.Invoke(effectConfig.Type, new CardEffectData(_data.Card, effectConfig.Duration, null),
+            using Effect realEffect = _effectCreator.Invoke(effectConfig.Type, new CardEffectData(_data.Card, effectConfig.Duration, null),
                 _effectDuration);
 
             foreach (VariantCard variant in variantCards)
             {
-                variant.Destroy();
+                variant.Kill();
             }
 
-            await UniTask.WaitUntil(() => realEffect.IsComplete, cancellationToken: Token);
-
-            realEffect.Dispose();
+            await UniTask.WaitUntil(() => realEffect.IsComplete, cancellationToken: Token); // Ждем конца чтобы спокойно проDispose-ить realEffect
         }
     }
 }
