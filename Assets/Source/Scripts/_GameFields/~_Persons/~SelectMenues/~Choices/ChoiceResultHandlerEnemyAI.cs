@@ -6,11 +6,11 @@ using Tools.UI;
 
 namespace GameFields.Persons.SelectMenues.Choices
 {
-    public class ChoiceResultHandlerEnemyAI : ISelectResultHandler, ICompletable, IEnemyAIObject
+    public class ChoiceResultHandlerEnemyAI : TowerAttackDisposableClass, ISelectResultHandler, ICompletable, IEnemyAIObject
     {
-        private readonly InformationLabel _informationLabel;
-        private readonly InformationLabelData _informationLabelData;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private InformationLabel _informationLabel; // readonly
+        private InformationLabelData _informationLabelData; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
         private bool _isComplete;
 
@@ -24,10 +24,21 @@ namespace GameFields.Persons.SelectMenues.Choices
             _isComplete = false;
         }
 
-        public bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _informationLabel = null;
+            _informationLabelData = null;
+            _fightProcessDBManager = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void SetResult(SetSelectResultData data)
         {
+            CheckThis();
+
             _isComplete = false;
 
             SettingResult(data).Forget();

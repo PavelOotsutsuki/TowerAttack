@@ -1,13 +1,8 @@
-using System;
 using System.Collections.Generic;
-using Cards;
-using Cards.Views;
 using GameFields.Persons.ConfirmableNumbersView;
 using Tools;
-using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 
 namespace GameFields.Persons.Towers
@@ -23,12 +18,24 @@ namespace GameFields.Persons.Towers
 
         public void Init(ConfirmableNumbersViewRoot confirmableNumbersViewRoot)
         {
+            StartInit();
+
             _confirmableNumbersViewRoot = confirmableNumbersViewRoot;
             _canvasGroup.blocksRaycasts = false;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _canvasGroup = null;
+            _confirmableNumbersViewRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -40,6 +47,8 @@ namespace GameFields.Persons.Towers
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -51,12 +60,14 @@ namespace GameFields.Persons.Towers
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
             //Debug.Log("TowerEnemyHelper.OnPointerEnter");
             _confirmableNumbersViewRoot.Activate();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
             //Debug.Log("TowerEnemyHelper.OnPointerExit");
             _confirmableNumbersViewRoot.Deactivate();
         }

@@ -3,7 +3,6 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.LookCardMenues
 {
@@ -19,6 +18,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Init(float duration)
         {
+            StartInit();
+
             IsComplete = false;
             _duration = duration;
             _rectTransform.rotation = Quaternion.identity;
@@ -26,8 +27,20 @@ namespace GameFields.Persons.LookCardMenues
             _movement = new Movement(_rectTransform);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _movement.Dispose();
+
+            _rectTransform = null;
+            _movement = null;
+            
+            base.OnBeforeDestroy();
+        }
+
         public void Show(LookCardMenuCardViewLogicData data)
         {
+            CheckThis();
+
             IsComplete = false;
 
             _rectTransform.sizeDelta = new Vector2(data.CardWidth, data.CardHeight);

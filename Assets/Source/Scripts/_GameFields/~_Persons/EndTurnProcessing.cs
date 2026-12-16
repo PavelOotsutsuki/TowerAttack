@@ -1,27 +1,22 @@
-using System.Collections;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFields.EndTurnButtons;
-using GameFields.InputSettings;
 using GameFields.Persons.EffectHandlers;
-using GameFields.Persons.Hands;
 using Tools.InputSettings;
-using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons
 {
     internal class EndTurnProcessing : PersonStep, IInputLogicObject
     {
-        private readonly IEndTurnButtonStateWatcher _endTurnButtonStateWatcher;
-        private readonly PersonEffectsHandler _personEffectsHandler;
+        private IEndTurnButtonStateWatcher _endTurnButtonStateWatcher; // readonly
+        private PersonEffectsHandler _personEffectsHandler; // readonly
         //private readonly IHandBlockable _handBlockable;
         //private readonly GameFieldObjectsActivator _gameFieldObjectsActivator;
 
         private bool _isComplete;
 
         public EndTurnProcessing(IEndTurnButtonStateWatcher endTurnButtonStateWatcher,// IHandBlockable handBlockable,
-            InteractionActivator interactionActivator, PersonEffectsHandler personEffectsHandler, CancellationToken token): base(interactionActivator, token)
+            InteractionActivator interactionActivator, PersonEffectsHandler personEffectsHandler, CancellationToken token) : base(interactionActivator, token)
         {
             _isComplete = false;
             _endTurnButtonStateWatcher = endTurnButtonStateWatcher;
@@ -30,7 +25,15 @@ namespace GameFields.Persons
             //_gameFieldObjectsActivator = gameFieldObjectsActivator;
         }
 
-        public override bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _endTurnButtonStateWatcher = null;
+            _personEffectsHandler = null;
+
+            base.OnDispose();
+        }
+
+        public override bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         protected override void OnStartStep()
         {

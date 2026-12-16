@@ -5,7 +5,6 @@ using Tools;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.LightControls
 {
@@ -25,6 +24,8 @@ namespace GameFields.LightControls
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             _defaultParent = _transform.parent;
@@ -33,8 +34,23 @@ namespace GameFields.LightControls
             _lightFrame.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _transform = null;
+            _lightFrame = null;
+            _lightObjectsParent = null;
+            _defaultParent = null;
+            _lightParent = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show()
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -49,6 +65,8 @@ namespace GameFields.LightControls
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 
@@ -67,7 +85,7 @@ namespace GameFields.LightControls
             await UniTask.WaitUntil(() => _lightFrame.IsComplete, cancellationToken: token);
 
             //if (IsShown == false)
-                _transform.SetParent(_defaultParent);
+            _transform.SetParent(_defaultParent);
         }
 
         #region AutomaticFillComponents

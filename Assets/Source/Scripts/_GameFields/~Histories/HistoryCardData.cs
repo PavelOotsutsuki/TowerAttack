@@ -4,16 +4,23 @@ using Tools;
 
 namespace GameFields.Histories
 {
-    public class HistoryCardData// : IData // Убрал тк слишком жестко для IData
+    public class HistoryCardData : TowerAttackDisposableClass// : IData // Убрал тк слишком жестко для IData
     {
         private readonly bool _canView;
-        private readonly CardViewData _cardViewData;
+        private CardViewData _cardViewData; // readonly
 
         public HistoryCardData(Card card)
         {
             _canView = card.IsVisibleByPlayer;
             //_canView = true; // УБРАТЬ!
             _cardViewData = _canView ? card.ViewData : null;
+        }
+
+        protected override void OnDispose()
+        {
+            _cardViewData = null;
+
+            base.OnDispose();
         }
 
         public bool EqualsCardViewData(HistoryCardData historyCardData)
@@ -27,10 +34,10 @@ namespace GameFields.Histories
             return _cardViewData == historyCardData._cardViewData;
         }
 
-        public bool CanView => _canView;
-        public string Name => _cardViewData is null ? "?" : _cardViewData.Name;
-        public string Number => _cardViewData is null ? "?" : _cardViewData.Number.ToString();
-        public CardViewData CardViewData => _cardViewData;
+        public bool CanView { get { CheckThis(); return _canView; } }
+        public string Name { get { CheckThis(); return _cardViewData is null ? "?" : _cardViewData.Name; } }
+        public string Number { get { CheckThis(); return _cardViewData is null ? "?" : _cardViewData.Number.ToString(); } }
+        public CardViewData CardViewData { get { CheckThis(); return _cardViewData; } }
         //public string NumberForDB => _cardViewData.Number.ToString(); // УБРАТЬ!!!
     }
 }

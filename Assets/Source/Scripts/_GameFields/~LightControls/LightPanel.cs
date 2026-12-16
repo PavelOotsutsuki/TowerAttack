@@ -4,7 +4,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.LightControls
 {
@@ -20,14 +19,26 @@ namespace GameFields.LightControls
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             gameObject.SetActive(true);
             _fadablePanel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _fadablePanel = null;
+            _transform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show()
         {
+            CheckThis();
+
             if (IsShown == true)
                 return;
 
@@ -39,6 +50,8 @@ namespace GameFields.LightControls
 
         public void Hide()
         {
+            CheckThis();
+
             if (IsShown == false)
                 return;
 

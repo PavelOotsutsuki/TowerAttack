@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using GameFields.EndTurnButtons;
-using GameFields.FightMenues;
 using GameFields.Persons;
 using GameFields.Persons.EnemyProcessImitations;
 using GameFields.Persons.LookCardMenues;
@@ -10,23 +9,22 @@ using Menues;
 using Tools;
 using Tools.InputSettings;
 using UnityEngine;
-using Tools;
 using static UnityEngine.InputSystem.InputAction;
 
 namespace GameFields.InputSettings
 {
-    public class GameFieldInputRoot : IWorkable
+    public class GameFieldInputRoot : TowerAttackDisposableClass, IWorkable
     {
         private bool _isFightMenu;
         private bool _isEnable;
 
-        private readonly InputActions _inputActions;
-        private readonly IDeactivatable _endTurnButtonDeactivatable;
-        private readonly IWorkable _fightMenu;
-        private readonly IWorkable _historyMenu;
-        private readonly Dictionary<IInputLogicObject, IInputLogic> _logics;
+        private InputActions _inputActions; // readonly
+        private IDeactivatable _endTurnButtonDeactivatable; // readonly
+        private IWorkable _fightMenu; // readonly
+        private IWorkable _historyMenu; // readonly
+        // private Dictionary<IInputLogicObject, IInputLogic> _logics; // readonly
 
-        private readonly MenuInputLogic _fightMenuInputLogic;
+        private MenuInputLogic _fightMenuInputLogic; // readonly
 
         private IInputLogic _currentLogic;
 
@@ -38,7 +36,7 @@ namespace GameFields.InputSettings
             _fightMenuInputLogic = new MenuInputLogic(fightMenuInputActivateWatcher);
             _fightMenu = fightMenu;
             _historyMenu = historyMenu;
-            _logics = new Dictionary<IInputLogicObject, IInputLogic>();
+            // _logics = new Dictionary<IInputLogicObject, IInputLogic>();
             _endTurnButtonDeactivatable = endTurnButtonDeactivatable;
 
             _isFightMenu = false;
@@ -52,7 +50,7 @@ namespace GameFields.InputSettings
             Deactivate();
         }
 
-        ~GameFieldInputRoot()
+        protected override void OnDispose()
         {
             _inputActions.GameField.Enter.performed -= OnEnter;
             _inputActions.GameField.Esc.performed -= OnEsc;
@@ -64,12 +62,34 @@ namespace GameFields.InputSettings
             _inputActions.GameField.UpArrow.performed -= OnUpArrow;
 
             _inputActions?.Disable();
+            _fightMenuInputLogic.Dispose();
+            _currentLogic?.Dispose();
+            // if (_logics != null)
+            // {
+            //     if (_logics.Count > 0)
+            //     {
+            //         foreach (KeyValuePair<IInputLogicObject, IInputLogic> logicPair in _logics)
+            //         {
+            //             logicPair.Value.Dispose();
+            //         }
+            //     }
+            // }
 
-            Debug.Log("Destructor: GameFieldInputRoot()");
+            _inputActions = null;
+            _endTurnButtonDeactivatable = null;
+            _fightMenu = null;
+            _historyMenu = null;
+            // _logics = null;
+            _fightMenuInputLogic = null;
+            _currentLogic = null;
+
+            base.OnDispose();
         }
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -79,6 +99,8 @@ namespace GameFields.InputSettings
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -88,11 +110,15 @@ namespace GameFields.InputSettings
 
         public void Pause()
         {
+            CheckThis();
+
             _isEnable = false;
         }
 
         public void ActivateFightMenu()
         {
+            CheckThis();
+
             _isFightMenu = true;
             SetSubscribes();
             Unpause();
@@ -100,6 +126,8 @@ namespace GameFields.InputSettings
 
         public void DeactivateFightMenu()
         {
+            CheckThis();
+
             _isFightMenu = false;
             SetSubscribes();
             Unpause();
@@ -107,28 +135,44 @@ namespace GameFields.InputSettings
 
         public void SetInputType(IInputLogicObject inputLogicObject)
         {
-            ClearLogics();
+            CheckThis();
 
-            if (_logics.ContainsKey(inputLogicObject))
-            {
-                _currentLogic = _logics[inputLogicObject];
-            }
-            else
-            {
-                _currentLogic = inputLogicObject switch
-                {
-                    EndTurnProcessing => new EndTurnButtonInputLogic(_endTurnButtonDeactivatable),
-                    SelectMenuPlayer selectMenuPlayer => new SelectMenuPlayerInputLogic(selectMenuPlayer),
-                    LookCardMenuPlayer lookCardMenuPlayer => new LookCardMenuPlayerInputLogic(lookCardMenuPlayer),
-                    TurnProcessing => new TurnProcessingInputLogic(),
-                    EnemyDragAndDropImitation => new EnemyDragAndDropImitationInputLogic(),
-                    CardActionProcessingEnemyAI => new CardActionProcessingEnemyAIInputLogic(),
-                    OnBeforeEndTurnProcessing => new OnBeforeEndTurnProcessingInputLogic(),
-                    _ => throw new NullReferenceException($"Ошибка задания логики Input-a. Неизвестный IInputLogicObject: {inputLogicObject}")
-                };
+            // ClearLogics();
 
-                _logics.Add(inputLogicObject, _currentLogic);
-            }
+            // if (_logics.ContainsKey(inputLogicObject))
+            // {
+            //     _currentLogic = _logics[inputLogicObject];
+            // }
+            // else
+            // {
+            _currentLogic?.Dispose();
+
+            _currentLogic = inputLogicObject switch
+            {
+                EndTurnProcessing => new EndTurnButtonInputLogic(_endTurnButtonDeactivatable),
+                SelectMenuPlayer selectMenuPlayer => new SelectMenuPlayerInputLogic(selectMenuPlayer),
+                LookCardMenuPlayer lookCardMenuPlayer => new LookCardMenuPlayerInputLogic(lookCardMenuPlayer),
+                TurnProcessing => new TurnProcessingInputLogic(),
+                EnemyDragAndDropImitation => new EnemyDragAndDropImitationInputLogic(),
+                CardActionProcessingEnemyAI => new CardActionProcessingEnemyAIInputLogic(),
+                OnBeforeEndTurnProcessing => new OnBeforeEndTurnProcessingInputLogic(),
+                _ => throw new NullReferenceException($"Ошибка задания логики Input-a. Неизвестный IInputLogicObject: {inputLogicObject}")
+            };
+
+            //     _logics.Add(inputLogicObject, _currentLogic);
+            // }
+
+            // Debug.Log($"_logics.Count: {_logics.Count}");
+
+            // if (_logics.Count > 0)
+            // {
+            //     int counter = 0;
+            //     foreach (KeyValuePair<IInputLogicObject, IInputLogic> logic in _logics)
+            //     {
+            //         counter++;
+            //         Debug.Log($"{counter}. {logic.Key}:::{logic.Value}");
+            //     }
+            // }
 
             SetSubscribes();
             Unpause();
@@ -163,27 +207,29 @@ namespace GameFields.InputSettings
 
         }
 
-        private void ClearLogics()
-        {
-            List<IInputLogicObject> deletableKeys = new List<IInputLogicObject>();
+        // private void ClearLogics()
+        // {
+        //     List<IInputLogicObject> deletableKeys = new List<IInputLogicObject>();
 
-            foreach (IInputLogicObject logic in _logics.Keys)
-            {
-                if (logic == null)
-                {
-                    Debug.Log($"_logics содержит null-s: {logic}");
-                    deletableKeys.Add(logic);
-                }
-            }
+        //     foreach (IInputLogicObject logic in _logics.Keys)
+        //     {
+        //         if (logic == null)
+        //         {
+        //             Debug.Log($"_logics содержит null-s: {logic}");
+        //             deletableKeys.Add(logic);
+        //         }
+        //     }
 
-            if (deletableKeys.Count > 0)
-            {
-                foreach (IInputLogicObject logic in deletableKeys)
-                {
-                    _logics.Remove(logic);
-                }
-            }
-        }
+        //     if (deletableKeys.Count > 0)
+        //     {
+        //         foreach (IInputLogicObject logic in deletableKeys)
+        //         {
+        //             IInputLogic deletableLogic = _logics[logic];
+        //             deletableLogic.Dispose();
+        //             _logics.Remove(logic);
+        //         }
+        //     }
+        // }
 
         private void Unpause()
         {

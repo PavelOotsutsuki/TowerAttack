@@ -1,15 +1,11 @@
-using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cards;
 using Cards.Views;
-using GameFields.Seats;
 using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Discovers
 {
@@ -26,10 +22,12 @@ namespace GameFields.Persons.Discovers
 
         private DiscoverResult _currentResult;
 
-        public int MaxSeats => Seats.Length;
+        public int MaxSeats { get { CheckThis(); return Seats.Length; } }
 
         public virtual void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             Token = fightToken;
 
             InitSeats();
@@ -37,8 +35,19 @@ namespace GameFields.Persons.Discovers
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Seats = null;
+            Cards = null;
+            _currentResult = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void OnMakeChoice(IDiscoverable card)
         {
+            CheckThis();
+
             foreach (DiscoverSeat seat in Seats)
             {
                 seat.Reset();
@@ -51,6 +60,8 @@ namespace GameFields.Persons.Discovers
 
         public virtual void Activate(DiscoverActivateData data)
         {
+            CheckThis();
+
             Cards = data.Cards;
             _currentResult = data.DiscoverResult;
 
@@ -181,7 +192,7 @@ namespace GameFields.Persons.Discovers
         {
             foreach (DiscoverSeat seat in Seats)
             {
-                seat.Init(this, _cardScaleFactor, _viewDuration, this,  Token);
+                seat.Init(this, _cardScaleFactor, _viewDuration, this, Token);
             }
         }
 
@@ -200,7 +211,7 @@ namespace GameFields.Persons.Discovers
         [ContextMenu(nameof(DefineSeats))]
         private ComponentAttachInfo DefineSeats()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref Seats);
+            return AutomaticFillComponents.DefineComponent(this, ref Seats);
         }
 
         #endregion

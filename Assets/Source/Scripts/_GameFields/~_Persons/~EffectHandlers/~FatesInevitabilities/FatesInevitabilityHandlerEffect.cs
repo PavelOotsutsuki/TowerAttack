@@ -1,11 +1,12 @@
 using Cards;
+using Tools;
 
 namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
 {
-    public class FatesInevitabilityHandlerEffect
+    public class FatesInevitabilityHandlerEffect : TowerAttackDisposableClass
     {
         private readonly int _startTurns;
-        private readonly Card _card;
+        private Card _card; // readonly
 
         private int _restTurns;
 
@@ -16,20 +17,33 @@ namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
             _restTurns = _startTurns;
         }
 
-        public Card Card => _card;
+        protected override void OnDispose()
+        {
+            _card = null;
+
+            base.OnDispose();
+        }
+
+        public Card Card { get { CheckThis(); return _card; } }
 
         public bool CanActivate() // Если ход первый, то способность не активируем
         {
+            CheckThis();
+
             return _startTurns == _restTurns == false;
         }
 
         public void Next()
         {
+            CheckThis();
+
             _restTurns--;
         }
 
         public bool IsReadyToDestroy()
         {
+            CheckThis();
+
             return _restTurns <= 0;
         }
     }

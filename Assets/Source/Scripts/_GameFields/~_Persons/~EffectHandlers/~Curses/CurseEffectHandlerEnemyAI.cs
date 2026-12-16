@@ -12,8 +12,8 @@ namespace GameFields.Persons.EffectHandlers.Curses
     {
         private const string PersonDefaultText = "Наложенное Вами проклятье:";
 
-        private readonly InformationLabel _informationLabel;
-        private readonly SignalBus _bus;
+        private InformationLabel _informationLabel; // readonly
+        private SignalBus _bus; // readonly
 
         public CurseEffectHandlerEnemyAI(ICardNumberKeeper enemyTower, InformationLabel informationLabel,
             ConfirmableNumbers confirmableNumbersPlayer, SelectNumbersList cursedNumbersPlayer, SignalBus bus,
@@ -22,6 +22,14 @@ namespace GameFields.Persons.EffectHandlers.Curses
         {
             _informationLabel = informationLabel;
             _bus = bus;
+        }
+
+        protected override void OnDispose()
+        {
+            _informationLabel = null;
+            _bus = null;
+
+            base.OnDispose();
         }
 
         protected override string GetPersonFeature()

@@ -1,13 +1,13 @@
-using GameFields.InputSettings;
+using Tools;
 using Tools.InputSettings;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuPlayerInputLogic : IInputLogic, IEnterPressHandler, IRightArrowPressHandler, ILeftArrowPressHandler
+    public class LookCardMenuPlayerInputLogic : TowerAttackDisposableClass, IInputLogic, IEnterPressHandler, IRightArrowPressHandler, ILeftArrowPressHandler
     {
-        private readonly IEnterPressHandler _enterPressHandler;
-        private readonly IRightArrowPressHandler _rightArrowPressHandler;
-        private readonly ILeftArrowPressHandler _leftArrowPressHandler;
+        private IEnterPressHandler _enterPressHandler; // readonly
+        private IRightArrowPressHandler _rightArrowPressHandler; // readonly
+        private ILeftArrowPressHandler _leftArrowPressHandler; // readonly
 
         public LookCardMenuPlayerInputLogic(LookCardMenuPlayer lookCardMenuPlayer)
         {
@@ -16,18 +16,33 @@ namespace GameFields.Persons.LookCardMenues
             _leftArrowPressHandler = lookCardMenuPlayer;
         }
 
+        protected override void OnDispose()
+        {
+            _enterPressHandler = null;
+            _rightArrowPressHandler = null;
+            _leftArrowPressHandler = null;
+
+            base.OnDispose();
+        }
+
         public void OnEnter()
         {
+            CheckThis();
+
             _enterPressHandler.OnEnter();
         }
 
         public void OnRightArrow()
         {
+            CheckThis();
+
             _rightArrowPressHandler.OnRightArrow();
         }
 
         public void OnLeftArrow()
         {
+            CheckThis();
+
             _leftArrowPressHandler.OnLeftArrow();
         }
     }

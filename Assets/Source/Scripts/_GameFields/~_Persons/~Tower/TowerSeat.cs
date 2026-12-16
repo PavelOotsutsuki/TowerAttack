@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using GameFields.Seats;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Persons.Towers
@@ -11,7 +10,14 @@ namespace GameFields.Persons.Towers
     {
         [SerializeField] private Image _image;
 
-        public Image Image => _image;
+        protected override void OnBeforeDestroy()
+        {
+            _image = null;
+
+            base.OnBeforeDestroy();
+        }
+
+        public Image Image { get { CheckThis(); return _image; } }
 
         #region AutomaticFillComponents
         [ContextMenu(nameof(DefineAllComponents) + nameof(TowerSeat))]

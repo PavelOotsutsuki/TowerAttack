@@ -2,7 +2,6 @@ using System.Threading;
 using Cards;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
@@ -11,9 +10,9 @@ namespace GameFields.Persons.EnemyProcessImitations
         private const float SelectYDirection = 1;
         private const float UnselectYDirection = -1;
 
-        private readonly EnemyDragAndDropImitationData _data;
-        private readonly CardDragAndDropImitationActions _cardImitationActions;
-        private readonly Card _targetCard;
+        private EnemyDragAndDropImitationData _data; // readonly
+        private CardDragAndDropImitationActions _cardImitationActions; // readonly
+        private Card _targetCard; // readonly
 
         public DragAndDropBehaviour1(EnemyDragAndDropImitationData data, CardDragAndDropImitationActions cardImitationActions,
             Card targetCard, CancellationToken fightToken) : base(fightToken)
@@ -21,6 +20,15 @@ namespace GameFields.Persons.EnemyProcessImitations
             _data = data;
             _cardImitationActions = cardImitationActions;
             _targetCard = targetCard;
+        }
+
+        protected override void OnDispose()
+        {
+            _data = null;
+            _cardImitationActions = null;
+            _targetCard = null;
+
+            base.OnDispose();
         }
 
         protected override async UniTask OnActivating(CancellationToken token)

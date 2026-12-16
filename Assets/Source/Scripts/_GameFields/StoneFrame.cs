@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
-using Tools.Utils.Screens;
 using UnityEngine;
-using Tools;
 
 namespace GameFields
 {
@@ -17,22 +15,39 @@ namespace GameFields
         private float _thisHeight;
         private float _thisWidth;
 
-        private readonly List<Stone> _currentStones = new List<Stone>();
+        private List<Stone> _currentStones;// readonly
 
         //private readonly List<Stone> _points = new List<Stone>();
         //private readonly Dictionary<Stone, Vector2> _stonesInfo = new Dictionary<Stone, Vector2>();
 
-        private int CountVariants => _stoneVariants.Length;
+        private int CountVariants { get { CheckThis(); return _stoneVariants.Length; } }
 
         public void Init()
         {
+            StartInit();
+
+            _currentStones = new List<Stone>();
             _ROTransform = new ReadOnlyRectTransform(_targetTransform);
 
             Deactivate();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _ROTransform.Dispose();
+
+            _stoneVariants = null;
+            _targetTransform = null;
+            _ROTransform = null;
+            _currentStones = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             CreateFrame();
 
             gameObject.SetActive(true);
@@ -40,6 +55,8 @@ namespace GameFields
 
         public void Deactivate()
         {
+            CheckThis();
+
             gameObject.SetActive(false);
         }
 
@@ -120,6 +137,7 @@ namespace GameFields
                 Stone template = _stoneVariants[Random.Range(0, CountVariants)];
 
                 Stone stone = Instantiate(template, _targetTransform);
+                stone.Init();
                 //_points.Add(stone);
                 _currentStones.Add(stone);
 
@@ -129,8 +147,8 @@ namespace GameFields
                 Vector2 stoneSize = new Vector2(StoneWidth + offsetX, StoneHeight + offsetY);
 
                 RectTransform stoneRectTransform = (RectTransform)stone.transform;
-                ReadOnlyRectTransform ROStoneTransform = new ReadOnlyRectTransform(stoneRectTransform);
-                Movement stoneMovement = new Movement(stoneRectTransform);
+                using ReadOnlyRectTransform ROStoneTransform = new ReadOnlyRectTransform(stoneRectTransform);
+                using Movement stoneMovement = new Movement(stoneRectTransform);
 
                 ROStoneTransform.SetSize(stoneSize);
 
@@ -168,7 +186,7 @@ namespace GameFields
                 stepY *= directionVectorY;
 
                 Vector2 step = new Vector2(stepX, stepY);
-                currentPosition += step; 
+                currentPosition += step;
             }
 
 

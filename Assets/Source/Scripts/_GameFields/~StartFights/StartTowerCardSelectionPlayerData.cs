@@ -2,7 +2,6 @@ using System;
 using GameFields.CommonAnimations;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.StartFights
 {

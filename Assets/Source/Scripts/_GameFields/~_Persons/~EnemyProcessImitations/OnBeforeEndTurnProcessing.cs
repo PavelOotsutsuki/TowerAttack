@@ -6,7 +6,7 @@ namespace GameFields.Persons.EnemyProcessImitations
 {
     internal class OnBeforeEndTurnProcessing : PersonStep, IInputLogicObject
     {
-        private readonly PersonEffectsHandler _personEffectsHandler;
+        private PersonEffectsHandler _personEffectsHandler; // readonly
 
         private bool _isComplete;
 
@@ -17,7 +17,14 @@ namespace GameFields.Persons.EnemyProcessImitations
             _personEffectsHandler = personEffectsHandler;
         }
 
-        public override bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _personEffectsHandler = null;
+
+            base.OnDispose();
+        }
+
+        public override bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         protected override void OnStartStep()
         {

@@ -6,7 +6,6 @@ using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
 using Tools;
-using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
 {
@@ -21,13 +20,29 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Init(BigCardRoot bigCardRoot, CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _seatMovement = new Movement(_rectTransform);
             _lookCardMenuCard.Init(bigCardRoot, cardCapabilityDescription);
             Reset();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _seatMovement.Dispose();
+
+            _rectTransform = null;
+            _lookCardMenuCard = null;
+            _card = null;
+            _seatMovement = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void SetCard(Card card, Vector2? sizeDelta = null)
         {
+            CheckThis();
+
             Reset();
 
             sizeDelta ??= _card.RORTransform.GetSizeDelta();
@@ -39,12 +54,16 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Reset()
         {
+            CheckThis();
+
             _card = null;
             _lookCardMenuCard.Deactivate();
         }
 
         public void SetLocalPositionValues(Vector3 position, Vector3 rotation, float duration = 0f)
         {
+            CheckThis();
+
             _seatMovement.MoveLocalSmoothly(position, rotation, duration);
         }
 
@@ -55,7 +74,7 @@ namespace GameFields.Persons.LookCardMenues
             List<ComponentAttachInfo> list = new List<ComponentAttachInfo>
             {
                 DefineRectTransform(),
-                DefineDiscoverCard()
+                DefineLookCardMenuCard()
             };
 
             return list;
@@ -67,8 +86,8 @@ namespace GameFields.Persons.LookCardMenues
             return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
         }
 
-        [ContextMenu(nameof(DefineDiscoverCard))]
-        private ComponentAttachInfo DefineDiscoverCard()
+        [ContextMenu(nameof(DefineLookCardMenuCard))]
+        private ComponentAttachInfo DefineLookCardMenuCard()
         {
             return AutomaticFillComponents.DefineComponent(this, ref _lookCardMenuCard, ComponentLocationTypes.InChildren);
         }

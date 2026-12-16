@@ -2,30 +2,55 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Linq;
-using Servers;
 using Cards.Views;
+using Tools;
 
 namespace GameFields.Histories
 {
-    public class HistoryRoot : IHistoryCardLinkHandler
+    public class HistoryRoot : TowerAttackDisposableClass, IHistoryCardLinkHandler
     {
-        private readonly List<HistoryData> _historyMsg = new List<HistoryData>();
+        private List<HistoryData> _historyMsg; // readonly
         private readonly int _maxCountHistoryPositions = 500;
 
-        private readonly IHistoryInputType _historyInputType;
-        private readonly FightProcessDBManager _fightProcessDBManager; // Сейчас не надо ,но пока оставлю. Мб захожу логировать историю
+        private IHistoryInputType _historyInputType; // readonly
+        // private readonly FightProcessDBManager _fightProcessDBManager; // Сейчас не надо ,но пока оставлю. Мб захожу логировать историю
 
         public event Action<string> OnChangedByText;
         public event Action OnChangedWithoutText;
 
-        public HistoryRoot(IHistoryInputType historyInputType, FightProcessDBManager fightProcessDBManager)
+        public HistoryRoot(IHistoryInputType historyInputType)
         {
             _historyInputType = historyInputType;
-            _fightProcessDBManager = fightProcessDBManager;
+
+            _historyMsg = new List<HistoryData>();
+            // _fightProcessDBManager = fightProcessDBManager;
+        }
+
+        protected override void OnDispose()
+        {
+            if (_historyMsg != null)
+            {
+                if (_historyMsg.Count > 0)
+                {
+                    foreach (HistoryData historyData in _historyMsg)
+                    {
+                        historyData.Dispose();
+                    }
+                }
+            }
+
+            _historyMsg = null;
+            _historyInputType = null;
+            OnChangedByText = null;
+            OnChangedWithoutText = null;
+
+            base.OnDispose();
         }
 
         CardViewData IHistoryCardLinkHandler.GetDataByLink(string link)
         {
+            CheckThis();
+
             string[] linkData = link.Split('|');
 
             if (linkData.Length != 2)
@@ -39,6 +64,8 @@ namespace GameFields.Histories
 
         public string GetHistoryList(bool cardAsNumber)
         {
+            CheckThis();
+
             if (_historyMsg.Count == 0)
                 return "Пока ничего нет!";
 
@@ -57,12 +84,20 @@ namespace GameFields.Histories
 
         public void AddMsg(HistoryData historyData)
         {
+            CheckThis();
+
             if (_historyMsg.Count > _maxCountHistoryPositions)
+            {
+                historyData.Dispose();
                 throw new Exception("Слишком много msg в истории");
+            }
 
             // Проверяем есть ли идентичные записи
             if (IsDuplicate(historyData))
+            {
+                historyData.Dispose();
                 return;
+            }
 
             //_fightProcessDBManager.WriteFightProcessAction(historyData.TurnForDB, historyData.IsPlayersAction, historyData.FirstData.Number, historyData.Msg, null);
             // Проверяем должна ли входить в существующую
@@ -70,7 +105,9 @@ namespace GameFields.Histories
             {
                 if (_historyMsg.Count == _maxCountHistoryPositions)
                 {
-                    _historyMsg.Remove(_historyMsg[0]);
+                    HistoryData deletedData = _historyMsg[0];
+                    _historyMsg.Remove(deletedData);
+                    deletedData.Dispose();
                 }
 
                 _historyMsg.Add(historyData);

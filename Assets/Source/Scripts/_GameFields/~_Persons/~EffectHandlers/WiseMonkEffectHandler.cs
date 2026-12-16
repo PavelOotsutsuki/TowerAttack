@@ -6,17 +6,26 @@ namespace GameFields.Persons.EffectHandlers
 {
     public class WiseMonkEffectHandler : EffectHandler, IEffectHandlerActiveWatcher, ILengthyEffectHandler
     {
-        private readonly List<Card> _effectedCards;
+        private List<Card> _effectedCards; // readonly
 
         public WiseMonkEffectHandler(FightProcessDBManager fightProcessDBManager, bool isPlayersObject) : base(fightProcessDBManager, isPlayersObject)
         {
             _effectedCards = new List<Card>();
         }
 
-        public bool IsActive => _effectedCards.Count > 0;
+        protected override void OnDispose()
+        {
+            _effectedCards = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsActive { get { CheckThis(); return _effectedCards.Count > 0; } }
 
         public void Activate(Card card)
         {
+            CheckThis();
+
             if (_effectedCards.Contains(card))
                 return;
 
@@ -29,6 +38,8 @@ namespace GameFields.Persons.EffectHandlers
 
         public void EndEffect(Card card)
         {
+            CheckThis();
+
             if (_effectedCards.Contains(card))
             {
                 _effectedCards.Remove(card);

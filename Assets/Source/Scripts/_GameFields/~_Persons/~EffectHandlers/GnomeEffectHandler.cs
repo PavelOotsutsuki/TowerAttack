@@ -6,11 +6,11 @@ namespace GameFields.Persons.EffectHandlers
 {
     public class GnomeEffectHandler : EffectHandler
     {
-        private readonly RechangeFeatureRuleController _ruleController;
-        private readonly IEnumerable<ICardFeatureRechangablePlace> _rechangables;
+        private RechangeFeatureRuleController _ruleController; // readonly
+        private IEnumerable<ICardFeatureRechangablePlace> _rechangables; // readonly
 
         private readonly int _upgradeStepCount;
-        private readonly int _startCount; 
+        private readonly int _startCount;
 
         private int _gnomeCounterNumbers;
         private int _gnomeCounterUse;
@@ -28,11 +28,21 @@ namespace GameFields.Persons.EffectHandlers
             _gnomeCounterUse = 1;
         }
 
-        public int GnomeCounterNumbers => _startCount + _gnomeCounterNumbers;
-        public int UpgradeStepCount => _upgradeStepCount;
+        protected override void OnDispose()
+        {
+            _ruleController = null;
+            _rechangables = null;
+
+            base.OnDispose();
+        }
+
+        public int GnomeCounterNumbers { get { CheckThis(); return _startCount + _gnomeCounterNumbers; } }
+        public int UpgradeStepCount { get { CheckThis(); return _upgradeStepCount; } }
 
         public void Upgrade()
         {
+            CheckThis();
+
             _gnomeCounterNumbers += _upgradeStepCount;
 
             List<TagValuePair> tagValuePairs = new List<TagValuePair>
@@ -62,6 +72,8 @@ namespace GameFields.Persons.EffectHandlers
 
         public bool CanActivate()
         {
+            CheckThis();
+
             if (_gnomeCounterUse <= 0)
                 return false;
 
@@ -70,6 +82,8 @@ namespace GameFields.Persons.EffectHandlers
 
         public bool TryActivate(out int countNumbers)
         {
+            CheckThis();
+
             countNumbers = 0;
 
             if (CanActivate() == false)

@@ -12,7 +12,6 @@ using GameFields.Seats;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 using GameFields.Persons.SelectMenues;
 using GameFields.Persons.SelectMenues.Choices;
@@ -36,7 +35,6 @@ using GameFields.Persons.EffectHandlers.FatesInevitabilities;
 using Cards.Sounds;
 using Cards.Views;
 using GameFields.CardTransits;
-using Tools.UI;
 using Tools.UI.UIHelpers;
 using GameFields.Histories;
 using GameFields.Persons.ConfirmableNumbersView;
@@ -47,7 +45,7 @@ namespace GameFields.Persons
 {
     public class PersonCreator : TowerAttackMonoBehaviour, IAutomaticFillComponents//, IDisposeMediator
     {
-        private readonly int[] _cardNumbers = GameSettings.DefaultCardNumbers;
+        private int[] _cardNumbers; // readonly
 
         [Header("Player Fields:")]
 
@@ -80,7 +78,7 @@ namespace GameFields.Persons
         private SelectNumbersList _choicedNumbersPlayer;// = new SelectNumbersList();
         private SelectNumbersList _cursedNumbersPlayer;// = new SelectNumbersList();
         private ConfirmableNumbers _confirmableNumbersPlayer;
-        private LastSelectedNumbersWatcher _lastSelectedNumbersWatcherPlayer = new LastSelectedNumbersWatcher();
+        private LastSelectedNumbersWatcher _lastSelectedNumbersWatcherPlayer;
         private PersonEffectKeeper _playerEffectKeeper;
 
         private BrothersEffectHandler _playerBrothersEffectHandler;
@@ -91,11 +89,15 @@ namespace GameFields.Persons
 
         private SkipTurnEffectHandler _skipTurnEffectHandlerPlayer;
         private FatesInevitabilityHandler _fatesInevitabilityHandlerPlayer;
+        private FireEffectHandler _fireEffectHandlerPlayer;
         //private ScarecrowEffectHandler _scarecrowEffectHandlerPlayer;
         //private WiseMonkEffectHandler _wiseMonkEffectHandlerPlayer;
 
         private DrawCardRoot _drawCardRootPlayer;
-        private FireEffectHandler _fireEffectHandlerPlayer;
+        private DrawCardAnimationManager _drawCardAnimationManagerPlayer;
+        private StartTurnDrawPlayerCreator _startTurnDrawCreatorPlayer;
+        private AttackResultHandlerPlayer _attackResultHandlerPlayer;
+        private ChoiceResultHandlerPlayer _choiceResultHandlerPlayer;
 
         [SerializeField] private int _playerCountStartDrawCards = 1;
         [SerializeField] private AttackResultHandlerData _attackResultHandlerPlayerData;
@@ -132,7 +134,7 @@ namespace GameFields.Persons
         private SelectNumbersList _choicedNumbersEnemy;// = new SelectNumbersList();
         private SelectNumbersList _cursedNumbersEnemyAI;// = new SelectNumbersList();
         private ConfirmableNumbers _confirmableNumbersEnemyAI;
-        private LastSelectedNumbersWatcher _lastSelectedNumbersWatcherEnemyAI = new LastSelectedNumbersWatcher();
+        private LastSelectedNumbersWatcher _lastSelectedNumbersWatcherEnemyAI;
         private PersonEffectKeeper _enemyEffectKeeper;
 
         private BrothersEffectHandler _enemyBrothersEffectHandler;
@@ -141,9 +143,13 @@ namespace GameFields.Persons
 
         private DrawCardRoot _drawCardRootEnemy;
         private FireEffectHandler _fireEffectHandlerEnemy;
+        private DrawCardAnimationManager _drawCardAnimationManagerEnemy;
+        private StartTurnDrawEnemyAICreator _startTurnDrawCreatorEnemy;
+        private AttackResultHandlerEnemyAI _attackResultHandlerEnemyAI;
+        private ChoiceResultHandlerEnemyAI _choiceResultHandlerEnemyAI;
 
         [SerializeField] private int _enemyCountStartDrawCards = 1;
-        
+
         [Space]
         [Header("----------------------------")]
         [Space]
@@ -192,12 +198,16 @@ namespace GameFields.Persons
         private CancellationToken _fightToken;
         private TurnToken _turnToken;
 
-        private readonly ViewTransitTypesRoot _typesRoot = new ViewTransitTypesRoot();
+        private ViewTransitTypesRoot _typesRoot;
 
         private PersonEffectsHandlerRoot _personEffectsHandlerRoot;
         private CardLocationViewRoot _cardLocationViewRoot;
+        private LoseActionsRoot _loseActionsRoot;
+        private BrothersEffectHandlerRoot _brothersEffectHandlerRoot;
+        private TableActivator _tableActivator;
+        private CardTransitManager _cardTransitManager;
 
-        public DiscardManager DiscardManager => _discardManager;
+        public DiscardManager DiscardManager { get { CheckThis(); return _discardManager; } }
 
         [Inject]
         public void Construct(CardPlayingZonePlayer playerPlayingZone, HandPlayer playerHand, TablePlayer playerTable, TowerPlayer playerTower,
@@ -261,6 +271,10 @@ namespace GameFields.Persons
             CardCapabilityDescription cardCapabilityDescription, HistoryRoot historyRoot, ISoundController soundController,
             CancellationToken gameFieldToken, CancellationToken fightToken, TurnToken turnToken, CardViewService cardViewService)
         {
+            StartInit();
+
+            _cardNumbers = GameSettings.DefaultCardNumbers;
+
             _bus = bus;
             _deck = deck;
             _endTurnButton = endTurnButton;
@@ -272,6 +286,11 @@ namespace GameFields.Persons
             _gameFieldToken = gameFieldToken;
             _fightToken = fightToken;
             _turnToken = turnToken;
+
+            _lastSelectedNumbersWatcherPlayer = new LastSelectedNumbersWatcher();
+            _lastSelectedNumbersWatcherEnemyAI = new LastSelectedNumbersWatcher();
+
+            _typesRoot = new ViewTransitTypesRoot();
 
             _skipTurnLabelPlayer.Init(_fightToken);
             _skipTurnLabelEnemyAI.Init(_fightToken);
@@ -293,8 +312,8 @@ namespace GameFields.Persons
             _playerRechangeFeatureRuleController = new RechangeFeatureRuleController();
             _enemyRechangeFeatureRuleController = new RechangeFeatureRuleController();
 
-            TableActivator tableActivator = new TableActivator(_playerPlayingZone);
-            _interactionActivator = new InteractionActivator(cardDragAndDropHandler, _towerActivator, tableActivator, endTurnButton,
+            _tableActivator = new TableActivator(_playerPlayingZone);
+            _interactionActivator = new InteractionActivator(cardDragAndDropHandler, _towerActivator, _tableActivator, endTurnButton,
                 cardDragAndDropLightController, _forgingZone, _handTransferZone, _inputRoot);
 
             _attackedNumbersPlayer = new AttackedSelectNumbersList(_fightProcessDBManager, true);
@@ -321,8 +340,179 @@ namespace GameFields.Persons
 
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _attackedNumbersPlayer.Dispose();
+            _choicedNumbersPlayer.Dispose();
+            _cursedNumbersPlayer.Dispose();
+            _attackedNumbersEnemy.Dispose();
+            _choicedNumbersEnemy.Dispose();
+            _cursedNumbersEnemyAI.Dispose();
+
+            _confirmableNumbersPlayer.Dispose();
+            _confirmableNumbersEnemyAI.Dispose();
+
+            _drawCardAnimationManagerPlayer.Dispose();
+            _drawCardAnimationManagerEnemy.Dispose();
+
+            _startTurnDrawCreatorEnemy.Dispose();
+            _startTurnDrawCreatorPlayer.Dispose();
+
+            _playerRechangeFeatureRuleController.Dispose();
+            _enemyRechangeFeatureRuleController.Dispose();
+
+            _playerTurnDrawnCards.Dispose();
+            _enemyTurnDrawnCards.Dispose();
+
+            _drawCardRootEnemy.Dispose();
+            _drawCardRootPlayer.Dispose();
+
+            _attackResultHandlerPlayer.Dispose();
+            _choiceResultHandlerPlayer.Dispose();
+            _attackResultHandlerEnemyAI.Dispose();
+            _choiceResultHandlerEnemyAI.Dispose();
+            // _playerPersonEffectsHandler.Dispose();
+            // _enemyPersonEffectsHandler.Dispose();
+
+            _lastSelectedNumbersWatcherPlayer.Dispose();
+            _lastSelectedNumbersWatcherEnemyAI.Dispose();
+            _fireRoot.Dispose();
+            _discardManager.Dispose();
+            _loseActionsRoot?.Dispose();
+            _interactionActivator.Dispose();
+            _brothersEffectHandlerRoot?.Dispose();
+            _typesRoot.Dispose();
+            _inputRoot.Dispose();
+            _personEffectsHandlerRoot.Dispose();
+            _cardLocationViewRoot.Dispose();
+            _tableActivator.Dispose();
+            _cardTransitManager?.Dispose();
+
+            _attackedNumbersPlayer = null;
+            _choicedNumbersPlayer = null;
+            _cursedNumbersPlayer = null;
+            _attackedNumbersEnemy = null;
+            _choicedNumbersEnemy = null;
+            _cursedNumbersEnemyAI = null;
+
+            _confirmableNumbersPlayer = null;
+            _confirmableNumbersEnemyAI = null;
+
+            _drawCardAnimationManagerPlayer = null;
+            _drawCardAnimationManagerEnemy = null;
+
+            _startTurnDrawCreatorEnemy = null;
+            _startTurnDrawCreatorPlayer = null;
+
+            _playerRechangeFeatureRuleController = null;
+            _enemyRechangeFeatureRuleController = null;
+
+            _playerTurnDrawnCards = null;
+            _enemyTurnDrawnCards = null;
+
+            _drawCardRootEnemy = null;
+            _drawCardRootPlayer = null;
+
+            _attackResultHandlerPlayer = null;
+            _choiceResultHandlerPlayer = null;
+            _attackResultHandlerEnemyAI = null;
+            _choiceResultHandlerEnemyAI = null;
+            // _playerPersonEffectsHandler = null;
+            // _enemyPersonEffectsHandler = null;
+
+            _lastSelectedNumbersWatcherPlayer = null;
+            _lastSelectedNumbersWatcherEnemyAI = null;
+
+            _fireRoot = null;
+            _discardManager = null;
+            _loseActionsRoot = null;
+            _interactionActivator = null;
+            _brothersEffectHandlerRoot = null;
+            _typesRoot = null;
+            _inputRoot = null;
+            _personEffectsHandlerRoot = null;
+            _cardLocationViewRoot = null;
+            _tableActivator = null;
+            _cardTransitManager = null;
+
+            _playerPlayingZone = null; // Monobeh
+            _playerHand = null; // Monobeh
+            _playerTable = null; // Monobeh
+            _playerTower = null; // Monobeh
+            _playerDiscover = null; // Monobeh
+            _playerChoiceMenu = null; // Monobeh
+            _playerChoiceMenuImitation = null; // Monobeh
+            _playerAttackMenu = null; // Monobeh
+            _playerCardAttackZone = null; // Monobeh
+            _playerFirePool = null; // Dispose в FireRoot
+            _playerPersonEffectsHandler = null; // Dispose в PersonEffectsHandlerRoot
+            _playerLookCardMenu = null; // Monobeh
+            _fightMenu = null; // Monobeh
+            _fightMenuActivateButton = null; // Monobeh
+            _historyMenu = null; // Monobeh
+            _historyMenuActivateButton = null; // Monobeh
+            _fightButtonsActivator = null; // Dispose в GameFieldInstaller
+            _forgingZone = null; // Monobeh
+            _handTransferZone = null; // Monobeh
+            _playerEffectKeeper = null; // Dispose в Person
+            _playerBrothersEffectHandler = null; // Dispose в PersonEffectsHandler
+            _playerLoseActions = null; // Dispose в LoseActionsRoot
+            _startPlayerTurnLabel = null; // Monobeh
+            _skipTurnEffectHandlerPlayer = null; // Dispose в PersonEffectsHandler
+            _fatesInevitabilityHandlerPlayer = null; // Dispose в PersonEffectsHandler
+            _fireEffectHandlerPlayer = null; // Dispose в PersonEffectsHandler
+            _attackResultHandlerPlayerData = null; // IData
+            _informationLabelDataPlayerChoice = null; // IData
+            _enemyDragAndDropImitationData = null; // IData
+            _attackResultHandlerEnemyAIData = null; // IData
+            _informationLabelDataEnemyAIAttack = null; // IData
+            _informationLabelDataEnemyAIChoice = null; // IData
+            _enemyPlayingZone = null; // Monobeh
+            _enemyHand = null; // Monobeh
+            _enemyTable = null; // Monobeh
+            _enemyTower = null; // Monobeh
+            _enemyDiscoverImitation = null; // Monobeh
+            _enemyChoiceMenu = null; // Monobeh
+            _enemyChoiceMenuImitation = null; // Monobeh
+            _enemyAttackMenu = null; // Monobeh
+            _enemyCardAttackZone = null; // Monobeh
+            _enemyFirePool = null; // Dispose в FireRoot
+            _enemyPersonEffectsHandler = null; // Dispose в PersonEffectsHandlerRoot
+            _enemyEffectKeeper = null; // Dispose в Person
+            _enemyBrothersEffectHandler = null; // Dispose в PersonEffectsHandler
+            _enemyLoseActions = null; // Dispose в LoseActionsRoot
+            _fireEffectHandlerEnemy = null; // Dispose в PersonEffectsHandler
+            _towerActivator = null; // Monobeh
+            _playerSimpleDrawCardAnimationData = null; // IData
+            _enemyAISimpleDrawCardAnimationData = null; // IData
+            _playerFireDrawCardAnimationData = null; // IData
+            _enemyAIFireDrawCardAnimationData = null; // IData
+            _fireContainer = null; // Monobeh
+            _dbRoot = null; // no comments
+            _bus = null; // no comments
+            _deck = null; // Monobeh
+            _endTurnButton = null; // Monobeh
+            _seatPool = null; // Monobeh
+            _skipTurnLabelPlayer = null; // Monobeh
+            _skipTurnLabelEnemyAI = null; // Monobeh
+            _informationLabel = null; // Monobeh
+            _discardPile = null; // Dispose в GameFieldInstaller
+            _cardRoot = null; // Monobeh
+            _UIHelperDescription = null; // Monobeh
+            _historyRoot = null; // Dispose в GameFieldInstaller
+            _confirmableNumbersViewRoot = null; // Monobeh
+            _fightProcessDBManager = null; // Dispose в GameFieldInstaller
+            _turnToken = null; // Dispose в Fight
+
+            _cardNumbers = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public Player CreatePlayer()
         {
+            CheckThis();
+
             SlimeEffectHandler slimeEffectHandler = new SlimeEffectHandler(_playerHand, _playerTurnDrawnCards, _fightProcessDBManager, true);
             List<ICardFeatureRechangablePlace> cardFeatureRechangables = new List<ICardFeatureRechangablePlace>()
             {
@@ -348,7 +538,7 @@ namespace GameFields.Persons
 
             SkipTurnChecker skipTurnChecker = new SkipTurnChecker(slimeEffectHandler, _playerHand);
             TurnProcessingCreator turnProcessingCreator = new TurnProcessingCreator(_interactionActivator, skipTurnChecker);
-            StartTurnDrawPlayerCreator startTurnDraw = new StartTurnDrawPlayerCreator(_interactionActivator, _drawCardRootPlayer, _playerCountStartDrawCards);
+            _startTurnDrawCreatorPlayer = new StartTurnDrawPlayerCreator(_interactionActivator, _drawCardRootPlayer, _playerCountStartDrawCards);
 
             StartPlayerTurnViewCreator startPlayerTurnViewCreator = new StartPlayerTurnViewCreator(_interactionActivator, _startPlayerTurnLabel);
             PlayerSkipTurnViewCreator skipTurnView = new PlayerSkipTurnViewCreator(_interactionActivator, _skipTurnLabelPlayer);
@@ -359,14 +549,16 @@ namespace GameFields.Persons
 
             _playerHand.Init(_seatPool, _playerRechangeFeatureRuleController, _playerTurnDrawnCards, curseEffectHandler);
 
-            return new Player(_interactionActivator, _playerHand, _playerPlayingZone, _playerTower, _playerDiscover,
-                _drawCardRootPlayer, startTurnDraw, turnProcessingCreator, _bus, startPlayerTurnViewCreator, _playerAttackMenu, endTurnProcessingCreator,
-                _playerChoiceMenu, _playerChoiceMenuImitation, _playerPersonEffectsHandler, _informationLabel, _playerLookCardMenu,
+            return new Player(_interactionActivator, _playerPlayingZone, _playerTower, _playerDiscover,
+                _drawCardRootPlayer, _startTurnDrawCreatorPlayer, turnProcessingCreator, _bus, startPlayerTurnViewCreator, _playerAttackMenu, endTurnProcessingCreator,
+                _playerChoiceMenu, _playerChoiceMenuImitation, _playerPersonEffectsHandler, _playerLookCardMenu,
                 skipTurnView, _confirmableNumbersPlayer, _lastSelectedNumbersWatcherPlayer, _playerEffectKeeper, _turnToken, _fightProcessDBManager);
         }
 
         public EnemyAI CreateEnemyAI()
         {
+            CheckThis();
+
             SlimeEffectHandler slimeEffectHandler = new SlimeEffectHandler(_enemyHand, _enemyTurnDrawnCards, _fightProcessDBManager, false);
             List<ICardFeatureRechangablePlace> cardFeatureRechangables = new List<ICardFeatureRechangablePlace>()
             {
@@ -397,7 +589,7 @@ namespace GameFields.Persons
             SkipTurnChecker skipTurnChecker = new SkipTurnChecker(slimeEffectHandler, _enemyHand);
             CardDragAndDropImitationActions cardDragAndDropImitationActions = new CardDragAndDropImitationActions(_enemyHand, _enemyPlayingZone, _enemyCardAttackZone,
                 _discardPile, _drawCardRootEnemy, _playerHand, _historyRoot, _fightProcessDBManager);
-            StartTurnDrawEnemyAICreator startTurnDrawCreator = new StartTurnDrawEnemyAICreator(_interactionActivator, _drawCardRootEnemy, _enemyCountStartDrawCards);
+            _startTurnDrawCreatorEnemy = new StartTurnDrawEnemyAICreator(_interactionActivator, _drawCardRootEnemy, _enemyCountStartDrawCards);
             //StartTurnDrawEnemyAI startTurnDraw = new StartTurnDrawEnemyAI(_interactionActivator, drawCardRoot, 0);
             EnemySkipTurnViewCreator skipTurnViewCreator = new EnemySkipTurnViewCreator(_interactionActivator, _skipTurnLabelEnemyAI);
             OnBeforeEndTurnProcessingCreator onBeforeEndTurnProcessingCreator = new OnBeforeEndTurnProcessingCreator(_interactionActivator, _enemyPersonEffectsHandler);
@@ -419,7 +611,7 @@ namespace GameFields.Persons
             LookCardMenuEnemyAI lookCardMenuEnemyAI = new LookCardMenuEnemyAI(_informationLabel, _fightToken, _fightProcessDBManager);
 
             return new EnemyAI(_interactionActivator, enemyDragAndDropImitationCreator, _enemyPlayingZone,
-                _enemyTower, _drawCardRootEnemy, _enemyDiscoverImitation, startTurnDrawCreator, _bus, _enemyHand, _enemyAttackMenu,
+                _enemyTower, _drawCardRootEnemy, _enemyDiscoverImitation, _startTurnDrawCreatorEnemy, _bus, _enemyAttackMenu,
                 _enemyChoiceMenu, _enemyChoiceMenuImitation, _enemyPersonEffectsHandler, lookCardMenuEnemyAI,
                 onBeforeEndTurnProcessingCreator, skipTurnViewCreator, _confirmableNumbersEnemyAI, _lastSelectedNumbersWatcherEnemyAI, _enemyEffectKeeper,
                 _turnToken, _fightProcessDBManager);
@@ -427,6 +619,8 @@ namespace GameFields.Persons
 
         public CardLocationViewRoot GetCardLocationViewRoot()
         {
+            CheckThis();
+
             if (_cardLocationViewRoot == null)
                 _cardLocationViewRoot = new CardLocationViewRoot(_cardRoot, _deck, _playerHand, _enemyHand, _discardPile, _fireRoot, _playerTable, _enemyTable);
 
@@ -435,22 +629,36 @@ namespace GameFields.Persons
 
         public CardTransitManager CreateCardTransitManager()
         {
-            return new CardTransitManager(_playerHand, _enemyHand, _playerTower, _enemyTower, _deck, _discardPile, _fireRoot, _playerFirePool, _enemyFirePool,
+            CheckThis();
+
+            if (_cardTransitManager == null)
+                _cardTransitManager = new CardTransitManager(_playerHand, _enemyHand, _playerTower, _enemyTower, _deck, _discardPile, _fireRoot, _playerFirePool, _enemyFirePool,
                 GetCardLocationViewRoot(), _typesRoot, _historyRoot);
+
+            return _cardTransitManager;
         }
 
         public ViewTransitTypesRoot GetViewTransitTypesRoot()
         {
+            CheckThis();
+
             return _typesRoot;
         }
 
         public BrothersEffectHandlerRoot CreateBrothersEffectHandlerRoot()
         {
-            return new BrothersEffectHandlerRoot(_playerBrothersEffectHandler, _enemyBrothersEffectHandler);
+            CheckThis();
+
+            if (_brothersEffectHandlerRoot == null)
+                _brothersEffectHandlerRoot = new BrothersEffectHandlerRoot(_playerBrothersEffectHandler, _enemyBrothersEffectHandler);
+
+            return _brothersEffectHandlerRoot;
         }
 
         public PersonEffectsHandlerRoot GetPersonEffectsHandlerRoot()
         {
+            CheckThis();
+
             if (_personEffectsHandlerRoot == null)
                 _personEffectsHandlerRoot = new PersonEffectsHandlerRoot(_enemyPersonEffectsHandler, _playerPersonEffectsHandler);
 
@@ -459,16 +667,25 @@ namespace GameFields.Persons
 
         public GameFieldInputRoot GetInputRoot()
         {
+            CheckThis();
+
             return _inputRoot;
         }
 
         public LoseActionsRoot CreateLoseActionsRoot()
         {
-            return new LoseActionsRoot(_playerLoseActions, _enemyLoseActions);
+            CheckThis();
+
+            if (_loseActionsRoot == null)
+                _loseActionsRoot = new LoseActionsRoot(_playerLoseActions, _enemyLoseActions);
+
+            return _loseActionsRoot;
         }
 
         public FightDrawResultManager CreateFightDrawResultManager()
         {
+            CheckThis();
+
             PersonEffectsHandlerRoot personEffectsHandlerRoot = GetPersonEffectsHandlerRoot();
 
             return new FightDrawResultManager(_enemyHand, _playerHand, _deck, personEffectsHandlerRoot);
@@ -490,18 +707,18 @@ namespace GameFields.Persons
             //SelectNumbersList cursedNumbers = new SelectNumbersList();
 
             //_playerLoseActions = new LoseActions(_playerTower ,_playerTower, _playerHand, _bus);
-            AttackResultHandlerPlayer attackResultHandlerPlayer = new AttackResultHandlerPlayer(_discardPile, _enemyLoseActions,
+            _attackResultHandlerPlayer = new AttackResultHandlerPlayer(_discardPile, _enemyLoseActions,
                 _playerCardAttackZone, _attackResultHandlerPlayerData, _fightProcessDBManager);
-            ChoiceResultHandlerPlayer choiceResultHandlerPlayer = new ChoiceResultHandlerPlayer(_informationLabel, _informationLabelDataPlayerChoice,
+            _choiceResultHandlerPlayer = new ChoiceResultHandlerPlayer(_informationLabel, _informationLabelDataPlayerChoice,
                 _fightProcessDBManager);
 
-            _playerAttackMenu.Init(_enemyTower, attackResultHandlerPlayer, _cardNumbers, _attackedNumbersPlayer,
+            _playerAttackMenu.Init(_enemyTower, _attackResultHandlerPlayer, _cardNumbers, _attackedNumbersPlayer,
                 _confirmableNumbersPlayer, _inputRoot, _lastSelectedNumbersWatcherPlayer, _UIHelperDescription,
                 _fightToken, _gameFieldToken);
-            _playerChoiceMenu.Init(_enemyTower, choiceResultHandlerPlayer, _cardNumbers, _choicedNumbersPlayer,
+            _playerChoiceMenu.Init(_enemyTower, _choiceResultHandlerPlayer, _cardNumbers, _choicedNumbersPlayer,
                 _confirmableNumbersPlayer, _inputRoot, _lastSelectedNumbersWatcherPlayer, _UIHelperDescription,
                 _fightToken, _gameFieldToken);
-            _playerChoiceMenuImitation.Init(_enemyTower, choiceResultHandlerPlayer, _cardNumbers, _choicedNumbersPlayer,
+            _playerChoiceMenuImitation.Init(_enemyTower, _choiceResultHandlerPlayer, _cardNumbers, _choicedNumbersPlayer,
                 _confirmableNumbersPlayer, _lastSelectedNumbersWatcherPlayer, _fightToken);
 
             _playerCardAttackZone.Init(_playerAttackMenu, _enemyTower, _bus, _historyRoot);
@@ -520,10 +737,10 @@ namespace GameFields.Persons
         {
             SimpleDrawCardAnimation simpleDrawCardAnimation = new SimpleDrawCardAnimation(_playerHand, _playerTurnDrawnCards, _playerSimpleDrawCardAnimationData);
             FireDrawCardAnimation fireDrawCardAnimation = new FireDrawCardAnimation(_playerFireDrawCardAnimationData, _playerFirePool, _playerHand);
-            DrawCardAnimationManager drawCardAnimationManager = new DrawCardAnimationManager(simpleDrawCardAnimation, fireDrawCardAnimation);
-            _drawCardRootPlayer = new DrawCardRoot(drawCardAnimationManager, _deck);
+            _drawCardAnimationManagerPlayer = new DrawCardAnimationManager(simpleDrawCardAnimation, fireDrawCardAnimation);
+            _drawCardRootPlayer = new DrawCardRoot(_drawCardAnimationManagerPlayer, _deck);
 
-            _fireEffectHandlerPlayer = new FireEffectHandler(drawCardAnimationManager, _fightProcessDBManager, true);
+            _fireEffectHandlerPlayer = new FireEffectHandler(_drawCardAnimationManagerPlayer, _fightProcessDBManager, true);
         }
 
         private void InitEnemyData()
@@ -543,17 +760,17 @@ namespace GameFields.Persons
 
             //TestBotLogic_ChoiceNumbers_TEST4(choicedNumbers);
             //_enemyLoseActions = new LoseActions(_enemyTower , _enemyTower, _playerHand, _bus); 
-            AttackResultHandlerEnemyAI attackResultHandlerEnemyAI = new AttackResultHandlerEnemyAI(_discardPile, _playerLoseActions,
+            _attackResultHandlerEnemyAI = new AttackResultHandlerEnemyAI(_discardPile, _playerLoseActions,
                 _enemyCardAttackZone, _attackResultHandlerEnemyAIData, _informationLabel, _informationLabelDataEnemyAIAttack,
                 _fightProcessDBManager);
-            ChoiceResultHandlerEnemyAI choiceResultHandlerEnemyAI = new ChoiceResultHandlerEnemyAI(_informationLabel, _informationLabelDataEnemyAIChoice,
+            _choiceResultHandlerEnemyAI = new ChoiceResultHandlerEnemyAI(_informationLabel, _informationLabelDataEnemyAIChoice,
                 _fightProcessDBManager);
 
-            _enemyAttackMenu.Init(_playerTower, attackResultHandlerEnemyAI, _cardNumbers, _attackedNumbersEnemy,
+            _enemyAttackMenu.Init(_playerTower, _attackResultHandlerEnemyAI, _cardNumbers, _attackedNumbersEnemy,
                 _confirmableNumbersEnemyAI, _lastSelectedNumbersWatcherEnemyAI, _fightToken);
-            _enemyChoiceMenu.Init(_playerTower, choiceResultHandlerEnemyAI, _cardNumbers, _choicedNumbersEnemy,
+            _enemyChoiceMenu.Init(_playerTower, _choiceResultHandlerEnemyAI, _cardNumbers, _choicedNumbersEnemy,
                 _confirmableNumbersEnemyAI, _lastSelectedNumbersWatcherEnemyAI, _fightToken);
-            _enemyChoiceMenuImitation.Init(_playerTower, choiceResultHandlerEnemyAI, _cardNumbers, _choicedNumbersEnemy,
+            _enemyChoiceMenuImitation.Init(_playerTower, _choiceResultHandlerEnemyAI, _cardNumbers, _choicedNumbersEnemy,
                 _confirmableNumbersEnemyAI, _lastSelectedNumbersWatcherEnemyAI, _fightToken);
 
             _enemyCardAttackZone.Init(_enemyAttackMenu, _playerTower, _bus, _historyRoot);
@@ -565,10 +782,10 @@ namespace GameFields.Persons
         {
             SimpleDrawCardAnimation simpleDrawCardAnimation = new SimpleDrawCardAnimation(_enemyHand, _enemyTurnDrawnCards, _enemyAISimpleDrawCardAnimationData);
             FireDrawCardAnimation fireDrawCardAnimation = new FireDrawCardAnimation(_enemyAIFireDrawCardAnimationData, _enemyFirePool, _enemyHand);
-            DrawCardAnimationManager drawCardAnimationManager = new DrawCardAnimationManager(simpleDrawCardAnimation, fireDrawCardAnimation);
-            _drawCardRootEnemy = new DrawCardRoot(drawCardAnimationManager, _deck);
+            _drawCardAnimationManagerEnemy = new DrawCardAnimationManager(simpleDrawCardAnimation, fireDrawCardAnimation);
+            _drawCardRootEnemy = new DrawCardRoot(_drawCardAnimationManagerEnemy, _deck);
 
-            _fireEffectHandlerEnemy = new FireEffectHandler(drawCardAnimationManager, _fightProcessDBManager, false);
+            _fireEffectHandlerEnemy = new FireEffectHandler(_drawCardAnimationManagerEnemy, _fightProcessDBManager, false);
         }
 
         private void DefineFire()

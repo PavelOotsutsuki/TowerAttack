@@ -1,18 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 using Cards;
-using GameFields.Effects;
 using GameFields.Persons.Tables;
 using Servers;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.EffectHandlers.Scarecrows
 {
-    public class ScarecrowEffectHandler: EffectHandler, IEffectHandlerActiveWatcher
+    public class ScarecrowEffectHandler : EffectHandler, IEffectHandlerActiveWatcher
     {
-        private readonly IDiscardManager _discardManager;
-        private readonly Queue<ScarecrowEffectData> _effects;
+        private IDiscardManager _discardManager; // readonly
+        private Queue<ScarecrowEffectData> _effects; // readonly
 
         //private int _counter;
         //private Card _card;
@@ -26,10 +24,20 @@ namespace GameFields.Persons.EffectHandlers.Scarecrows
             _discardManager = discardManager;
         }
 
-        public bool IsActive => _effects.Count > 0;
+        protected override void OnDispose()
+        {
+            _discardManager = null;
+            _effects = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsActive { get { CheckThis(); return _effects.Count > 0; } }
 
         public void Activate(int countCards, Card card)
         {
+            CheckThis();
+
             if (_effects.Any(e => e.Card == card) == false)
             {
                 _effects.Enqueue(new ScarecrowEffectData(card, countCards));
@@ -43,6 +51,8 @@ namespace GameFields.Persons.EffectHandlers.Scarecrows
 
         public bool TryUse()
         {
+            CheckThis();
+
             if (_effects.Count <= 0)
                 return false;
 

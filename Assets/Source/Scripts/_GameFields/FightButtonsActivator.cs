@@ -4,10 +4,10 @@ using Tools;
 
 namespace GameFields
 {
-    public class FightButtonsActivator : IWorkable
+    public class FightButtonsActivator : TowerAttackDisposableClass, IWorkable
     {
-        private readonly IWorkable _fightMenuActivateButton;
-        private readonly IWorkable _historyMenuActivateButton;
+        private IWorkable _fightMenuActivateButton; // readonly
+        private IWorkable _historyMenuActivateButton; // readonly
 
         public FightButtonsActivator(FightMenuActivateButton fightMenuActivateButton, HistoryMenuActivateButton historyMenuActivateButton)
         {
@@ -15,10 +15,20 @@ namespace GameFields
             _historyMenuActivateButton = historyMenuActivateButton;
         }
 
+        protected override void OnDispose()
+        {
+            _fightMenuActivateButton = null;
+            _historyMenuActivateButton = null;
+            
+            base.OnDispose();
+        }
+
         public bool? IsActive { get; private set; } = null;
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -30,6 +40,8 @@ namespace GameFields
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

@@ -7,9 +7,9 @@ namespace GameFields.Persons.EffectHandlers.Fires
 {
     public class FireEffectHandler : EffectHandler, IEffectHandlerActiveWatcher, ILengthyEffectHandler
     {
-        private readonly IFireDrawCardAnimationSetter _cardAnimationManager;
+        private IFireDrawCardAnimationSetter _cardAnimationManager; // readonly
 
-        private readonly List<Card> _effectedCards;
+        private List<Card> _effectedCards; // readonly
 
         public FireEffectHandler(IFireDrawCardAnimationSetter cardAnimationManager,
             FightProcessDBManager fightProcessDBManager, bool isPlayersObject) : base(fightProcessDBManager, isPlayersObject)
@@ -18,10 +18,20 @@ namespace GameFields.Persons.EffectHandlers.Fires
             _effectedCards = new List<Card>();
         }
 
-        public bool IsActive => _effectedCards.Count > 0;
+        protected override void OnDispose()
+        {
+            _cardAnimationManager = null;
+            _effectedCards = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsActive { get { CheckThis(); return _effectedCards.Count > 0; } }
 
         public void Activate(Card card)
         {
+            CheckThis();
+
             if (_effectedCards.Contains(card))
                 return;
 
@@ -37,6 +47,8 @@ namespace GameFields.Persons.EffectHandlers.Fires
 
         public void EndEffect(Card card)
         {
+            CheckThis();
+
             if (_effectedCards.Contains(card) == false)
                 return;
 

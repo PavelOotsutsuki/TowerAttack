@@ -7,7 +7,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.FightMenues
 {
@@ -18,6 +17,8 @@ namespace GameFields.FightMenues
         [SerializeField] private ConfirmableFocusableButton _settingsButton;
         [SerializeField] private ConfirmableFocusableButton _capitulateButton;
         [SerializeField] private ConfirmableFocusableButton _exitButton;
+
+        private MainButtonsPanelSelectHandler _mainButtonsPanelSelectHandler;
 
         public void Init(LoseActions playerLoseActions, IDeactivatable fightMenuDeactivator, Action onSettingsButtonClick,
             Action onRulesButtonClick, CancellationToken fightToken)
@@ -31,7 +32,8 @@ namespace GameFields.FightMenues
                 _exitButton
             };
 
-            ISelectHandler selectHandler = new MainButtonsPanelSelectHandler(focusableButtons);
+            _mainButtonsPanelSelectHandler = new MainButtonsPanelSelectHandler(focusableButtons);
+            ISelectHandler selectHandler = _mainButtonsPanelSelectHandler;
             base.Init(selectHandler, focusableButtons);
 
             _resumeButton.Init(this, () => fightMenuDeactivator.Deactivate());
@@ -43,6 +45,20 @@ namespace GameFields.FightMenues
                 playerLoseActions.Activate(new CancellationTokenData(fightToken));
             });
             _exitButton.Init(this, Utils.Quit);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _mainButtonsPanelSelectHandler.Dispose();
+
+            _resumeButton = null;
+            _rulesButton = null;
+            _settingsButton = null;
+            _capitulateButton = null;
+            _exitButton = null;
+            _mainButtonsPanelSelectHandler = null;
+
+            base.OnBeforeDestroy();
         }
     }
 }

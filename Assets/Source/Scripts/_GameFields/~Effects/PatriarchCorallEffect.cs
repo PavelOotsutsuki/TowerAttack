@@ -5,6 +5,7 @@ using GameFields.Persons.Discovers;
 using GameFields.Persons.DrawCards;
 using GameFields.CardTransits;
 using Cysharp.Threading.Tasks;
+using Tools.Utils;
 
 namespace GameFields.Effects
 {
@@ -60,7 +61,7 @@ namespace GameFields.Effects
                 return;
             }
 
-            using DiscoverResult discoverResult = new DiscoverResult();
+            DiscoverResult discoverResult = new DiscoverResult();
             _activePerson.DiscoverCards(cards, _activateDiscoverMessage, discoverResult);
 
             await UniTask.WaitUntil(() => discoverResult.Result != null, cancellationToken: Token);
@@ -69,6 +70,8 @@ namespace GameFields.Effects
             TransitToType handTo = _typesRoot.GetPersonTypes(_deactivePerson).Hand.ToType;
 
             _transitManager.TransitCard((Card)discoverResult.Result, handFrom, handTo);
+
+            Utils.WaitUntilDispose(discoverResult, discoverResult, Token).Forget();
         }
 
         //public override void End()

@@ -20,7 +20,7 @@ namespace GameFields.Persons.Towers
 
         public TowerSeat TowerSeat => _towerSeat;
         public Stone[] Stones => _stones;
-        public ReadOnlyRectTransform RectTransform => _rectTransform;
+        public ReadOnlyRectTransform RORectTransform => _rectTransform;
         public BoomAnimationData Data => _data;
     }
 }

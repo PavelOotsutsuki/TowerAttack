@@ -1,38 +1,50 @@
-using System.Collections;
-using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Tools;
 using Tools.CommonAnimations;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Persons.Towers
 {
-    public class BoomAnimation
+    public class BoomAnimation : TowerAttackDisposableClass
     {
-        private readonly TowerSeat _towerSeat;
-        private readonly Stone[] _stones;
-        private readonly ReadOnlyRectTransform _rectTransform;
-        private readonly ShakeAnimation _shakeAnimation;
+        private TowerSeat _towerSeat; // readonly
+        private Stone[] _stones; // readonly
+        private ReadOnlyRectTransform _RORectTransform; // readonly
+        private ShakeAnimation _shakeAnimation; // readonly
 
-        private readonly BoomAnimationData _data;
+        private BoomAnimationData _data; // readonly
 
         public BoomAnimation(BoomAnimationConfig config)
         {
             _towerSeat = config.TowerSeat;
             _stones = config.Stones;
-            _rectTransform = config.RectTransform;
+            _RORectTransform = config.RORectTransform;
 
             _data = config.Data;
 
             _shakeAnimation = new ShakeAnimation(config.Data.ShakeAnimationConfig);
         }
 
+        protected override void OnDispose()
+        {
+            _shakeAnimation.Dispose();
+
+            _towerSeat = null;
+            _stones = null;
+            _RORectTransform = null;
+            _shakeAnimation = null;
+            _data = null;
+
+            base.OnDispose();
+        }
+
         public void Play(CancellationToken token)
         {
+            CheckThis();
+
             BoomProcessing(token).Forget();
         }
 
@@ -74,7 +86,7 @@ namespace GameFields.Persons.Towers
 
             foreach (Stone stone in _stones)
             {
-                stone.Boom(_rectTransform.GetHeight());
+                stone.Boom(_RORectTransform.GetHeight());
 
                 await UniTask.WaitForSeconds(_data.DelayBetweenStonesBoom, cancellationToken: token);
             }

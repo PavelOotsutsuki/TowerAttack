@@ -1,14 +1,11 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 using Tools;
 
 namespace GameFields.Persons
 {
-    public class SkipTurnChecker
+    public class SkipTurnChecker : TowerAttackDisposableClass
     {
-        private readonly ITurnSkipper _slimeEffectHandler;
-        private readonly ITurnSkipper _hand;
+        private ITurnSkipper _slimeEffectHandler; // readonly
+        private ITurnSkipper _hand; // readonly
 
         private bool _canSkip;
 
@@ -18,16 +15,24 @@ namespace GameFields.Persons
             _hand = hand;
         }
 
-        public bool CanSkip => _slimeEffectHandler.CanSkip || _canSkip;
+        protected override void OnDispose()
+        {
+            _slimeEffectHandler = null;
+            _hand = null;
+            
+            base.OnDispose();
+        }
+
+        public bool CanSkip { get { CheckThis(); return _slimeEffectHandler.CanSkip || _canSkip; } }
 
         public void Activate()
         {
+            CheckThis();
+
             _canSkip = false;
 
             if (_hand.CanSkip)
                 _canSkip = true;
-
-
         }
     }
 }

@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using GameFields.Persons;
 using GameFields.Persons.ConfirmableNumbersView;
+using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.SelectMenues
 {
-    public class DefaultRandomSelectNumberLogic : IRandomSelectNumberLogic
+    public class DefaultRandomSelectNumberLogic : TowerAttackDisposableClass, IRandomSelectNumberLogic
     {
         private readonly int _needForActivate;
         //private readonly IEnumerable<ISelectNumber> _shuffleNumbers;
-        private readonly IEnumerable<ISelectNumber> _currentAvailableNumbers;
-        private readonly IEnumerable<ISelectNumber> _shuffleAvailableNumbers;
+        private IEnumerable<ISelectNumber> _currentAvailableNumbers; // readonly
+        private IEnumerable<ISelectNumber> _shuffleAvailableNumbers; // readonly
         //private readonly ConfirmableNumbers _confirmableNumbers;
 
         public DefaultRandomSelectNumberLogic(int needForActivate, IEnumerable<ISelectNumber> currentAvailableNumbers,
@@ -20,14 +20,22 @@ namespace GameFields.Persons.SelectMenues
         {
             _needForActivate = needForActivate;
             _currentAvailableNumbers = currentAvailableNumbers;
-            //_confirmableNumbers = confirmableNumbers;
 
             _shuffleAvailableNumbers = Shuffle(currentAvailableNumbers).Where(e => confirmableNumbers.Contains(e.Number) == false);
-            //_shuffleNumbers = Shuffle(currentAvailableNumbers);
+        }
+
+        protected override void OnDispose()
+        {
+            _currentAvailableNumbers = null;
+            _shuffleAvailableNumbers = null;
+
+            base.OnDispose();
         }
 
         public IReadOnlyList<ISelectNumber> GetSelectedNumbers()
         {
+            CheckThis();
+
             List<ISelectNumber> selectedNumbers = new List<ISelectNumber>();
 
             for (int i = 0; i < _needForActivate; i++)

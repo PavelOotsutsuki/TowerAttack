@@ -5,8 +5,6 @@ using Tools.Utils.Movements;
 using System.Collections.Generic;
 using Zenject;
 using Servers;
-using System;
-using Cysharp.Threading.Tasks;
 
 namespace GameFields.Persons.Tables
 {
@@ -20,8 +18,8 @@ namespace GameFields.Persons.Tables
 
         private PersonEffect _personEffect;
 
-        internal bool IsEmpty => _personEffect == null;
-        internal PersonEffect PersonEffect => _personEffect;
+        internal bool IsEmpty { get { CheckThis(); return _personEffect == null; } }
+        internal PersonEffect PersonEffect { get { CheckThis(); return _personEffect; } }
 
         //internal void SetCard(Card card)
         //{
@@ -34,27 +32,26 @@ namespace GameFields.Persons.Tables
         //}
         internal void Init(bool? isPlayersObject)
         {
-            _isPlayerObject = isPlayersObject;
+            StartInit();
 
-            //switch (isPlayersObject)
-            //{
-            //    case true:
-            //        _isPlayerObject = true;
-            //        _name = nameof(TablePlayer);
-            //        break;
-            //    case false:
-            //        _isPlayerObject = false;
-            //        _name = nameof(TableAI);
-            //        break;
-            //    default:
-            //        _isPlayerObject = null;
-            //        _name = nameof(Table);
-            //        break;
-            //}
+            _isPlayerObject = isPlayersObject;
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _personEffect?.Dispose();
+
+            _fightProcessDBManager = null;
+            _rectTransform = null;
+            _personEffect = null;
+
+            base.OnBeforeDestroy();
         }
 
         internal void SetCard(PersonEffect personEffect)
         {
+            CheckThis();
+
             _personEffect = personEffect;
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayerObject, _personEffect.Card.LogID, "SET PERSONEFFECT", "TABLESEAT");
             _personEffect.Card.RORTransform.SetParent(_rectTransform);
@@ -66,6 +63,7 @@ namespace GameFields.Persons.Tables
 
         internal void Reset()
         {
+            CheckThis();
             // WeakReference weakRef_personEffect = new WeakReference(_personEffect);
 
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayerObject, _personEffect.Card.LogID, "RESET PERSONEFFECT", "TABLESEAT");
@@ -82,15 +80,6 @@ namespace GameFields.Persons.Tables
             //     else
             //         Debug.Log("PersonEffect успешно собран GC.");
             // }).Forget();
-        }
-
-        private void OnDestroy()
-        {
-            _personEffect?.Dispose();
-            _personEffect = null;
-
-            _fightProcessDBManager = null;
-            _rectTransform = null;
         }
 
         //internal bool IsCardEqual(Card card) => card == _card;

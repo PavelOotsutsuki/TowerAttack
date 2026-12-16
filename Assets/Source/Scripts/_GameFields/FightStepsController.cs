@@ -10,7 +10,7 @@ using Tools;
 
 namespace GameFields
 {
-    internal class FightStepsController : IDisposable
+    internal class FightStepsController : TowerAttackDisposableClass
     {
         private Queue<IFightStep> _fightSteps; // readonly
         private readonly CancellationToken _gameFieldToken;
@@ -18,7 +18,6 @@ namespace GameFields
         private IFightStep _currentStep;
         private bool _isComplete;
 
-        private bool _isDisposed = false;
         public FightStepsController(StartFight startFight, Fight fight, EndFight endFight, CancellationToken gameFieldToken)
         {
             _isComplete = false;
@@ -31,24 +30,17 @@ namespace GameFields
             _fightSteps.Enqueue(endFight);
         }
 
-        public void Dispose()
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogWarning($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-
             _fightSteps = null; // Не обязательно
             _currentStep = null;
+
+            base.OnDispose();
         }
 
         public void StartStep()
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             _currentStep = _fightSteps.Dequeue();
 
@@ -62,41 +54,25 @@ namespace GameFields
                 while (_isComplete == false)
                 {
                     _currentStep.StartStep();
-
-                    if (_currentStep is StartFight startFight)
-                    {
-                        WeakReference weakRef_startFight = new WeakReference(startFight);
-                        await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: token);
-
-                        UniTask.Delay(7000).ContinueWith(() =>
-                        {
-                            GC.Collect();
-
-                            if (weakRef_startFight.IsAlive)
-                                Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
-                            else
-                                Debug.Log("StartFight успешно собран GC.");
-
-                        }).Forget();
-                    }
-                    else
-                    {
-                        await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: token);
-                    }
+                    await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: token);
 
                     NextStep();
                 }
-
-                Dispose();
             }
             catch (OperationCanceledException)
             {
                 Debug.Log($"ОТМЕНА ТОКЕНА: {MethodBase.GetCurrentMethod().DeclaringType.Name}: {GetType().Name}");
             }
+            // finally
+            // {
+            //     Dispose();
+            // }
         }
 
         private void NextStep()
         {
+            CheckThis();
+
             if (_fightSteps.Count > 0)
             {
                 _currentStep = _fightSteps.Dequeue();

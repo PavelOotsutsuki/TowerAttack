@@ -11,7 +11,6 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
-using Tools;
 using Zenject;
 
 namespace GameFields.Persons.Towers
@@ -36,18 +35,25 @@ namespace GameFields.Persons.Towers
         private CancellationToken _fightToken;
 
         public ReadOnlyRectTransform RORTransform { get; private set; }
-        public bool HasFreeSeat => _towerSeat.IsFill() == false;
-        public ICardNumber Card => _towerSeat.Card;
+        public bool HasFreeSeat { get { CheckThis(); return _towerSeat.IsFill() == false; } }
+        public ICardNumber Card { get { CheckThis(); return _towerSeat.Card; } }
 
         private bool? IsPlayersAction => this is IPlayerObject ? true : this is IEnemyAIObject ? false : null;
 
         public virtual void Init(ConfirmableNumbers confirmableNumbers, ICardCreator cardCreator, CancellationToken fightToken)
         {
+            StartInit();
+
             _towerSeat.Init(_fightProcessDBManager);
             _towerSeat.SetOwner(GetName(), IsPlayersAction);
             _confirmableNumbers = confirmableNumbers;
             _cardCreator = cardCreator;
             _fightToken = fightToken;
+
+            foreach (Stone stone in _stones)
+            {
+                stone.Init();
+            }
 
             RORTransform = new ReadOnlyRectTransform(_rectTransform);
 
@@ -57,29 +63,38 @@ namespace GameFields.Persons.Towers
             _boomAnimation = new BoomAnimation(boomAnimationConfig);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _boomAnimation.Dispose();
+            RORTransform.Dispose();
+
+            _towerSeat = null;
+            _rectTransform = null;
+            _stones = null;
+            _boomAnimationData = null;
+            _fightProcessDBManager = null;
+            _boomAnimation = null;
+            _confirmableNumbers = null;
+            _cardCreator = null;
+            RORTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public IEnumerable<IFeatureRechanger> GetRechangableCards()
         {
+            CheckThis();
+
             if (HasFreeSeat)
                 return null;
 
             return new List<IFeatureRechanger>() { _towerSeat.Card };
         }
 
-        //public virtual void SeatCard(Card card)
-        //{
-        //    if (HasFreeSeat)
-        //    {
-        //        card.SetActiveInteraction(IsCardInteraction);
-        //        _towerSeat.SetCard(card, DefaultSideType, _seatDuration);
-        //    }
-        //    else
-        //    {
-        //        Debug.Log("Если все хорошо этого сообщения не должно быть, вроде как");
-        //    }
-        //}
-
         public virtual void SeatCard(Card card)
         {
+            CheckThis();
+
             if (HasFreeSeat)
             {
                 card.SetActiveInteraction(IsCardInteraction);
@@ -95,6 +110,8 @@ namespace GameFields.Persons.Towers
 
         bool ITowerTransitable.TryTakeAwayCard(out Card card)
         {
+            CheckThis();
+
             card = null;
 
             if (HasFreeSeat)
@@ -109,6 +126,8 @@ namespace GameFields.Persons.Towers
 
         void ICopyCardCreator.CreateCopyCard(Action<Card> insertedCardCallback)
         {
+            CheckThis();
+
             CreatingCopyCard(insertedCardCallback, _fightToken).Forget();
         }
 
@@ -119,6 +138,7 @@ namespace GameFields.Persons.Towers
 
         void IBoomTower.Boom()
         {
+            CheckThis();
             //_fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersAction, _towerSeat.Card.ViewData.Number.ToString(), )
             _boomAnimation.Play(_fightToken);
         }
@@ -132,7 +152,7 @@ namespace GameFields.Persons.Towers
             Vector3 localPosition = Vector3.zero;
 
             createdCard.transform.localPosition = localPosition;
-            createdCard.transform.localScale = new Vector3(0,0,0);
+            createdCard.transform.localScale = new Vector3(0, 0, 0);
             createdCard.transform.rotation = Quaternion.identity;
             createdCard.SetSide(SideType.Back);
 
@@ -162,13 +182,13 @@ namespace GameFields.Persons.Towers
         [ContextMenu(nameof(DefineTowerSeat))]
         private ComponentAttachInfo DefineTowerSeat()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _towerSeat, ComponentLocationTypes.InChildren);
+            return AutomaticFillComponents.DefineComponent(this, ref _towerSeat, ComponentLocationTypes.InChildren);
         }
 
         [ContextMenu(nameof(DefineRectTransform))]
         private ComponentAttachInfo DefineRectTransform()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
         }
 
         [ContextMenu(nameof(DefineStones))]

@@ -11,6 +11,8 @@ namespace GameFields.Persons.SelectMenues
 
         public override string CreateLabelText()
         {
+            CheckThis();
+            
             return _defaultText;
         }
     }

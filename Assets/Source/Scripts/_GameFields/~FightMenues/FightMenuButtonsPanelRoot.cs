@@ -6,7 +6,6 @@ using Menues;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.FightMenues
 {
@@ -20,6 +19,13 @@ namespace GameFields.FightMenues
             _fightMenuMainButtonsPanel.Init(playerLoseActions, fightMenuDeactivator, SetSettingsPanel, SetRulesPanel, gameFieldToken);
 
             base.Init(cardVolume, musicVolume, cardCapabilityDescription, _fightMenuMainButtonsPanel, _fightMenuMainButtonsPanel, gameFieldToken);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _fightMenuMainButtonsPanel = null;
+            
+            base.OnBeforeDestroy();
         }
 
         #region AutomaticFillComponents

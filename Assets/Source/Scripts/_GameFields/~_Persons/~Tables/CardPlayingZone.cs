@@ -2,11 +2,9 @@
 using System.Linq;
 using Cards;
 using Cards.DependencyInterlayers;
-using GameFields.Persons;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Tables
 {
@@ -15,17 +13,30 @@ namespace GameFields.Persons.Tables
         //private readonly List<Card> _playedCards = new List<Card>();
 
         [SerializeField] private RectTransform _rectTransform;
-        
+
         private Table _table;
 
         public ReadOnlyRectTransform RORTransform { get; private set; }
 
-        public bool HasFreeSeat => _table.HasFreeSeat;
+        public bool HasFreeSeat { get { CheckThis(); return _table.HasFreeSeat; } }
 
         public void Init(Table table)
         {
+            StartInit();
+
             _table = table;
             RORTransform = new ReadOnlyRectTransform(_rectTransform);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            RORTransform.Dispose();
+
+            _rectTransform = null;
+            _table = null;
+            RORTransform = null;
+
+            base.OnBeforeDestroy();
         }
 
         //public Vector3 GetPosition() => transform.position;
@@ -42,6 +53,8 @@ namespace GameFields.Persons.Tables
 
         public void SeatCard(PersonEffect personEffect)
         {
+            CheckThis();
+
             if (HasFreeSeat == false)
                 throw new System.Exception("Нет места в " + ToString() + "! Почему не проверил ");
 
@@ -49,7 +62,7 @@ namespace GameFields.Persons.Tables
             {
                 Debug.Log("Но как такое возможно? Как оно сюда попало???");
                 return;
-            }    
+            }
 
             _table.SeatCard(personEffect);
             //_playedCards.Add(card);
@@ -57,6 +70,7 @@ namespace GameFields.Persons.Tables
 
         public void DiscardCards()
         {
+            CheckThis();
             //List<Card> toDiscard = new List<Card>();
 
             Card[] playedCards = _table.AllCards.ToArray();
@@ -69,14 +83,14 @@ namespace GameFields.Persons.Tables
                 //    toDiscard.Add(playedCard);
                 //}
             }
-            
+
             //toDiscard = toDiscard.OrderBy(card => card.ReadOnlyRectTransform.GetPositionX()).ToList();
 
             //foreach (Card card in toDiscard)
             //    playedCards.Remove(card);
 
             //_table.FreeSeats(toDiscard);
-            
+
             //return toDiscard;
         }
 

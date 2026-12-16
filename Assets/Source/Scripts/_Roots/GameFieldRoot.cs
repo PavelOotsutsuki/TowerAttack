@@ -10,7 +10,6 @@ using GameFields.Persons.Hands;
 using GameFields.Seats;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 using CanvasSortOrders;
 using GameFields.InformationLabels;
@@ -33,7 +32,6 @@ using Tools.Utils;
 using Servers;
 using Cards.Views.BigCardViews.CardDescriptions;
 using Cards.Views;
-using Servers.Loaders;
 
 namespace Roots
 {
@@ -46,6 +44,7 @@ namespace Roots
         [SerializeField] private SpeedUpButtonSortOrder _speedUpButtonSortOrder;
         [SerializeField] private GameField _fightPVE;
         [SerializeField] private CardDescription _cardDescription;
+        [SerializeField] private SpeedUpButton _speedUpButton;
 
         private PersonsState _personsState;
 
@@ -74,25 +73,24 @@ namespace Roots
         private BackgroundRoot _backgroundRoot;
         private UIHelperDescription _UIHelperDescription;
         private FightProcessDBManager _fightProcessDBManager;
-        private AudioLoader _audioLoader;
-        private DBRoot _dBRoot;
+        // private AudioLoader _audioLoader;
+        // private DBRoot _dBRoot;
         private EffectFactory _effectFactory;
 
         private GameFieldInputRoot _inputRoot;
+        private CardDragAndDropLightController _cardDragAndDropLightController;
+        private CardDragAndDropHandler _cardDragAndDropHandler;
+        private CardViewService _cardViewService;
 
 
         //private FontRoot _fontRoot;
         //private CanvasController _canvasController;
         private CancellationToken GameFieldToken => Token;
 
-        private bool _isInit = false;
-        private WeakReference _weakRef_PersonCreator;
-        private WeakReference _weakRef_GameField;
-        private WeakReference _weakRef_Player;
-        private WeakReference _weakRef_EnemyAI;
+        private bool _isInitComplete = false;
 
 
-        public bool IsInit => _isInit;
+        public bool IsInitComplete { get { CheckThis(); return _isInitComplete; } }
 
         [Inject]
         private void Construct(SignalBus bus, Deck deck, SeatPool seatPool, BigCardRoot bigCardRoot, HandPlayer handPlayer,
@@ -100,7 +98,7 @@ namespace Roots
             SoundRoot soundRoot, CardSoundRoot cardSoundRoot, FightButtonsActivator fightButtonsActivator,
             CardCapabilityDescription cardCapabilityDescription, HistoryRoot historyRoot, BackgroundSoundConfig backgroundSoundConfig,
             BackgroundRoot backgroundRoot, UIHelperDescription UIHelperDescription, GameFieldCTSHolder gameFieldCTSHolder,
-            FightProcessDBManager fightProcessDBManager, AudioLoader audioLoader, DBRoot dBRoot)
+            FightProcessDBManager fightProcessDBManager)//, AudioLoader audioLoader, DBRoot dBRoot)
         {
             //StartCoroutine(Initing(bus, deck, seatPool, cardDescription, handPlayer, informationLabel, lookCardMenu, variantCardCreator, soundRoot,
             //    cardSoundVolume, fightMenuActivateButton, screenRoot));
@@ -122,8 +120,8 @@ namespace Roots
             _backgroundRoot = backgroundRoot;
             _UIHelperDescription = UIHelperDescription;
             _fightProcessDBManager = fightProcessDBManager;
-            _audioLoader = audioLoader;
-            _dBRoot = dBRoot;
+            // _audioLoader = audioLoader;
+            // _dBRoot = dBRoot;
 
             SetToken(gameFieldCTSHolder);
         }
@@ -134,8 +132,6 @@ namespace Roots
             //Debug.Log("GameFieldRoot: " + gameRootToken.GetHashCode());
             base.Init();
 
-            _weakRef_PersonCreator = new WeakReference(_personCreator);
-            _weakRef_GameField = new WeakReference(_fightPVE);
             AsyncInit(onDestroyPrefab).Forget();
 
 
@@ -220,38 +216,48 @@ namespace Roots
 
         protected override void OnBeforeDestroy()
         {
-            // _fightPVE.DisposeChilds();
-            _fightPVE = null;
-
-            _personsState.Dispose();
-            _personsState = null;
+            _cardDragAndDropLightController.Dispose();
+            _personsState.Dispose(); // Возможно, по логике, его место Dispose-а в Fight-е
             _effectFactory.Dispose();
+            _cardDragAndDropHandler.Dispose();
+            _cardViewService.Dispose();
+
+            _cardDragAndDropLightController = null;
+            _personsState = null;
             _effectFactory = null;
+            _cardDragAndDropHandler = null;
+            _cardViewService = null;
 
-            UniTask.Delay(10000).ContinueWith(() =>
-            {
-                GC.Collect();
-
-                if (_weakRef_GameField.IsAlive)
-                    Debug.LogError("GameField всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("GameField успешно собран GC.");
-
-                if (_weakRef_Player.IsAlive)
-                    Debug.LogError("Player всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("Player успешно собран GC.");
-
-                if (_weakRef_EnemyAI.IsAlive)
-                    Debug.LogError("EnemyAI всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("EnemyAI успешно собран GC.");
-            }).Forget();
+            _endTurnButton = null; // Monobeh
+            _cardRoot = null; // Monobeh
+            _personCreator = null; // Monobeh
+            _lightControlsCreator = null; // Monobeh
+            _speedUpButtonSortOrder = null; // Monobeh
+            _fightPVE = null; // Monobeh
+            _cardDescription = null; // Monobeh
+            _speedUpButton = null; // Monobeh
+            _bus = null; // no comments
+            _deck = null; // Monobeh
+            _seatPool = null; // Monobeh
+            _bigCardRoot = null; // Monobeh
+            _handPlayer = null; // Monobeh
+            _informationLabel = null; // Monobeh
+            _lookCardMenu = null; // Monobeh
+            _variantCardCreator = null; // Monobeh
+            _soundRoot = null; // Monobeh
+            _cardSoundRoot = null; // Dispose в GameFieldInstaller
+            _fightButtonsActivator = null; // Dispose в GameFieldInstaller
+            _cardCapabilityDescription = null; // Dispose в GameFieldInstaller
+            _historyRoot = null; // Dispose в GameFieldInstaller
+            _backgroundSoundConfig = null; // SO
+            _backgroundRoot = null; // Monobeh
+            _UIHelperDescription = null; // Monobeh
+            _fightProcessDBManager = null; // Dispose в GameFieldInstaller
+            _inputRoot = null; // Dispose в PersonCreator
 
             base.OnBeforeDestroy();
             //Debug.Log("GameFieldRoot.OnDestroy()");
             GameFieldGC.GCON();
-
         }
 
         private async UniTask AsyncInit(Action onDestroyPrefab)
@@ -260,7 +266,8 @@ namespace Roots
 
             _cardDescription.Init();
             _bigCardRoot.Init(_cardCapabilityDescription, _cardDescription);
-            CardViewService cardViewService = new CardViewService(_bigCardRoot);
+            _speedUpButton.Init();
+            _cardViewService = new CardViewService(_bigCardRoot);
 
             _UIHelperDescription.Init(GameFieldToken);
 
@@ -284,22 +291,19 @@ namespace Roots
             _variantCardCreator.Init();
             _soundRoot.Init(_backgroundSoundConfig, GameFieldToken);
 
-            CardDragAndDropLightController cardDragAndDropLightController = _lightControlsCreator.CreateCardDragAndDropLightController();
+            _cardDragAndDropLightController = _lightControlsCreator.CreateCardDragAndDropLightController();
 
             //Destroy(_lightControlsCreator.gameObject);
 
-            CardDragAndDropHandler cardDragAndDropHandler = new CardDragAndDropHandler(_handPlayer, _handPlayer,
-                cardDragAndDropLightController, _speedUpButtonSortOrder);
+            _cardDragAndDropHandler = new CardDragAndDropHandler(_handPlayer, _handPlayer,
+                _cardDragAndDropLightController, _speedUpButtonSortOrder);
 
-            _personCreator.Init(_bus, _deck, _endTurnButton, _seatPool, cardDragAndDropHandler, cardDragAndDropLightController,
+            _personCreator.Init(_bus, _deck, _endTurnButton, _seatPool, _cardDragAndDropHandler, _cardDragAndDropLightController,
                 _informationLabel, _cardRoot, _cardSoundRoot, _soundRoot, _cardCapabilityDescription, _historyRoot, _soundRoot,
-                GameFieldToken, fightCTS.Token, turnToken, cardViewService);
+                GameFieldToken, fightCTS.Token, turnToken, _cardViewService);
 
             Player player = _personCreator.CreatePlayer();
             EnemyAI enemyAI = _personCreator.CreateEnemyAI();
-
-            _weakRef_Player = new WeakReference(player);
-            _weakRef_EnemyAI = new WeakReference(enemyAI);
 
             CardLocationViewRoot viewRoot = _personCreator.GetCardLocationViewRoot();
             CardTransitManager cardTransitManager = _personCreator.CreateCardTransitManager();
@@ -313,18 +317,8 @@ namespace Roots
 
             _lookCardMenu.Init(_inputRoot, fightCTS.Token);
 
-            Destroy(_personCreator.gameObject);
-            _personCreator = null;
-
-            UniTask.Delay(5000).ContinueWith(() =>
-            {
-                GC.Collect();
-
-                if (_weakRef_PersonCreator.IsAlive)
-                    Debug.LogError("PersonCreator всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("PersonCreator успешно собран GC.");
-            }).Forget();
+            // Destroy(_personCreator.gameObject);
+            // _personCreator = null;
 
             _personsState = new PersonsState(player, enemyAI, true);
             //fightMenu.
@@ -332,8 +326,8 @@ namespace Roots
                 _variantCardCreator, brothersEffectHandlerRoot, _bus, personEffectsHandlerRoot, discardManager, loseActionsRoot,
                 _cardSoundRoot, typesRoot, _historyRoot, fightCTS.Token, _fightProcessDBManager);
 
-            await _cardRoot.Init(_effectFactory, cardDragAndDropHandler, _cardCapabilityDescription, _cardSoundRoot, base.FontSetter,
-                fightCTS.Token, cardViewService);
+            await _cardRoot.Init(_effectFactory, _cardDragAndDropHandler, _cardCapabilityDescription, _cardSoundRoot, base.FontSetter,
+                fightCTS.Token, _cardViewService);
             _deck.Init(_seatPool, _cardRoot.Cards, fightCTS.Token, true);
 
 
@@ -347,23 +341,27 @@ namespace Roots
             _fightPVE.Init(_personsState, enemyAI, _bus, _soundRoot, _fightButtonsActivator,
     onDestroyPrefab, GameFieldToken, fightCTS.Token, fightCTS, turnToken, fightDrawResultManager);
             //_gameFieldRoot.Init(_personsState, enemyAI, _bus, _seatPool, _soundRoot, _fightButtonsActivator, onMainMenuSwitcher);
-            _isInit = true;
+            _isInitComplete = true;
         }
 
         public override void Activate()
         {
+            CheckThis();
+
             Activating().Forget();
         }
 
         private async UniTask Activating()
         {
-            await UniTask.WaitUntil(() => _isInit, cancellationToken: GameFieldToken);
+            await UniTask.WaitUntil(() => _isInitComplete, cancellationToken: GameFieldToken);
 
             _fightPVE.Activate();
         }
 
         public override void ActivateInputSystem()
         {
+            CheckThis();
+
             _inputRoot.Activate();
         }
 
@@ -485,8 +483,10 @@ namespace Roots
                 DefineCardRoot(),
                 DefinePersonCreator(),
                 DefineObjectsLightControlsCreator(),
+                DefineSpeedUpButtonSortOrder(),
                 DefineFightPVE(),
-                DefineCardDescription()
+                DefineCardDescription(),
+                DefineSpeedUpButton()
             };
 
             list.AddRange(base.DefineAllComponents());
@@ -518,6 +518,12 @@ namespace Roots
             return AutomaticFillComponents.DefineComponent(this, ref _lightControlsCreator, ComponentLocationTypes.InChildren);
         }
 
+        [ContextMenu(nameof(DefineSpeedUpButtonSortOrder))]
+        private ComponentAttachInfo DefineSpeedUpButtonSortOrder()
+        {
+            return AutomaticFillComponents.DefineComponent(this, ref _speedUpButtonSortOrder, ComponentLocationTypes.InScene);
+        }
+
         [ContextMenu(nameof(DefineFightPVE))]
         private ComponentAttachInfo DefineFightPVE()
         {
@@ -528,6 +534,12 @@ namespace Roots
         private ComponentAttachInfo DefineCardDescription()
         {
             return AutomaticFillComponents.DefineComponent(this, ref _cardDescription, ComponentLocationTypes.InScene);
+        }
+
+        [ContextMenu(nameof(DefineSpeedUpButton))]
+        private ComponentAttachInfo DefineSpeedUpButton()
+        {
+            return AutomaticFillComponents.DefineComponent(this, ref _speedUpButton, ComponentLocationTypes.InScene);
         }
         #endregion
     }

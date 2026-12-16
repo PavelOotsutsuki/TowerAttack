@@ -1,4 +1,3 @@
-using System;
 using Cards.AiLogics;
 using Cards.Effects;
 using UnityEngine;
@@ -6,7 +5,7 @@ using Tools;
 
 namespace GameFields.Persons
 {
-    public class PersonEffectKeeper : IReadOnlyPersonEffectKeeper, IDisposable
+    public class PersonEffectKeeper : TowerAttackDisposableClass, IReadOnlyPersonEffectKeeper
     {
         // private IReadOnlyPersonEffect _lastPersonEffect;
         private ICardEffectConfig _cardEffectConfig;
@@ -18,18 +17,21 @@ namespace GameFields.Persons
             _cardDataForAiLogic = new CardDataForAiLogic();
         }
 
-        // public IReadOnlyPersonEffect PersonEffect => _cardEffectConfig;
-        public ICardEffectConfig LastEffect => _cardEffectConfig == null ? ScriptableObject.CreateInstance<CardEffectConfig>() : _cardEffectConfig;
-        public CardDataForAiLogic CardDataForAiLogic => _cardDataForAiLogic;
-
-        public void Dispose()
+        protected override void OnDispose()
         {
             _cardEffectConfig = null;
-            // _cardDataForAiLogic = null;
+
+            base.OnDispose();
         }
+
+        // public IReadOnlyPersonEffect PersonEffect => _cardEffectConfig;
+        public ICardEffectConfig LastEffect { get { CheckThis(); return _cardEffectConfig == null ? ScriptableObject.CreateInstance<CardEffectConfig>() : _cardEffectConfig; } }
+        public CardDataForAiLogic CardDataForAiLogic { get { CheckThis(); return _cardDataForAiLogic; } }
 
         public void SetLastPersonEffect(PersonEffect personEffect)
         {
+            CheckThis();
+
             _cardEffectConfig = personEffect.CardEffectConfig;
             _cardDataForAiLogic = personEffect.CardDataForAiLogic;
         }

@@ -7,7 +7,6 @@ using Menues;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.FightMenues
 {
@@ -25,6 +24,14 @@ namespace GameFields.FightMenues
             _fightMenuButtonsPanelRoot.Init(playerLoseActions, this, cardVolume, musicVolume, cardCapabilityDescription, fightToken);
 
             base.Init(_fightMenuButtonsPanelRoot, fightToken);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _fightMenuButtonsPanelRoot = null;
+            _inputRoot = null;
+            
+            base.OnBeforeDestroy();
         }
 
         protected override void OnActivateInput()

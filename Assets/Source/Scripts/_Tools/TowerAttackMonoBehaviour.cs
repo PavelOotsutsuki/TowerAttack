@@ -1,4 +1,5 @@
 using System;
+using Cysharp.Threading.Tasks;
 using Tools.Settings;
 using UnityEngine;
 
@@ -8,6 +9,9 @@ namespace Tools
     {
         protected uint DelayForCheckObjectOnExists = GameSettings.DelayForCheckObjectOnExists;
         private bool _isInit = false;
+        private bool _isDestroyed = false;
+
+        private string _ownerPath = null;
 
         protected void StartInit()
         {
@@ -15,14 +19,22 @@ namespace Tools
             //     throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
 
             // _isInit = true;
-            if (gameObject.activeSelf == false)
-            {
-                gameObject.SetActive(true);
-                gameObject.SetActive(false);
-            }
+            // if (gameObject.activeSelf == false)
+            // {
+            //     gameObject.SetActive(true);
+            //     // WaitUntilDeactivate().Forget();
+            //     gameObject.SetActive(false);
+            // }
 
-            Utils.Utils.StartInit_Monobeh(ref _isInit, GetType().Name);
+            // gameObject.GetCancellationTokenOnDestroy().Register(OnDestroyCancellation);
+            Utils.Utils.StartInit_Monobeh(ref _isInit, GetType().Name, this.gameObject, OnDestroy, ref _ownerPath);
         }
+
+        // private async UniTask WaitUntilDeactivate()
+        // {
+        //     await UniTask.WaitForSeconds(2f);
+        //     gameObject.SetActive(false);
+        // }
 
         protected void CheckThis()
         {
@@ -46,6 +58,15 @@ namespace Tools
 
         private void OnDestroy()
         {
+            if (_isDestroyed)
+                return;
+
+            _isDestroyed = true;
+            OnDestroyCancellation();
+        }
+
+        private void OnDestroyCancellation()
+        {
             OnBeforeDestroy();
 
             // if (GetType().Name != "BackgroundLogic1")
@@ -64,7 +85,7 @@ namespace Tools
             //     else
             //         Debug.Log($"✅ {GetType().Name} собран GC.");
             // }).Forget();
-            Utils.Utils.CheckObjectOnExists(this, GetType().Name, Convert.ToInt32(DelayForCheckObjectOnExists));
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name, _ownerPath, Convert.ToInt32(DelayForCheckObjectOnExists));
 #endif
         }
 

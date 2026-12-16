@@ -7,31 +7,42 @@ using GameFields.InformationLabels;
 using Servers;
 using Tools.UI;
 using System.Linq;
+using Tools;
 
 namespace GameFields.Persons.LookCardMenues
 {
-    public class LookCardMenuEnemyAI : ILookCardMenu
+    public class LookCardMenuEnemyAI : TowerAttackDisposableClass, ILookCardMenu
     {
         private readonly CancellationToken _fightToken;
-        private readonly FightProcessDBManager _fightProcessDBManager;
-        private readonly InformationLabel _informationLabel;
+        private FightProcessDBManager _fightProcessDBManager; // readonly
+        private InformationLabel _informationLabel; // readonly
 
         private bool _isComplete;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public bool? IsActive { get; private set; } = null;
 
         // Логики в классе нет совсем, но пока оставлю тк подозреваю что он все равно понадобится для серверной синхронизации
-        public LookCardMenuEnemyAI(InformationLabel informationLabel, CancellationToken fightToken, FightProcessDBManager fightProcessDBManager) 
+        public LookCardMenuEnemyAI(InformationLabel informationLabel, CancellationToken fightToken, FightProcessDBManager fightProcessDBManager)
         {
             _informationLabel = informationLabel;
             _fightToken = fightToken;
             _fightProcessDBManager = fightProcessDBManager;
         }
 
+        protected override void OnDispose()
+        {
+            _fightProcessDBManager = null;
+            _informationLabel = null;
+
+            base.OnDispose();
+        }
+
         public void Activate(LookCardMenuActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -45,6 +56,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -61,7 +74,6 @@ namespace GameFields.Persons.LookCardMenues
             _informationLabel.Activate(informationLabelActivateData);
 
             await UniTask.WaitUntil(() => _informationLabel.IsComplete, cancellationToken: token);
-            //await UniTask.WaitForSeconds(0.5f, cancellationToken: token);
 
             _isComplete = true;
 

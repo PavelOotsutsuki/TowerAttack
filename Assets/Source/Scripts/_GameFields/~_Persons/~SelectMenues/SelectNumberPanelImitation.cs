@@ -8,7 +8,6 @@ using System.Linq;
 using GameFields.Persons.Towers;
 using GameFields.Persons.ConfirmableNumbersView;
 using System.Threading;
-using Tools;
 using System.Reflection;
 
 namespace GameFields.Persons.SelectMenues
@@ -38,6 +37,14 @@ namespace GameFields.Persons.SelectMenues
                 lastSelectedNumbersWatcher, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _data = null;
+            _selectNumbers = null;
+
+            base.OnBeforeDestroy();
+        }
+
         protected override void InitNumbers()
         {
             for (int i = 0; i < CardNumbers.Length; i++)
@@ -58,7 +65,6 @@ namespace GameFields.Persons.SelectMenues
             {
                 FadablePanel.Hide(new CancellationTokenData(token));
 
-                //yield return new WaitForSeconds(0.1f);
                 await UniTask.WaitUntil(() => FadablePanel.IsComplete, cancellationToken: token);
 
                 IsCompleteThis = true;
@@ -73,24 +79,16 @@ namespace GameFields.Persons.SelectMenues
         {
             try
             {
-                //yield return new WaitForSeconds(0.1f);
                 await UniTask.WaitUntil(() => FadablePanel.IsComplete, cancellationToken: token);
                 await UniTask.WaitForSeconds(_data.DelayThinkImitation / 2f, cancellationToken: token);
                 GameFieldGC.Collect();
                 await UniTask.WaitForSeconds(_data.DelayThinkImitation / 2f, cancellationToken: token);
 
-                IRandomSelectNumberLogic selectNumberLogic = IsConsecutiveMode ?
+                using IRandomSelectNumberLogic selectNumberLogic = IsConsecutiveMode ?
                     new ConsecutiveRandomSelectNumberLogic(NeedForActivate, CurrentAvailableNumbers, ConfirmableNumbers) :
                     new DefaultRandomSelectNumberLogic(NeedForActivate, CurrentAvailableNumbers, ConfirmableNumbers);
 
                 IReadOnlyList<ISelectNumber> selectedNumbers = selectNumberLogic.GetSelectedNumbers();
-                //List<ISelectNumber> restrictionNumbers = new List<ISelectNumber>();
-
-                //foreach (ISelectNumber selectNumber in _selectNumbers)
-                //{
-                //    if (CurrentAvailableNumbers.Contains(selectNumber) == false)
-                //        restrictionNumbers.Add(selectNumber);
-                //}
 
                 List<int> lastSelectedNumbers = new List<int>();
 

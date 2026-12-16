@@ -40,8 +40,8 @@ namespace GameFields.Persons.Hands
         [Inject] private ScreenRoot _screenRoot;
         [Inject] private FightProcessDBManager _fightProcessDBManager;
 
-        private readonly List<Card> _handCursedCards = new List<Card>();
-        private readonly List<Card> _handLuckyHorseshoeCards = new List<Card>();
+        private List<Card> _handCursedCards; // readonly
+        private List<Card> _handLuckyHorseshoeCards; // readonly
         private List<Seat> _handSeats;
         private Seat _dragCardHandSeat;
         private Transform _dragCardParent; // IPS
@@ -53,21 +53,23 @@ namespace GameFields.Persons.Hands
 
         //private List<Card> _turnCardsFromDeck;
         private bool _isSlimeEffect = false;
-
-        float ICardDragAndDropHandHandler.ReturnInSeatDuration => _returnInSeatDuration;
-
         public event Action OnSeatsCountChange;
 
-        public int CountHandSeats => _handSeats.Count;
-        public int CountCards => Cards.Count;
-        public float HandLength => _rectTransform.rect.width;
 
-        public IEnumerable<Card> AllCards => Cards;
+        float ICardDragAndDropHandHandler.ReturnInSeatDuration { get { CheckThis(); return _returnInSeatDuration; } }
+
+        public int CountHandSeats { get { CheckThis(); return _handSeats.Count; } }
+        public int CountCards { get { CheckThis(); return Cards.Count; } }
+        public float HandLength { get { CheckThis(); return _rectTransform.rect.width; } }
+
+        public IEnumerable<Card> AllCards { get { CheckThis(); return Cards; } }
 
         private List<Card> Cards
         {
             get
             {
+                CheckThis();
+
                 List<Card> cards = new List<Card>();
 
                 foreach (Seat seat in _handSeats)
@@ -84,8 +86,8 @@ namespace GameFields.Persons.Hands
             }
         }
 
-        public bool CanSkip => CountCards == 0;
-        public bool IsSlimeEffect => _isSlimeEffect;
+        public bool CanSkip { get { CheckThis(); return CountCards == 0; } }
+        public bool IsSlimeEffect { get { CheckThis(); return _isSlimeEffect; } }
 
         private bool? IsPlayersAction => this is IPlayerObject ? true : this is IEnemyAIObject ? false : null;
 
@@ -98,6 +100,10 @@ namespace GameFields.Persons.Hands
         public void Init(SeatPool seatPool, RechangeFeatureRuleController ruleController, IDrawnCardWatcher turnDrawnCards,
             CurseEffectHandler curseEffectHandler)
         {
+            StartInit();
+
+            _handCursedCards = new List<Card>();
+            _handLuckyHorseshoeCards = new List<Card>();
             _handSeats = new List<Seat>();
             _curseEffectHandler = curseEffectHandler;
             //_turnCardsFromDeck = new List<Card>();
@@ -110,20 +116,47 @@ namespace GameFields.Persons.Hands
             _screenRoot.OnChangeResolution += SortHandSeats;
         }
 
-        private void OnDestroy()
+        protected override void OnBeforeDestroy()
         {
             _screenRoot.OnChangeResolution -= SortHandSeats;
+
+            _rectTransform = null;
+            _containerForDrag = null;
+            _containerForSeats = null;
+            _screenRoot = null;
+            _fightProcessDBManager = null;
+
+            _handCursedCards = null;
+            _handLuckyHorseshoeCards = null;
+            _handSeats = null;
+            _dragCardHandSeat = null;
+            _dragCardParent = null;
+            _handSeatPool = null;
+            _ruleController = null;
+            _turnDrawnCards = null;
+            _curseEffectHandler = null;
+            OnSeatsCountChange = null;
+
+            base.OnBeforeDestroy();
         }
 
         public IEnumerable<IFeatureRechanger> GetRechangableCards()
         {
+            CheckThis();
+
             return Cards;
         }
 
-        bool ICardDragAndDropHandHandler.IsDraggable(Card card) => TryFindHandSeat(out Seat seat, card);
+        bool ICardDragAndDropHandHandler.IsDraggable(Card card)
+        {
+            CheckThis();
+
+            return TryFindHandSeat(out Seat seat, card);
+        }
 
         void ICardDragAndDropHandHandler.OnCardDrag(Card card)
         {
+            CheckThis();
             //Debug.Log("OnCardDrag");
             //if (card.IsFired)
             //    return;
@@ -133,6 +166,7 @@ namespace GameFields.Persons.Hands
 
         void ICardDragAndDropHandHandler.OnCardDrop()
         {
+            CheckThis();
             //Debug.Log("OnCardDrop");
             UnblockCards();
             StartEndDragCard(false);
@@ -140,6 +174,7 @@ namespace GameFields.Persons.Hands
 
         void ICardDragAndDropHandHandler.OnCardPlay()
         {
+            CheckThis();
             //Debug.Log("OnCardPlay");
             //UnblockCards(); // Было раньше. Убрал тк, а нахер заблочивать???
             UnbindCurse(_dragCardHandSeat.Card);
@@ -157,6 +192,7 @@ namespace GameFields.Persons.Hands
 
         void ICardDragAndDropHandHandler.OnCardReturnInHand(Card card)
         {
+            CheckThis();
             //Debug.Log("OnCardReturnInHand");
             card.SetActiveInteraction(_isActiveInteraction);
         }
@@ -168,6 +204,7 @@ namespace GameFields.Persons.Hands
 
         public void SeatCard(Card card, int index = -1)
         {
+            CheckThis();
             //card.SetDragAndDropListener(this);
 
             _ruleController.TryRenameFeature(card);
@@ -242,6 +279,8 @@ namespace GameFields.Persons.Hands
 
         public bool TryTakeAwayCard(Card card)
         {
+            CheckThis();
+
             bool isFind = TryFindHandSeat(out Seat findedHandSeat, card);
 
             if (isFind == false)
@@ -285,7 +324,8 @@ namespace GameFields.Persons.Hands
             int index = _handSeats.IndexOf(seat);
 
             _handSeats.Remove(seat);
-            seat.Reset();
+            _handSeatPool.ReturnInPool(seat);
+            // seat.Reset();
 
             if (_handSeatIndex != -1)
             {
@@ -329,6 +369,7 @@ namespace GameFields.Persons.Hands
 
         public void ForciblyBlock()
         {
+            CheckThis();
             //Debug.Log("ForciblyBlock");
             StartEndDragCard(true);
             BlockCards();
@@ -336,6 +377,7 @@ namespace GameFields.Persons.Hands
 
         public void Unblock()
         {
+            CheckThis();
             //Debug.Log("Unblock");
             UnblockCards();
         }
@@ -355,6 +397,8 @@ namespace GameFields.Persons.Hands
 
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions)
         {
+            CheckThis();
+
             IReadOnlyList<Card> cards = Cards;
 
             List<int> existingIndices = new List<int>();
@@ -419,6 +463,8 @@ namespace GameFields.Persons.Hands
 
         public bool IsHasCards(int count, IEnumerable<int> exceptions = null)
         {
+            CheckThis();
+
             exceptions ??= new List<int>();
 
             int allCards = _handSeats.Where(s => s.IsFill() && exceptions?.Contains(s.Card.ViewData.Number) == false).Count();
@@ -433,23 +479,31 @@ namespace GameFields.Persons.Hands
 
         public int IndexOf(Card card)
         {
+            CheckThis();
+
             ForciblyBlock();
 
-            return _handSeats.IndexOf(_handSeats.Where(s => s.Card == card).First());
+            return _handSeats.IndexOf(_handSeats.First(s => s.Card == card));
         }
 
         public bool Contains(int number)
         {
+            CheckThis();
+
             return Cards.Select(c => c.ViewData.Number).Contains(number);
         }
 
         void ISlimeEffectWorker.Activate()
         {
+            CheckThis();
+
             _isSlimeEffect = true;
         }
 
         void ISlimeEffectWorker.Deactivate()
         {
+            CheckThis();
+
             _isSlimeEffect = false;
         }
 
@@ -482,7 +536,7 @@ namespace GameFields.Persons.Hands
             //Debug.Log($"StartEndDragCard: _handSeatIndex == EmptyIndex: {_handSeatIndex == EmptyIndex}");
             if (_handSeatIndex == EmptyIndex)
                 return;
-            
+
             Card dragCard = _dragCardHandSeat.Card;
 
             if (isForced)
@@ -495,7 +549,7 @@ namespace GameFields.Persons.Hands
 
             //if (dragCard.IsFired == false)
             //{
-                dragCard.RORTransform.SetParent(_dragCardParent); // IPS
+            dragCard.RORTransform.SetParent(_dragCardParent); // IPS
             //}
 
             _handSeats.Insert(_handSeatIndex, _dragCardHandSeat);
@@ -675,7 +729,7 @@ namespace GameFields.Persons.Hands
             return JsonSerializer.Serialize(AllCards.Select(c => c.LogID));
         }
 
-        protected abstract string GetName(); 
+        protected abstract string GetName();
 
         #region AutomaticFillComponents
         [ContextMenu(nameof(DefineAllComponents) + nameof(Hand))]
@@ -692,7 +746,7 @@ namespace GameFields.Persons.Hands
         [ContextMenu(nameof(DefineRectTransform))]
         private ComponentAttachInfo DefineRectTransform()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _rectTransform, ComponentLocationTypes.InThis);
         }
         #endregion
     }

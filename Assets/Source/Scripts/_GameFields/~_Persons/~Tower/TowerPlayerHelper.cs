@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cards;
 using Cards.Views;
 using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 
 namespace GameFields.Persons.Towers
@@ -26,14 +24,31 @@ namespace GameFields.Persons.Towers
 
         public void Init(Func<CardViewData> configGetter, CancellationToken fightToken)
         {
+            StartInit();
+
             _readOnlyRectTransform = new ReadOnlyRectTransform(_rectTransform);
             _towerCardView.Init(fightToken);
             _configGetter = configGetter;
             _canvasGroup.blocksRaycasts = false;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _readOnlyRectTransform.Dispose();
+
+            _towerCardView = null;
+            _rectTransform = null;
+            _canvasGroup = null;
+            _readOnlyRectTransform = null;
+            _configGetter = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -44,6 +59,8 @@ namespace GameFields.Persons.Towers
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -54,6 +71,7 @@ namespace GameFields.Persons.Towers
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
             //Debug.Log("OnPointerEnter");
             TowerBigCardShowData data = new TowerBigCardShowData(GameSettings.CardSize, _readOnlyRectTransform, _configGetter.Invoke());
             _towerCardView.Activate(data);
@@ -61,6 +79,7 @@ namespace GameFields.Persons.Towers
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
             //Debug.Log("OnPointerExit");
             _towerCardView.Deactivate();
         }

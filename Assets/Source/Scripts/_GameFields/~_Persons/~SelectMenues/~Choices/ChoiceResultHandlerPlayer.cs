@@ -8,20 +8,20 @@ using Tools.UI;
 
 namespace GameFields.Persons.SelectMenues.Choices
 {
-    public class ChoiceResultHandlerPlayer : ISelectResultHandler, ICompletable, IPlayerObject
+    public class ChoiceResultHandlerPlayer : TowerAttackDisposableClass, ISelectResultHandler, ICompletable, IPlayerObject
     {
         private const string SuccessDefaultMessage = "\n\nВЕРНО: ";
         private const string FalledDefaultMessage = "\n\nНЕВЕРНО: ";
 
-        private readonly InformationLabel _informationLabel;
-        private readonly InformationLabelData _informationLabelData;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private InformationLabel _informationLabel; // readonly
+        private InformationLabelData _informationLabelData; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
         //private readonly string _defaultMessage;
 
         //private readonly List<string> _successMessages;
         //private readonly List<string> _errorMessages;
 
-        private readonly Dictionary<ResultType, ResultMessageData> _resultMessageData;
+        private Dictionary<ResultType, ResultMessageData> _resultMessageData; // readonly
 
         private bool _isComplete;
 
@@ -70,10 +70,32 @@ namespace GameFields.Persons.SelectMenues.Choices
             };
         }
 
-        public bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            if (_resultMessageData != null)
+            {
+                if (_resultMessageData.Count > 0)
+                {
+                    foreach (KeyValuePair<ResultType, ResultMessageData> messageData in _resultMessageData)
+                    {
+                        messageData.Value.Dispose();
+                    }
+                }
+            }
+
+            _informationLabel = null;
+            _informationLabelData = null;
+            _fightProcessDBManager = null;
+            _resultMessageData = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void SetResult(SetSelectResultData data)
         {
+            CheckThis();
             //if (data is not SetChoiceResultData)
             //    throw new NotImplementedException();
 

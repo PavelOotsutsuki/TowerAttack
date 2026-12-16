@@ -14,7 +14,7 @@ namespace Tools.UI.Extendeds
             _onSelect = null;
             base.OnDestroy();
 
-            Utils.Utils.CheckObjectOnExists(this, GetType().Name);
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name, null);
         }
 
         public void Init(Action<RectTransform> onSelect)

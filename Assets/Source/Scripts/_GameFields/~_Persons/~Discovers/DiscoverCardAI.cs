@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Persons.Discovers
@@ -24,8 +23,17 @@ namespace GameFields.Persons.Discovers
             base.Init(clickCallback, discoverClickHandler, scaleFactor, viewDuration, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _frameImage = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void Deactivate()
         {
+            CheckThis();
+
             if (Token.IsCancellationRequested)
                 return;
 
@@ -39,6 +47,8 @@ namespace GameFields.Persons.Discovers
 
         public override void Activate(DiscoverCardActivateData data)
         {
+            CheckThis();
+
             if (Token.IsCancellationRequested)
                 return;
 
@@ -58,6 +68,8 @@ namespace GameFields.Persons.Discovers
 
         public override void StartClickActions()
         {
+            CheckThis();
+
             ClickingImitation(Token).Forget();
         }
 

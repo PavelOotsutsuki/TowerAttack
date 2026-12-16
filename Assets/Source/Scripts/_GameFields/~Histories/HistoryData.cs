@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Cards;
 using Cards.Views;
 using GameFields.Persons;
 using Tools;
 
 namespace GameFields.Histories
 {
-    public class HistoryData// : IData // Убрал тк слишком жестко для IData
+    public class HistoryData : TowerAttackDisposableClass// : IData // Убрал тк слишком жестко для IData
     {
         private const string PlayerColor = "00A107"; // Green
         private const string EnemyColor = "FF0000"; // Red
@@ -17,7 +16,7 @@ namespace GameFields.Histories
         private readonly string _color;
         private readonly int _turn;
         private readonly string _msg;
-        private readonly List<HistoryCardData> _historyCardDatas;
+        private List<HistoryCardData> _historyCardDatas; // readonly
 
         public HistoryData(IPersonObject person, string msg, HistoryCardData historyCardData, int turn = -1)
         {
@@ -36,14 +35,34 @@ namespace GameFields.Histories
             _historyCardDatas = new List<HistoryCardData>() { historyCardData };
         }
 
-        public int TurnForDB => _turn;
-        public bool? IsPlayersAction => _color == PlayerColor ? true : _color == EnemyColor ? false : null;
-        public string Msg => _msg;
+        protected override void OnDispose()
+        {
+            if (_historyCardDatas != null)
+            {
+                if (_historyCardDatas.Count > 0)
+                {
+                    foreach (HistoryCardData historyCardData in _historyCardDatas)
+                    {
+                        historyCardData.Dispose();
+                    }
+                }
+            }
 
-        public HistoryCardData FirstData => _historyCardDatas[0];
+            _historyCardDatas = null;
+
+            base.OnDispose();
+        }
+
+        public int TurnForDB { get { CheckThis(); return _turn; } }
+        public bool? IsPlayersAction { get { CheckThis(); return _color == PlayerColor ? true : _color == EnemyColor ? false : null; } }
+        public string Msg { get { CheckThis(); return _msg; } }
+
+        public HistoryCardData FirstData { get { CheckThis(); return _historyCardDatas[0]; } }
 
         public bool EqualsCardViewData(HistoryData historyData)
         {
+            CheckThis();
+
             bool isFind = false;
 
             foreach (HistoryCardData historyCardData in _historyCardDatas)
@@ -66,11 +85,15 @@ namespace GameFields.Histories
 
         public CardViewData GetCardViewData(int index)
         {
+            CheckThis();
+
             return _historyCardDatas[index].CardViewData;
         }
 
         public void AddCard(HistoryCardData historyCardData)
         {
+            CheckThis();
+
             _historyCardDatas.Add(historyCardData);
         }
 
@@ -78,11 +101,15 @@ namespace GameFields.Histories
 
         public string GetActionMsg()
         {
+            CheckThis();
+
             return $"<color=#{_color}> Ход {_turn}: {_msg} </color>";
         }
 
         public string GetFullMsg(bool cardAsNumber, int indexOfList)
         {
+            CheckThis();
+
             Func<int, string> nameGetter = cardAsNumber ? GetNameByNumber : GetNameByName;
 
             return $"<color=#{_color}> Ход {_turn}: {_msg} </color><b>{nameGetter.Invoke(indexOfList)}</b>";
@@ -125,8 +152,6 @@ namespace GameFields.Histories
 
             return stringBuilder.ToString();
         }
-
-
         //public string Msg => $"<color=#{_color}> Ход {_turn}: {_msg}</color>";
     }
 }

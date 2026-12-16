@@ -7,14 +7,12 @@ using Tools;
 using Tools.UI;
 using Tools.Utils;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
     public class SelectButton : FadableConfirmableButton, IWorkable
     {
         private IDeactivatable _clickCallback;
-        //private Coroutine _workableCoroutine;
         private GameFieldInputRoot _inputRoot;
         private CancellationTokenSource _currentCTS;
         private CancellationToken _fightToken;
@@ -31,8 +29,20 @@ namespace GameFields.Persons.SelectMenues
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _clickCallback = null;
+            _inputRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -57,6 +67,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

@@ -10,20 +10,20 @@ using Zenject;
 
 namespace GameFields.Persons
 {
-    public class LoseActions: IActivatable<CancellationTokenData>
+    public class LoseActions : TowerAttackDisposableClass, IActivatable<CancellationTokenData>
     {
         private bool _isActive;
 
-        private readonly IBoomTower _boomedTower;
-        private readonly IPersonObject _loser;
-        private readonly IHandBlockable _hand;
-        private readonly SignalBus _bus;
-        private readonly IDeactivatable _inputRoot;
-        private readonly IDeactivatable _fightMenu;
-        private readonly IDeactivatable _fightButtonsActivator;
-        private readonly ISoundController _soundController;
-        private readonly DBRoot _dBRoot;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private IBoomTower _boomedTower; // readonly
+        private IPersonObject _loser; // readonly
+        private IHandBlockable _hand; // readonly
+        private SignalBus _bus; // readonly
+        private IDeactivatable _inputRoot; // readonly
+        private IDeactivatable _fightMenu; // readonly
+        private IDeactivatable _fightButtonsActivator; // readonly
+        private ISoundController _soundController; // readonly
+        private DBRoot _dBRoot; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
         public LoseActions(IBoomTower boomedTower, IPersonObject loser, IHandBlockable handBlockable, SignalBus bus,
             IDeactivatable inputRoot, IDeactivatable fightMenu, IDeactivatable fightButtonsActivator, ISoundController soundController,
@@ -45,12 +45,30 @@ namespace GameFields.Persons
 
         public void Activate(CancellationTokenData data)
         {
+            CheckThis();
+
             if (_isActive)
                 return;
 
             _isActive = true;
 
             Activating(data.Token).Forget();
+        }
+
+        protected override void OnDispose()
+        {
+            _boomedTower = null;
+            _loser = null;
+            _hand = null;
+            _bus = null;
+            _inputRoot = null;
+            _fightMenu = null;
+            _fightButtonsActivator = null;
+            _soundController = null;
+            _dBRoot = null;
+            _fightProcessDBManager = null;
+
+            base.OnDispose();
         }
 
         private async UniTask Activating(CancellationToken token)

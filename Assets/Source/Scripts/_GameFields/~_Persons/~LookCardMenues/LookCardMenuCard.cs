@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
-using Cards;
 using Cards.Insides;
 using Cards.Views;
 using Cards.Views.BigCardViews;
@@ -9,13 +7,9 @@ using Cards.Views.BigCardViews.Capabilities;
 using Cards.Views.BigCardViews.CardDescriptions;
 using Cysharp.Threading.Tasks;
 using Tools;
-using Tools.Settings;
-using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
-using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
 {
@@ -27,7 +21,7 @@ namespace GameFields.Persons.LookCardMenues
         [SerializeField] private CardView _cardView;
         [SerializeField] private CardBlock _cardBlock;
 
-        private ReadOnlyTransform _ROTransform;
+        // private ReadOnlyTransform _ROTransform;
 
         //private string _descriptionMessage;
         //private CardDescription _description;
@@ -36,15 +30,16 @@ namespace GameFields.Persons.LookCardMenues
 
         private BigCardRootActivateData _bigCardRootActivateData;
         //private LabelActivateData _labelData;
-        private Vector2 _bigCardSize;
+        // private Vector2 _bigCardSize;
         //private CardViewData _currentViewData;
 
         public bool? IsActive { get; private set; } = null;
 
         public void Init(BigCardRoot bigCardRoot, CardCapabilityDescription cardCapabilityDescription)
         {
-            _ROTransform = new ReadOnlyTransform(_transform);
-            _bigCardSize = GameSettings.CardSize * 2f;
+            StartInit();
+            // _ROTransform = new ReadOnlyTransform(_transform);
+            // _bigCardSize = GameSettings.CardSize * 2f;
             _cardView.Init(cardCapabilityDescription);
             //_description = cardDescription;
             //_bigCard = bigCard;
@@ -56,8 +51,25 @@ namespace GameFields.Persons.LookCardMenues
             Deactivate();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardView.Dispose();
+            _cardBlock.Dispose();
+
+            _viewLogic = null;
+            _transform = null;
+            _cardView = null;
+            _cardBlock = null;
+            _bigCardRoot = null;
+            _bigCardRootActivateData = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -71,6 +83,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Activate(LookCardMenuCardActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -96,6 +110,7 @@ namespace GameFields.Persons.LookCardMenues
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
             //_description.Show(_labelData);
 
             //BigCardShowData showData = new BigCardShowData(_bigCardSize, _ROTransform, _currentViewData);
@@ -107,6 +122,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
+
             HideAll();
         }
 

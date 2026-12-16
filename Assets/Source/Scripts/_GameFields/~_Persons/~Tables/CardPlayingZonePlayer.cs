@@ -6,15 +6,19 @@ namespace GameFields.Persons.Tables
     {
         private bool _canPlay = false;
 
-        public bool CanPlay => _canPlay;
+        public bool CanPlay { get { CheckThis(); return _canPlay; } }
 
         void ITableActivator.Activate()
         {
+            CheckThis();
+
             _canPlay = true;
         }
 
         void ITableActivator.Deactivate()
         {
+            CheckThis();
+
             _canPlay = false;
         }
     }

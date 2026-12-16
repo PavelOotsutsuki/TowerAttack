@@ -1,15 +1,11 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Cards;
 using Cysharp.Threading.Tasks;
 using GameFields.Persons.Discovers;
 using GameFields.Persons.DrawCards;
-using GameFields.Persons.Hands;
 using GameFields.Persons.Tables;
 using GameFields.Persons.Towers;
-using Tools;
-using UnityEngine;
 using Tools;
 using Zenject;
 using GameFields.Persons.SelectMenues;
@@ -23,19 +19,19 @@ using Servers;
 
 namespace GameFields.Persons
 {
-    public abstract class Person : ITurnStep, IDrawCardManager, IPersonObject, IDisposable
+    public abstract class Person : TowerAttackDisposableClass, ITurnStep, IDrawCardManager, IPersonObject
     {
         private CardPlayingZone _playingZone; // readonly
         private DrawCardRoot _drawCardRoot; // readonly
-        private Tower _tower; // readonly
+        // private Tower _tower; // readonly
         private Stack<PersonStep> _personSteps; // readonly
         private Discover _discover; // readonly
-        private Hand _hand; // readonly
+        // private Hand _hand; // readonly
         private ISelectMenuActivator _attackMenu; // readonly
         private ISelectMenuActivator _choiceMenu; // readonly
         private ISelectMenuActivator _choiceMenuImitation; // readonly
         private ILookCardMenu _lookCardMenu; // readonly
-        private IBoomTower _boomTower; // readonly
+        // private IBoomTower _boomTower; // readonly
         private ICardNumberKeeper _cardNumberKeeper; // readonly
         //private readonly SkipTurnView _skipTurnView;
         private INumbersStateWatcher _numbersStateWatcher; // readonly
@@ -55,21 +51,19 @@ namespace GameFields.Persons
         //private CancellationTokenSource CurrentTurnTokenSource;
         private PersonStep _currentStep;
 
-        private bool _isDisposedParent = false;
-
         protected Person(CardPlayingZone playingZone, DrawCardRoot drawCardRoot, Tower tower,
             /*StartTurnDraw startTurnDraw,*/ Discover discover, SignalBus bus, /*PersonStep lastStep,*/
-            Hand hand, ISelectMenuActivator attackMenu, InteractionActivator gameFieldObjectsActivator,
+            /*Hand hand,*/ ISelectMenuActivator attackMenu, InteractionActivator gameFieldObjectsActivator,
             ISelectMenuActivator choiceMenu, ISelectMenuActivator choiceMenuImitation, PersonEffectsHandler personEffectsHandler,
             ILookCardMenu lookCardMenu, /*SkipTurnView skipTurnView,*/ INumbersStateWatcher numbersStateWatcher,
             LastSelectedNumbersWatcher lastSelectedNumbersWatcher, PersonEffectKeeper personEffectKeeper, TurnToken turnToken,
             FightProcessDBManager fightProcessDBManager)
         {
-            _hand = hand;
+            // _hand = hand;
             Bus = bus;
             _playingZone = playingZone;
-            _tower = tower;
-            _boomTower = tower;
+            // _tower = tower;
+            // _boomTower = tower;
             _cardNumberKeeper = tower;
             _drawCardRoot = drawCardRoot;
             //StartTurnDraw = startTurnDraw;
@@ -90,65 +84,58 @@ namespace GameFields.Persons
             _personEffectsHandler = personEffectsHandler;
             _turnToken = turnToken;
             _fightProcessDBManager = fightProcessDBManager;
-            //CurrentTurnTokenSource = null;
 
             _personSteps = new Stack<PersonStep>();
-
-            //Bus.Subscribe<StartEffectSignal>(SetCardEffectProcess);
         }
 
-        public virtual void Dispose()
+        protected override void OnDispose()
         {
-            if (_isDisposedParent)
+            _personEffectKeeper.Dispose();
+
+            if (_personSteps.Count > 0)
             {
-                Debug.LogError($"Лишний Dispose() Person-а");
-                return;
+                foreach (PersonStep personStep in _personSteps)
+                {
+                    personStep.Dispose();
+                }
             }
 
-            _isDisposedParent = true;
-            _personSteps.Clear();
+            _currentStep?.Dispose();
+
+            _playingZone = null;
+            _drawCardRoot = null;
+            _personSteps = null;
+            _discover = null;
+            _attackMenu = null;
+            _choiceMenu = null;
+            _choiceMenuImitation = null;
+            _lookCardMenu = null;
+            _cardNumberKeeper = null;
+            _numbersStateWatcher = null;
+            _lastSelectedNumbersWatcher = null;
+            _personEffectKeeper = null;
+            _personEffectsHandler = null;
+            _turnToken = null;
+            _fightProcessDBManager = null;
+            Bus = null;
+            InteractionActivator = null;
             _currentStep = null;
 
-            // _playingZone = null;
-            // _drawCardRoot = null;
-            // _tower = null;
-            // _personSteps = null;
-            // _discover = null;
-            // _hand = null;
-            // _attackMenu = null;
-            // _choiceMenu = null;
-            // _choiceMenuImitation = null;
-            // _lookCardMenu = null;
-            // _boomTower = null;
-            // _cardNumberKeeper = null;
-            // _numbersStateWatcher = null;
-            // _lastSelectedNumbersWatcher = null;
-
-            // _personEffectKeeper.Dispose();
-            // _personEffectKeeper = null;
-            // _personEffectsHandler = null;
-            // _turnToken = null;
-
-            Debug.Log($"Dispose: Person()");
+            base.OnDispose();
         }
 
-        ~Person()
-        {
-            Debug.Log($"Destructor: Person");
-            //Bus.Unsubscribe<StartEffectSignal>(SetCardEffectProcess);
-        }
-
-        public ICardEffectConfig LastEffect => _personEffectKeeper.LastEffect;
+        public ICardEffectConfig LastEffect { get { CheckThis(); return _personEffectKeeper.LastEffect; } }
         //public IReadOnlyPersonEffect LastPersonEffect { get; private set; }
         public bool IsComplete { get; private set; }
         //public PersonEffectsHandler PersonEffectsHandler => _personEffectsHandler;
-        public bool IsDoubleEffect => _personEffectsHandler.DoubleEffectHandler.IsActive;
-        public bool TryUseScarecrowEffect => _personEffectsHandler.ScarecrowEffectHandler.TryUse();
-        public bool IsWiseEffectActive => _personEffectsHandler.WiseMonkEffectHandler.IsActive;
+        public bool IsDoubleEffect { get { CheckThis(); return _personEffectsHandler.DoubleEffectHandler.IsActive; } }
+        public bool TryUseScarecrowEffect { get { CheckThis(); return _personEffectsHandler.ScarecrowEffectHandler.TryUse(); } }
+        public bool IsWiseEffectActive { get { CheckThis(); return _personEffectsHandler.WiseMonkEffectHandler.IsActive; } }
 
-        public IEnumerable<int> FreeNumbers => _numbersStateWatcher.FreeNumbers;
-        public IEnumerable<int> CheckedNumbers => _numbersStateWatcher.CheckedNumbers;
-        public IEnumerable<int> LastSelectedNumbers => _lastSelectedNumbersWatcher.LastSelectedNumbers;
+        public IEnumerable<int> FreeNumbers { get { CheckThis(); return _numbersStateWatcher.FreeNumbers; } }
+        public IEnumerable<int> CheckedNumbers { get { CheckThis(); return _numbersStateWatcher.CheckedNumbers; } }
+        public IEnumerable<int> LastSelectedNumbers { get { CheckThis(); return _lastSelectedNumbersWatcher.LastSelectedNumbers; } }
+        public int BrothersCounter { get { CheckThis(); return _personEffectsHandler.BrothersEffectHandler.ExtraCount; } }
 
         protected CancellationToken Token => _turnToken.Token;
 
@@ -156,6 +143,7 @@ namespace GameFields.Persons
 
         public void StartStep()
         {
+            CheckThis();
             //if (_turnToken.HasSource != false)
             //    throw new Exception("StartStep должен начинаться с пустого CancellationToken-а!!!");
 
@@ -191,6 +179,7 @@ namespace GameFields.Persons
 
         public void FinishTurn()
         {
+            CheckThis();
             //_hand.OnFinishTurn();
             //_personEffectsHandler.OnEndTurn();
 
@@ -205,6 +194,8 @@ namespace GameFields.Persons
 
         public void DiscoverCards(IReadOnlyList<IDiscoverable> cards, string activateMessage, DiscoverResult discoverResult)
         {
+            CheckThis();
+
             if (cards is null)
             {
                 return;
@@ -213,7 +204,6 @@ namespace GameFields.Persons
             if (cards.Count > _discover.MaxSeats)
             {
                 throw new Exception("Пытаемся закинуть в discover больше карт чем можем");
-                //return;
             }
 
             DiscoverActivateData discoverActivateData = new DiscoverActivateData(cards, activateMessage, discoverResult);
@@ -223,6 +213,8 @@ namespace GameFields.Persons
 
         public void LookCards(LookCardMenuActivateData activateData, Action callback = null)
         {
+            CheckThis();
+
             _lookCardMenu.Activate(activateData);
 
             WaitingToInvoke(_lookCardMenu, callback).Forget();
@@ -230,36 +222,31 @@ namespace GameFields.Persons
 
         public void AttackActivate(int countNumbers = 1, Action callback = null, RestrictionType? restrictionType = null)
         {
+            CheckThis();
+
             ActivateSelectMenu(_attackMenu, countNumbers, callback, restrictionType);
         }
 
         public void ChoiceActivate(int countNumbers, Action callback = null, RestrictionType? restrictionType = null)
         {
+            CheckThis();
+
             ActivateSelectMenu(_choiceMenu, countNumbers, callback, restrictionType);
         }
 
         public void ChoiceImitationActivate(int countNumbers, Action callback = null, RestrictionType? restrictionType = null)
         {
+            CheckThis();
+
             ActivateSelectMenu(_choiceMenuImitation, countNumbers, callback, restrictionType);
         }
 
-        //public void Capitulate()
-        //{
-        //    _loseActions.Activate();
-        //}
-
         public bool IsSuccessChoiceTowerNumber(int number)
         {
+            CheckThis();
+
             return _cardNumberKeeper.Card.IsSuccessChoice(number);
         }
-
-        //private IEnumerator WaitUntilCapitulate()
-        //{
-        //    yield return new WaitForSeconds(5f);
-
-        //    Bus.Fire(new PersonWinSignal(this));
-        //}
-
 
         private void ActivateSelectMenu(ISelectMenuActivator selectMenu, int countNumbers, Action callback, RestrictionType? restrictionType)
         {
@@ -306,6 +293,7 @@ namespace GameFields.Persons
                 //Debug.Log(_currentStep.ToString() + ": " + this.ToString());
                 await UniTask.WaitUntil(() => _currentStep.IsComplete, cancellationToken: Token);
 
+                _currentStep?.Dispose();
                 NextStep();
             }
         }
@@ -325,7 +313,6 @@ namespace GameFields.Persons
             }
             else
             {
-
                 IsComplete = true;
             }
         }
@@ -333,6 +320,8 @@ namespace GameFields.Persons
         //public void StartEffect(Effect effect, CardEffectConfig effectData)
         public void StartEffect(PersonEffect personEffect, bool isRememberEffect = true)
         {
+            CheckThis();
+
             if (isRememberEffect)
                 _personEffectKeeper.SetLastPersonEffect(personEffect);
 
@@ -366,11 +355,15 @@ namespace GameFields.Persons
 
         List<Card> IDrawCardManager.DrawCards(int countCards, CancellationToken token, Action callback)
         {
+            CheckThis();
+
             return _drawCardRoot.DrawCards(countCards, token, callback);
         }
 
         int IDrawCardManager.DrawCard(Card card, CancellationToken token, Action callback, int indexAdd)
         {
+            CheckThis();
+
             return _drawCardRoot.DrawCard(card, token, callback, indexAdd);
         }
 
@@ -410,43 +403,57 @@ namespace GameFields.Persons
 
         public void ActivateJusticeBullEffect()
         {
+            CheckThis();
+
             _personEffectsHandler.JusticeBullEffectHandler.Activate();
         }
 
         public void ActivateSkipTurns(Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.SkipTurnEffectHandler.Activate(card);
         }
 
         public bool TryActivateGnomeEffect(out int countTurns)
         {
+            CheckThis();
+
             return _personEffectsHandler.GnomeEffectCounter.TryActivate(out countTurns);
         }
 
-        public int BrothersCounter => _personEffectsHandler.BrothersEffectHandler.ExtraCount;
-
         public void UpgradeBrothers(int increaseValue)
         {
+            CheckThis();
+
             _personEffectsHandler.BrothersEffectHandler.Upgrade(increaseValue);
         }
 
         public void ActivateDoubleEffect(Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.DoubleEffectHandler.Activate(card);
         }
 
         public void AddCurse(Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.CurseEffectHandler.Activate(card);
         }
 
         public void AddCurse(int countTurns)
         {
+            CheckThis();
+
             _personEffectsHandler.CurseEffectHandler.Activate(countTurns);
         }
 
         public void ActivateSlimeEffect(Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.SlimeEffectHandler.Activate(card);
         }
 
@@ -454,31 +461,43 @@ namespace GameFields.Persons
 
         public void ActivateFireDraw(Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.FireEffectHandler.Activate(card);
         }
 
         public void ActivateFatesInevitability(Card card, int countTurns)
         {
+            CheckThis();
+
             _personEffectsHandler.FatesInevitabilityHandler.Activate(card, countTurns);
         }
 
         public void ActivateScarecrowEffect(int countTurns, Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.ScarecrowEffectHandler.Activate(countTurns, card);
         }
 
         public void ActivateWiseMonkEffect(Card card)
         {
+            CheckThis();
+
             _personEffectsHandler.WiseMonkEffectHandler.Activate(card);
         }
 
         public void ActivateFalsePrinceEffect(CallbackHandler callbackHandler)
         {
+            CheckThis();
+
             _personEffectsHandler.FalsePrinceEffectHandler.Activate(callbackHandler);
         }
 
         public void ActivateFallenGuardianEffect()
         {
+            CheckThis();
+
             _personEffectsHandler.FallenGuardianEffectHandler.Activate();
         }
 

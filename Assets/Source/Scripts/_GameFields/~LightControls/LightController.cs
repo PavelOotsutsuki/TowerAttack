@@ -6,9 +6,9 @@ using Tools.Utils;
 
 namespace GameFields.LightControls
 {
-    public class LightController : IWorkable<LightControllerActivateData>, IBlockable
+    public class LightController : TowerAttackDisposableClass, IWorkable<LightControllerActivateData>, IBlockable
     {
-        private readonly LightPanel _lightPanel;
+        private LightPanel _lightPanel; // readonly
         private readonly float _delayForActivate;
         private readonly CancellationToken _fightToken;
 
@@ -27,6 +27,16 @@ namespace GameFields.LightControls
             _isActivatable = true;
         }
 
+        protected override void OnDispose()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _lightPanel = null;
+            _currentLightableObjects = null;
+
+            base.OnDispose();
+        }
+
         //~LightController()
         //{
         //    _currentCTS.Dispose();
@@ -36,6 +46,8 @@ namespace GameFields.LightControls
 
         public void Activate(LightControllerActivateData data)
         {
+            CheckThis();
+
             if (_isActivatable == false)
                 return;
 
@@ -53,6 +65,8 @@ namespace GameFields.LightControls
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -70,11 +84,15 @@ namespace GameFields.LightControls
 
         public void Unblock()
         {
+            CheckThis();
+
             _isActivatable = true;
         }
 
         public void Block()
         {
+            CheckThis();
+
             _isActivatable = false;
 
             Deactivate();

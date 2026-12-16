@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using GameFields.Persons;
 using GameFields.Persons.ConfirmableNumbersView;
+using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.SelectMenues
 {
-    public class ConsecutiveRandomSelectNumberLogic : IRandomSelectNumberLogic
+    public class ConsecutiveRandomSelectNumberLogic : TowerAttackDisposableClass, IRandomSelectNumberLogic
     {
         private readonly int _needForActivate;
-        private readonly IEnumerable<ISelectNumber> _currentAvailableNumbers;
-        private readonly IEnumerable<ISelectNumber> _shuffleAvailableNumbers;
+        private IEnumerable<ISelectNumber> _currentAvailableNumbers; // readonly
+        private IEnumerable<ISelectNumber> _shuffleAvailableNumbers; // readonly
 
         private readonly int _maxNumber;
         private readonly int _minNumber;
@@ -22,14 +22,24 @@ namespace GameFields.Persons.SelectMenues
             _needForActivate = needForActivate;
             _currentAvailableNumbers = currentAvailableNumbers;
 
-            _maxNumber = currentAvailableNumbers.Select(e => e.Number).Max();
-            _minNumber = currentAvailableNumbers.Select(e => e.Number).Min();
+            _maxNumber = currentAvailableNumbers.Max(e => e.Number);
+            _minNumber = currentAvailableNumbers.Min(e => e.Number);
 
             _shuffleAvailableNumbers = Shuffle(currentAvailableNumbers).Where(e => confirmableNumbers.Contains(e.Number) == false);
         }
 
+        protected override void OnDispose()
+        {
+            _currentAvailableNumbers = null;
+            _shuffleAvailableNumbers = null;
+
+            base.OnDispose();
+        }
+
         public IReadOnlyList<ISelectNumber> GetSelectedNumbers()
         {
+            CheckThis();
+
             IReadOnlyList<ISelectNumber> selectedNumbers;
 
             ISelectNumber firstNumber = GetFirstNumber() ?? throw new Exception("Ошибка нахождения номера для имитации select-a");
@@ -76,7 +86,7 @@ namespace GameFields.Persons.SelectMenues
                         if (findedNumber < _minNumber)
                             findedNumber += 2;
 
-                        return _currentAvailableNumbers.Where(e => e.Number == findedNumber).First();
+                        return _currentAvailableNumbers.First(e => e.Number == findedNumber);
                     }
 
                     return number;
@@ -88,7 +98,7 @@ namespace GameFields.Persons.SelectMenues
             {
                 if (number.Number + _needForActivate - 1 > _maxNumber)
                 {
-                    return _currentAvailableNumbers.Where(e => e.Number == _maxNumber - _needForActivate + 1).First();
+                    return _currentAvailableNumbers.First(e => e.Number == _maxNumber - _needForActivate + 1);
                 }
 
                 return number;

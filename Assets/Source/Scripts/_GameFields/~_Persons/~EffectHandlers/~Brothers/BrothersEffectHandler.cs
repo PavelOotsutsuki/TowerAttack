@@ -8,8 +8,8 @@ namespace GameFields.Persons.EffectHandlers.Brothers
     {
         private const int StartCount = 0;
 
-        private readonly RechangeFeatureRuleController _ruleController;
-        private readonly IEnumerable<ICardFeatureRechangablePlace> _rechangables;
+        private RechangeFeatureRuleController _ruleController; // readonly
+        private IEnumerable<ICardFeatureRechangablePlace> _rechangables; // readonly
 
         private int _extraCount;
 
@@ -22,11 +22,21 @@ namespace GameFields.Persons.EffectHandlers.Brothers
             _extraCount = 0;
         }
 
-        public int ExtraCount => _extraCount;
+        protected override void OnDispose()
+        {
+            _ruleController = null;
+            _rechangables = null;
+
+            base.OnDispose();
+        }
+
+        public int ExtraCount { get { CheckThis(); return _extraCount; } }
         //public int UpgradeStepCount => _upgradeStepCount;
 
         public void Upgrade(int increaseValue)
         {
+            CheckThis();
+
             _extraCount += increaseValue;
 
             List<TagValuePair> tagValuePairs = new List<TagValuePair>

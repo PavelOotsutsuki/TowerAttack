@@ -7,14 +7,14 @@ using Tools;
 
 namespace GameFields.Persons.SelectMenues.Attacks
 {
-    public abstract class AttackResultHandler : ISelectResultHandler, ICompletable, IPersonObject
+    public abstract class AttackResultHandler : TowerAttackDisposableClass, ISelectResultHandler, ICompletable, IPersonObject
     {
-        private readonly InvertCardAnimation _invertCardAnimation;
-        private readonly DiscardPile _discardPile;
-        private readonly LoseActions _loseActions;
-        private readonly IAttackCardKeeper _attackCardKeeper;
-        private readonly AttackResultHandlerData _data;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private InvertCardAnimation _invertCardAnimation; // readonly
+        private DiscardPile _discardPile; // readonly
+        private LoseActions _loseActions; // readonly
+        private IAttackCardKeeper _attackCardKeeper; // readonly
+        private AttackResultHandlerData _data; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
         private Card _currentCard;
         private bool _isComplete;
@@ -35,12 +35,29 @@ namespace GameFields.Persons.SelectMenues.Attacks
             _invertCardAnimation = new InvertCardAnimation(_data.InvertCardAnimationData);
         }
 
-        public bool IsComplete => _isComplete && _isActive;
+        protected override void OnDispose()
+        {
+            _invertCardAnimation.Dispose();
+
+            _invertCardAnimation = null;
+            _discardPile = null;
+            _loseActions = null;
+            _attackCardKeeper = null;
+            _data = null;
+            _fightProcessDBManager = null;
+            _currentCard = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete && _isActive; } }
 
         protected virtual bool? IsPlayersAction => null;
 
         public void SetResult(SetSelectResultData data)
         {
+            CheckThis();
+
             _isComplete = false;
             _isActive = true;
 

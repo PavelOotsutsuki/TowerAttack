@@ -11,9 +11,9 @@ namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
 {
     public class FatesInevitabilityHandler : EffectHandler, IEffectHandlerActiveWatcher, ILengthyEffectHandler
     {
-        private readonly LoseActions _loseActions;
-        private readonly ISelectMenuActivator _attackMenu;
-        private readonly List<FatesInevitabilityHandlerEffect> _activeEffects;
+        private LoseActions _loseActions; // readonly
+        private ISelectMenuActivator _attackMenu; // readonly
+        private List<FatesInevitabilityHandlerEffect> _activeEffects; // readonly
 
         public FatesInevitabilityHandler(LoseActions loseActions, ISelectMenuActivator attackMenu,
             FightProcessDBManager fightProcessDBManager, bool isPlayersObject) : base(fightProcessDBManager, isPlayersObject)
@@ -24,15 +24,38 @@ namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
             _activeEffects = new List<FatesInevitabilityHandlerEffect>();
         }
 
-        public bool IsActive => _activeEffects.Count > 0;
+        protected override void OnDispose()
+        {
+            if (_activeEffects != null)
+            {
+                if (_activeEffects.Count > 0)
+                {
+                    foreach (FatesInevitabilityHandlerEffect activeEffect in _activeEffects)
+                    {
+                        activeEffect.Dispose();
+                    }
+                }
+            }
+
+            _loseActions = null;
+            _attackMenu = null;
+            _activeEffects = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsActive { get { CheckThis(); return _activeEffects.Count > 0; } }
 
         public void BeforeEndTurn(CallbackHandler callbackHandler, CancellationToken token)
         {
+            CheckThis();
+
             Attacking(callbackHandler, token).Forget();
         }
 
         public void Activate(Card card, int countTurns)
         {
+            CheckThis();
             //if (_activeEffects.Any(e => e.Card == card))
             //    return;
 
@@ -44,6 +67,8 @@ namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
 
         public void EndEffect(Card card)
         {
+            CheckThis();
+
             IEnumerable<FatesInevitabilityHandlerEffect> findedEffects = _activeEffects.Where(e => e.Card == card);
             List<FatesInevitabilityHandlerEffect> removedEffects = new List<FatesInevitabilityHandlerEffect>();
 
@@ -55,6 +80,7 @@ namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
             foreach (FatesInevitabilityHandlerEffect removedEffect in removedEffects)
             {
                 _activeEffects.Remove(removedEffect);
+                removedEffect.Dispose();
                 FightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersObject, card.LogID, "REMOVE", GetType().Name);
                 FightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersObject, _activeEffects.Count.ToString(), "COUNT EFFECTS", GetType().Name);
             }
@@ -74,7 +100,7 @@ namespace GameFields.Persons.EffectHandlers.FatesInevitabilities
         {
             if (_activeEffects.Count > 0)
             {
-                int countAttack = _activeEffects.Where(e => e.CanActivate()).Count();
+                int countAttack = _activeEffects.Count(e => e.CanActivate());
 
                 for (int i = 0; i < _activeEffects.Count; i++)
                 {

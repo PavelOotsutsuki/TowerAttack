@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using Tools;
-using Tools;
 using Tools.Utils.FillComponents;
 using System.Collections.Generic;
 using System.Threading;
@@ -22,12 +21,23 @@ namespace GameFields.Persons.Discovers
         public virtual void Init(Action clickCallback, IDiscoverClickHandler discoverClickHandler, float scaleFactor,
             float viewDuration, CancellationToken fightToken)
         {
+            StartInit();
+
             ViewLogic.Init(viewDuration, scaleFactor);
             _discoverClickHandler = discoverClickHandler;
             ClickCallback = clickCallback;
             Token = fightToken;
 
             Deactivate();
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            ViewLogic = null;
+            ClickCallback = null;
+            _discoverClickHandler = null;
+
+            base.OnBeforeDestroy();
         }
 
         public abstract void Deactivate();

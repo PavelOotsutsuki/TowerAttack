@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -10,7 +9,6 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 using Zenject;
 
@@ -25,7 +23,7 @@ namespace GameFields.Persons.LookCardMenues
         //[SerializeField, Min(0)] private int _startCountPanels = 5;
         [SerializeField] private StoneFrame _stoneFrame;
 
-        private readonly List<LookCardMenuSeatPanel> _seatPanels = new List<LookCardMenuSeatPanel>();
+        private List<LookCardMenuSeatPanel> _seatPanels; // readonly
 
         //private CardDescription _description;
         private BigCardRoot _bigCardRoot;
@@ -41,12 +39,12 @@ namespace GameFields.Persons.LookCardMenues
 
         private bool _isComplete;
 
-        public IPointerClickHandler RightSwitch => _rightSwitch;
-        public IPointerClickHandler LeftSwitch => _leftSwitch;
+        public IPointerClickHandler RightSwitch { get { CheckThis(); return _rightSwitch; } }
+        public IPointerClickHandler LeftSwitch { get { CheckThis(); return _leftSwitch; } }
 
         public bool? IsActive { get; private set; } = null;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         [Inject]
         public void Construct(BigCardRoot bigCardRoot, ScreenRoot screenRoot,
@@ -59,10 +57,12 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
             //for (int i = 0; i < _startCountPanels; i++)
             //{
             //    CreatePanel();
             //}
+            _seatPanels = new List<LookCardMenuSeatPanel>();
             _fightToken = fightToken;
 
             _rightSwitch.Init(NextSwitch);
@@ -70,13 +70,28 @@ namespace GameFields.Persons.LookCardMenues
             _stoneFrame.Init();
         }
 
-        private void OnDestroy()
+        protected override void OnBeforeDestroy()
         {
             _screenRoot.OnChangeResolution -= OnScreenChange;
+
+            _seatPanelTemplate = null;
+            _seatPanelContainer = null;
+            _rightSwitch = null;
+            _leftSwitch = null;
+            _stoneFrame = null;
+            _seatPanels = null;
+            _bigCardRoot = null;
+            _screenRoot = null;
+            _currentData = null;
+            _cardCapabilityDescription = null;
+
+            base.OnBeforeDestroy();
         }
 
         public void Activate(LookCardMenuSeatPanelRootActivateData data)
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -143,6 +158,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -196,6 +213,8 @@ namespace GameFields.Persons.LookCardMenues
 
         private void NextSwitch()
         {
+            CheckThis();
+
             _seatPanels[_currentPanelIndex].gameObject.SetActive(false);
             _currentPanelIndex++;
 
@@ -209,6 +228,8 @@ namespace GameFields.Persons.LookCardMenues
 
         private void PreviousSwitch()
         {
+            CheckThis();
+
             _seatPanels[_currentPanelIndex].gameObject.SetActive(false);
             _currentPanelIndex--;
 

@@ -1,6 +1,4 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using DG.Tweening;
 using Tools.Utils.FillComponents;
 using UnityEngine;
@@ -16,8 +14,22 @@ namespace GameFields
 
         [SerializeField] private RectTransform _rectTransform;
 
+        public void Init()
+        {
+            StartInit();
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _rectTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Boom(float heightTower)
         {
+            CheckThis();
+
             float xOffset = Random.Range(Offset * (-1), Offset);
 
             float positionX = _rectTransform.localPosition.x + xOffset;

@@ -4,55 +4,11 @@ using Cards;
 using GameFields.Persons.ConfirmableNumbersView;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Towers
 {
-    public class TowerPlayer : Tower,  IPlayerObject//, IPointerEnterHandler, IPointerExitHandler
+    public class TowerPlayer : Tower, IPlayerObject
     {
-        //[SerializeField] private TowerCardView _towerCardView;
-
-        //public override void Init()
-        //{
-        //    base.Init();
-
-        //    _towerCardView.Init();
-        //}
-
-        //public void OnPointerEnter(PointerEventData eventData)
-        //{
-        //    Debug.Log("OnPointerEnter");
-        //    BigCardShowData data = new BigCardShowData(GameSettings.CardSize, ReadOnlyRectTransform, TowerSeat.Card.ViewConfig);
-        //    _towerCardView.Activate(data);
-        //}
-
-        //public void OnPointerExit(PointerEventData eventData)
-        //{
-        //    Debug.Log("OnPointerExit");
-        //    _towerCardView.Deactivate();
-        //}
-
-        //#region AutomaticFillComponents
-        //[ContextMenu(nameof(DefineAllComponents) + nameof(TowerPlayer))]
-        //public override List<ComponentAttachInfo> DefineAllComponents()
-        //{
-        //    List<ComponentAttachInfo> list = new List<ComponentAttachInfo>
-        //    {
-        //        DefineTowerCardView()
-        //    };
-
-        //    list.AddRange(base.DefineAllComponents());
-
-        //    return list;
-        //}
-
-        //[ContextMenu(nameof(DefineTowerCardView))]
-        //private ComponentAttachInfo DefineTowerCardView()
-        //{
-        //    return AutomaticFillComponents.DefineComponent(this, ref _towerCardView, ComponentLocationTypes.InScene);
-        //}
-        //#endregion
-
         [SerializeField] private TowerPlayerHelper _towerPlayerHelper;
 
         public override void Init(ConfirmableNumbers confirmableNumbers, ICardCreator cardCreator, CancellationToken fightToken)
@@ -62,8 +18,17 @@ namespace GameFields.Persons.Towers
             _towerPlayerHelper.Init(GetCardViewData, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _towerPlayerHelper = null;
+            
+            base.OnBeforeDestroy();
+        }
+
         public override void SeatCard(Card card)
         {
+            CheckThis();
+
             if (HasFreeSeat)
             {
                 _towerPlayerHelper.Activate();

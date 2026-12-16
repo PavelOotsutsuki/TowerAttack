@@ -1,5 +1,7 @@
+using System;
+
 namespace Tools.InputSettings
 {
-    public interface IInputLogic
+    public interface IInputLogic : IDisposable
     { }
 }

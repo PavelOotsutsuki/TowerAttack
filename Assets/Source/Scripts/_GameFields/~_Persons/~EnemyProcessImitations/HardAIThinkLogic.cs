@@ -6,27 +6,26 @@ using Cards.Views;
 using GameFields.CardTransits;
 using GameFields.Persons.ConfirmableNumbersView;
 using GameFields.Persons.EffectHandlers;
-using GameFields.Persons.EffectHandlers.Fires;
+using Tools;
 using Tools.Utils;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
-    public class HardAIThinkLogic : IAIThinkLogic
+    public class HardAIThinkLogic : TowerAttackDisposableClass, IAIThinkLogic
     {
-        private readonly ICardWatcher _cardWatcher;
-        private readonly ICardCheck _deck;
-        private readonly ConfirmableNumbers _confirmableNumbers;
-        private readonly GnomeEffectHandler _gnomeEffectHandler;
-        private readonly ICardDropPlace _table;
-        private readonly ICardView _handEnemy;
-        private readonly IEffectHandlerActiveWatcher _fireEffectHandler;
-        private readonly ICardView _discardPile;
-        private readonly ICardView _fireRoot;
+        private ICardWatcher _cardWatcher; // readonly
+        private ICardCheck _deck; // readonly
+        private ConfirmableNumbers _confirmableNumbers; // readonly
+        private GnomeEffectHandler _gnomeEffectHandler; // readonly
+        private ICardDropPlace _table; // readonly
+        // private readonly ICardView _handEnemy; // readonly
+        private IEffectHandlerActiveWatcher _fireEffectHandler; // readonly
+        private ICardView _discardPile; // readonly
+        private ICardView _fireRoot; // readonly
 
         public HardAIThinkLogic(ICardWatcher cardWatcher, ICardCheck deck, ConfirmableNumbers confirmableNumbers,
-            GnomeEffectHandler gnomeEffectHandler, ICardDropPlace table, ICardView handEnemy, IEffectHandlerActiveWatcher fireEffectHandler,
+            GnomeEffectHandler gnomeEffectHandler, ICardDropPlace table, IEffectHandlerActiveWatcher fireEffectHandler,
             ICardView discardPile, ICardView fireRoot)
         {
             _cardWatcher = cardWatcher;
@@ -34,18 +33,42 @@ namespace GameFields.Persons.EnemyProcessImitations
             _confirmableNumbers = confirmableNumbers;
             _gnomeEffectHandler = gnomeEffectHandler;
             _table = table;
-            _handEnemy = handEnemy;
+            // _handEnemy = handEnemy;
             _fireEffectHandler = fireEffectHandler;
             _discardPile = discardPile;
             _fireRoot = fireRoot;
         }
 
-        private int MaxGnomeCards => _cardWatcher.Cards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count();
-        private int PlayedGnomeCards => _discardPile.AllCards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count()
-            + _fireRoot.AllCards.Where(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice).Count();
+        protected override void OnDispose()
+        {
+            _cardWatcher = null;
+            _deck = null;
+            _confirmableNumbers = null;
+            _gnomeEffectHandler = null;
+            _table = null;
+            _fireEffectHandler = null;
+            _discardPile = null;
+            _fireRoot = null;
+
+            base.OnDispose();
+        }
+
+        private int MaxGnomeCards { get { CheckThis(); return _cardWatcher.Cards.Count(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice); } }
+        private int PlayedGnomeCards
+        {
+            get
+            {
+                CheckThis();
+
+                return _discardPile.AllCards.Count(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice)
+                    + _fireRoot.AllCards.Count(c => (c.CardCapability & CardCapability.GnomeChoice) == CardCapability.GnomeChoice);
+            }
+        }
 
         public CapabilityProbability FindActionType(Card workCard)
         {
+            CheckThis();
+
             CardCapability cardCapability = workCard.CardCapability;
 
             List<CardCapability> flags = Utils.GetFlags(cardCapability & (CardCapability.Attack | CardCapability.Play |
@@ -88,8 +111,8 @@ namespace GameFields.Persons.EnemyProcessImitations
                         int gnomeForgingProbability = 7; // По дефолту будет 7. Если мы разыграли GnomeChoice, то эффективность
                                                          // зависит только от того нужно ли брать карту
 
-                        if (_fireEffectHandler.IsActive) 
-                            gnomeForgingProbability -= 5; 
+                        if (_fireEffectHandler.IsActive)
+                            gnomeForgingProbability -= 5;
 
                         if (_deck.IsHasCards(1))
                             gnomeForgingProbability += 5;
@@ -151,7 +174,7 @@ namespace GameFields.Persons.EnemyProcessImitations
                     probability.Add(CardCapability.Play, 60);
 
                     int gnomeForgingProbability = 15; // По дефолту будет 15. Если мы очень хотим разыграть,
-                                                     // то эффективность ковки зависит только от того нужно ли брать карту
+                                                      // то эффективность ковки зависит только от того нужно ли брать карту
 
                     if (_fireEffectHandler.IsActive)
                         gnomeForgingProbability -= 5;

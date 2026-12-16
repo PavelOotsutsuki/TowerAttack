@@ -1,5 +1,4 @@
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Discovers
 {
@@ -7,6 +6,8 @@ namespace GameFields.Persons.Discovers
     {
         public override void Show(DiscoverViewLogicData data)
         {
+            CheckThis();
+
             IsComplete = false;
 
             RectTransform.sizeDelta = new Vector2(data.CardWidth, data.CardHeight);

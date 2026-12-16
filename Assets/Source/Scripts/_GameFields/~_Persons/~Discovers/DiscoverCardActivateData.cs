@@ -1,12 +1,10 @@
-using Cards;
 using Cards.Views;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Discovers
 {
-    public class DiscoverCardActivateData: IData
+    public class DiscoverCardActivateData : IData
     {
         private readonly Vector2 _sizeDelta;
         private readonly IDiscoverable _discoverable;

@@ -1,11 +1,12 @@
 using System.Threading;
+using Tools;
 
 namespace GameFields.Persons
 {
-    public class TurnProcessingCreator
+    public class TurnProcessingCreator : TowerAttackDisposableClass
     {
-        private readonly InteractionActivator _interactionActivator;
-        private readonly SkipTurnChecker _skipTurnChecker;
+        private InteractionActivator _interactionActivator; // readonly
+        private SkipTurnChecker _skipTurnChecker; // readonly
 
         public TurnProcessingCreator(InteractionActivator interactionActivator, SkipTurnChecker skipTurnChecker)
         {
@@ -13,6 +14,21 @@ namespace GameFields.Persons
             _skipTurnChecker = skipTurnChecker;
         }
 
-        internal TurnProcessing Create(CancellationToken turnToken) => new TurnProcessing(_interactionActivator, _skipTurnChecker, turnToken);
+        protected override void OnDispose()
+        {
+            _skipTurnChecker.Dispose();
+
+            _interactionActivator = null;
+            _skipTurnChecker = null;
+
+            base.OnDispose();
+        }
+
+        internal TurnProcessing Create(CancellationToken turnToken)
+        {
+            CheckThis();
+
+            return new TurnProcessing(_interactionActivator, _skipTurnChecker, turnToken);
+        }
     }
 }

@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using Servers;
 using System.Text.Json;
+using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
-    public abstract class SelectNumbersList
+    public abstract class SelectNumbersList : TowerAttackDisposableClass
     {
-        private readonly List<int> _selectedNumbersStates;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private List<int> _selectedNumbersStates; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
         private readonly bool? _isPlayersObject;
         private readonly SelectNumbersListType _type;
         private readonly NumberAnimationType _numberAnimationType;
@@ -16,6 +17,7 @@ namespace GameFields.Persons.SelectMenues
         internal event Action OnChanged;
 
         // Не нравится конечно что при FullList в ConfirmableNumbers создается экземпляр с null-ями тут
+        // Upd: уже не создается
         public SelectNumbersList(FightProcessDBManager fightProcessDBManager, bool? isPlayersObject)
         {
             _selectedNumbersStates = new List<int>();
@@ -27,11 +29,21 @@ namespace GameFields.Persons.SelectMenues
             _numberAnimationType = ConvertSelectNumbersListTypeToNumberAnimationType();
         }
 
-        public IReadOnlyList<int> SelectedNumbersStates => _selectedNumbersStates;
-        public SelectNumbersListType Type => _type;
+        protected override void OnDispose()
+        {
+            _selectedNumbersStates = null;
+            _fightProcessDBManager = null;
+            OnChanged = null;
+
+            base.OnDispose();
+        }
+
+        public IReadOnlyList<int> SelectedNumbersStates { get { CheckThis(); return _selectedNumbersStates; } }
+        public SelectNumbersListType Type { get { CheckThis(); return _type; } }
 
         public void Add(int selectNumber)//, NumberAnimationType type)
         {
+            CheckThis();
             //if (IsValidAnimationType(type) == false)
             //    throw new Exception($"Попытка передать невалидный NumberAnimationType ({type}) в SelectNumbersList ({_type}). Owner player?: {_isPlayersObject}");
             //NumberAnimationType type = _numberAnimationType;
@@ -57,11 +69,15 @@ namespace GameFields.Persons.SelectMenues
 
         public bool Contains(int selectNumber)
         {
+            CheckThis();
+
             return _selectedNumbersStates.Contains(selectNumber);
         }
 
         public void Clear()
         {
+            CheckThis();
+
             if (_selectedNumbersStates.Count == 0)
                 return;
 
@@ -73,6 +89,8 @@ namespace GameFields.Persons.SelectMenues
 
         public NumberAnimationType GetNumberAnimationType()
         {
+            CheckThis();
+
             return _numberAnimationType;
         }
 

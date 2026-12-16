@@ -1,20 +1,28 @@
-using GameFields.InputSettings;
 using Tools;
 using Tools.InputSettings;
 
 namespace GameFields.EndTurnButtons
 {
-    public class EndTurnButtonInputLogic : IInputLogic, IEnterPressHandler
+    public class EndTurnButtonInputLogic : TowerAttackDisposableClass, IInputLogic, IEnterPressHandler
     {
-        private readonly IDeactivatable _endTurnButtonDeactivatable;
+        private IDeactivatable _endTurnButtonDeactivatable; // readonly
 
         public EndTurnButtonInputLogic(IDeactivatable endTurnButtonDeactivatable)
         {
             _endTurnButtonDeactivatable = endTurnButtonDeactivatable;
         }
 
+        protected override void OnDispose()
+        {
+            _endTurnButtonDeactivatable = null;
+
+            base.OnDispose();
+        }
+
         public void OnEnter()
         {
+            CheckThis();
+            
             _endTurnButtonDeactivatable.Deactivate();
         }
     }

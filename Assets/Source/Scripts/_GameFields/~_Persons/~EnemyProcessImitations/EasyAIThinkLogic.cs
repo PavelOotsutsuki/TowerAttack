@@ -1,18 +1,26 @@
 using System.Collections.Generic;
 using Cards;
 using Cards.Views;
+using Tools;
 using Tools.Utils;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
-    public class EasyAIThinkLogic : IAIThinkLogic
+    public class EasyAIThinkLogic : TowerAttackDisposableClass, IAIThinkLogic
     {
         public EasyAIThinkLogic()
         { }
 
+        protected override void OnDispose()
+        {
+            base.OnDispose();
+        }
+
         public CapabilityProbability FindActionType(Card workCard)
         {
+            CheckThis();
+
             CardCapability cardCapability = workCard.CardCapability;
 
             List<CardCapability> testflags = Utils.GetFlags(cardCapability & (CardCapability.Play |

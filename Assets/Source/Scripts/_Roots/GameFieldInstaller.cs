@@ -8,26 +8,19 @@ using GameFields.Persons.Hands;
 using GameFields.Persons.Tables;
 using GameFields.Persons.Towers;
 using GameFields.Seats;
-using GameFields.Signals;
 using UnityEngine;
-using Tools;
 using Zenject;
 using GameFields.Persons.SelectMenues.Choices;
 using GameFields.Persons.LookCardMenues;
 using GameFields.Effects;
 using GameFields.Persons;
 using GameFields.FightMenues;
-using Tools.Utils.Screens;
 using Cards.Views.BigCardViews;
-using Cards.Views.BigCardViews.Capabilities;
 using Cards.Sounds;
 using Tools.UI.UIHelpers;
 using GameFields.Histories;
 using GameFields.Persons.ConfirmableNumbersView;
 using Sounds;
-using System.Collections.Generic;
-using Tools;
-using System.Linq;
 using GameFields.Backgrounds;
 using Servers;
 using System.Threading;
@@ -295,36 +288,37 @@ namespace Roots
             //Container.Bind<ForegroundSoundConfig>().FromScriptableObject(_foregroundSoundConfig).AsSingle();
             CancellationTokenSource gameFieldCTS = CancellationTokenSource.CreateLinkedTokenSource(_gameRootCTSHolder.Token);
             _gameFieldCTSHolder = new GameFieldCTSHolder(gameFieldCTS);
-            Container.Bind<GameFieldCTSHolder>().FromInstance(_gameFieldCTSHolder).AsSingle();
+            Container.BindInterfacesAndSelfTo<GameFieldCTSHolder>().FromInstance(_gameFieldCTSHolder).AsSingle();
 
             Container.Bind<UIHelperDescription>().FromInstance(_UIHelperDescription).AsSingle();
 
             Container.Bind<BigCardRoot>().FromInstance(_bigCardRoot).AsSingle();
 
             _cardSoundRoot = new CardSoundRoot(_foregroundSoundConfig);
-            Container.Bind<CardSoundRoot>().FromInstance(_cardSoundRoot).AsSingle();
+            Container.BindInterfacesAndSelfTo<CardSoundRoot>().FromInstance(_cardSoundRoot).AsSingle();
 
             //_screenRoot = new ScreenRoot();
             //Container.Bind<ScreenRoot>().FromInstance(_screenRoot).AsSingle();
 
             _fightProcessDBManager = new FightProcessDBManager(_dBRoot, gameFieldCTS.Token);
-            Container.Bind<FightProcessDBManager>().FromInstance(_fightProcessDBManager).AsSingle();
+            Container.BindInterfacesAndSelfTo<FightProcessDBManager>().FromInstance(_fightProcessDBManager).AsSingle();
 
-            _historyRoot = new HistoryRoot(_historyMenu, _fightProcessDBManager);
-            Container.Bind<HistoryRoot>().FromInstance(_historyRoot).AsSingle();
+            _historyRoot = new HistoryRoot(_historyMenu);
+            Container.BindInterfacesAndSelfTo<HistoryRoot>().FromInstance(_historyRoot).AsSingle();
 
             Container.Bind<InformationLabel>().FromInstance(_informationLabel).AsSingle();
             //Container.Bind<InputRoot>().FromInstance(_inputRoot).AsSingle();
             Container.Bind<SoundRoot>().FromInstance(_soundRoot).AsSingle();
 
             Container.Bind<FightMenuActivateButton>().FromInstance(_fightMenuActivateButton).AsSingle();
+
             Container.Bind<FightMenu>().FromInstance(_fightMenu).AsSingle();
 
             Container.Bind<HistoryMenuActivateButton>().FromInstance(_historyMenuActivateButton).AsSingle();
             Container.Bind<HistoryMenu>().FromInstance(_historyMenu).AsSingle();
 
             _fightButtonsActivator = new FightButtonsActivator(_fightMenuActivateButton, _historyMenuActivateButton);
-            Container.Bind<FightButtonsActivator>().FromInstance(_fightButtonsActivator).AsSingle();
+            Container.BindInterfacesAndSelfTo<FightButtonsActivator>().FromInstance(_fightButtonsActivator).AsSingle();
 
             Container.Bind<Deck>().FromInstance(_deck).AsSingle();
             Container.Bind<DiscardPileConfig>().FromInstance(_discardPileConfig).AsSingle();
@@ -371,27 +365,27 @@ namespace Roots
 
             // UniTask.Delay(20000).ContinueWith(() =>
             // {
-                _weakRef_DiscardPile = new WeakReference(_discardPile);
+                // _weakRef_DiscardPile = new WeakReference(_discardPile);
             // }).Forget();
         }
 
-        WeakReference _weakRef_DiscardPile;
+        // WeakReference _weakRef_DiscardPile;
 
-        private void OnDestroy()
-        {
-            Debug.Log("GameFieldInstaller OnDestroy");
+        // private void OnDestroy()
+        // {
+        //     Debug.Log("GameFieldInstaller OnDestroy");
 
-            UniTask.Delay(2000).ContinueWith(() =>
-            {
-                GC.Collect();
+        //     UniTask.Delay(2000).ContinueWith(() =>
+        //     {
+        //         GC.Collect();
 
-                if (_weakRef_DiscardPile.IsAlive)
-                    Debug.LogError("DiscardPile всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("DiscardPile успешно собран GC.");
+        //         if (_weakRef_DiscardPile.IsAlive)
+        //             Debug.LogError("DiscardPile всё ещё жив! Кто-то держит ссылку.");
+        //         else
+        //             Debug.Log("DiscardPile успешно собран GC.");
 
-            }).Forget();
-        }
+        //     }).Forget();
+        // }
 
         //private void DeclareSignals()
         //{

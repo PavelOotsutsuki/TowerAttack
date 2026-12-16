@@ -1,6 +1,5 @@
 using Tools.UI;
 using UnityEngine;
-using Tools;
 
 namespace GameFields
 {
@@ -10,7 +9,7 @@ namespace GameFields
 
         [SerializeField] private float _activeSpeed = 2f;
 
-        public void OnEnable()
+        public override void Init()
         {
             base.Init();
             base.BaseActivate();

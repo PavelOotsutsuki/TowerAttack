@@ -1,24 +1,25 @@
 using System.Collections.Generic;
-using Cards;
 using Cards.Views;
 using Tools;
 
 namespace GameFields.LightControls
 {
-    public class CardDragAndDropLightController: IWorkable<CardDragAndDropLightControllerActivateData>, IBlockable
+    public class CardDragAndDropLightController : TowerAttackDisposableClass, IWorkable<CardDragAndDropLightControllerActivateData>, IBlockable
     {
-        private readonly LightableObject _cardAttackZoneEnemyAI;
-        private readonly LightableObject _cardPlayingZonePlayer;
-        private readonly LightableObject _forgingLightableObject;
-        private readonly LightableObject _handTransferLightableObject;
+        private LightableObject _cardAttackZoneEnemyAI; // readonly
+        private LightableObject _cardPlayingZonePlayer; // readonly
+        private LightableObject _forgingLightableObject; // readonly
+        private LightableObject _handTransferLightableObject; // readonly
 
-        private readonly LightController _lightController;
+        private LightController _lightController; // readonly
 
-        private List<LightableObject> _currentObjects = new List<LightableObject>();
+        private List<LightableObject> _currentObjects;
 
         public CardDragAndDropLightController(LightController lightController, LightableObject cardAttackZoneEnemyAI,
             LightableObject cardPlayingZonePlayer, LightableObject forgingLightableObject, LightableObject handTransferLightableObject)
         {
+            _currentObjects = new List<LightableObject>();
+
             _lightController = lightController;
 
             _cardAttackZoneEnemyAI = cardAttackZoneEnemyAI;
@@ -27,10 +28,26 @@ namespace GameFields.LightControls
             _handTransferLightableObject = handTransferLightableObject;
         }
 
+        protected override void OnDispose()
+        {
+            _lightController.Dispose();
+
+            _cardAttackZoneEnemyAI = null;
+            _cardPlayingZonePlayer = null;
+            _forgingLightableObject = null;
+            _handTransferLightableObject = null;
+            _lightController = null;
+            _currentObjects = null;
+
+            base.OnDispose();
+        }
+
         public bool? IsActive { get; private set; } = null;
 
         public void Activate(CardDragAndDropLightControllerActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -56,6 +73,8 @@ namespace GameFields.LightControls
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -66,11 +85,15 @@ namespace GameFields.LightControls
 
         public void Block()
         {
+            CheckThis();
+
             _lightController.Block();
         }
 
         public void Unblock()
         {
+            CheckThis();
+
             _lightController.Unblock();
         }
     }

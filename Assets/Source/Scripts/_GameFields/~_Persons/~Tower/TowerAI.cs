@@ -4,7 +4,6 @@ using Cards;
 using GameFields.Persons.ConfirmableNumbersView;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Towers
 {
@@ -19,8 +18,17 @@ namespace GameFields.Persons.Towers
             _towerEnemyHelper.Init(confirmableNumbersViewRoot);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _towerEnemyHelper = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void SeatCard(Card card)
         {
+            CheckThis();
+            
             if (HasFreeSeat)
             {
                 _towerEnemyHelper.Activate();

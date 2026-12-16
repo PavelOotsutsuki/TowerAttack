@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
@@ -8,7 +7,6 @@ using Tools;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Towers
 {
@@ -17,8 +15,6 @@ namespace GameFields.Persons.Towers
         [SerializeField] private TowerCardViewPanel _viewPanel;
         [SerializeField] private TowerBigCard _bigCard;
 
-        //private Coroutine _deactivateCoroutine = null; 
-        //private Coroutine _activateCoroutine = null;
         private CancellationTokenSource _activateCTS;
         private CancellationTokenSource _deactivateCTS;
 
@@ -28,6 +24,8 @@ namespace GameFields.Persons.Towers
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             _viewPanel.Init();
@@ -36,8 +34,21 @@ namespace GameFields.Persons.Towers
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _activateCTS);
+            Utils.DestroyCTS(ref _deactivateCTS);
+
+            _viewPanel = null;
+            _bigCard = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(TowerBigCardShowData data)
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -56,6 +67,8 @@ namespace GameFields.Persons.Towers
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 

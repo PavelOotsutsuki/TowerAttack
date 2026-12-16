@@ -3,22 +3,21 @@ using System.Collections.Generic;
 using System.Linq;
 using GameFields.Persons.SelectMenues;
 using ModestTree;
-using Servers;
 using Tools.Settings;
-using UnityEngine;
 using Tools;
 
 namespace GameFields.Persons.ConfirmableNumbersView
 {
-    public class ConfirmableNumbers : INumbersStateWatcher, IDisposable
+    public class ConfirmableNumbers : TowerAttackDisposableClass, INumbersStateWatcher
     {
-        private readonly SelectNumbersList _attackedNumbers;
-        private readonly SelectNumbersList _choicedNumbers;
-        private readonly SelectNumbersList _cursedNumbers;
+        private SelectNumbersList _attackedNumbers; // readonly
+        private SelectNumbersList _choicedNumbers; // readonly
+        private SelectNumbersList _cursedNumbers; // readonly
 
         //private readonly FightProcessDBManager _fightProcessDBManager;
 
-        private readonly int[] _allNumbers;
+        private int[] _allNumbers; // readonly
+        public event Action OnChanged;
 
         public ConfirmableNumbers(SelectNumbersList attackedNumbers, SelectNumbersList choicedNumbers,
             SelectNumbersList cursedNumbers)
@@ -29,6 +28,9 @@ namespace GameFields.Persons.ConfirmableNumbersView
 
             //_fightProcessDBManager = fightProcessDBManager;
 
+            _attackedNumbers.OnChanged -= ActionOnChanged;
+            _choicedNumbers.OnChanged -= ActionOnChanged;
+            _cursedNumbers.OnChanged -= ActionOnChanged;
             _attackedNumbers.OnChanged += ActionOnChanged;
             _choicedNumbers.OnChanged += ActionOnChanged;
             _cursedNumbers.OnChanged += ActionOnChanged;
@@ -36,37 +38,30 @@ namespace GameFields.Persons.ConfirmableNumbersView
             _allNumbers = GameSettings.DefaultCardNumbers;
         }
 
-        private bool _isDisposed = false;
-        public void Dispose()
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
             _attackedNumbers.OnChanged -= ActionOnChanged;
             _choicedNumbers.OnChanged -= ActionOnChanged;
             _cursedNumbers.OnChanged -= ActionOnChanged;
-            Clear();
-            Debug.Log($"Dispose: {GetType().Name}");
+
+            // Dispose-ить пока было решено в PersonCreator
+            _attackedNumbers = null;
+            _choicedNumbers = null;
+            _cursedNumbers = null;
+            _allNumbers = null;
+            OnChanged = null;
+
+            base.OnDispose();
         }
 
-        ~ConfirmableNumbers()
-        {
-            Debug.Log("Destructor: ConfirmableNumbers()");
-        }
-
-        public event Action OnChanged;
-
-        public IEnumerable<int> FreeNumbers => _allNumbers.Except(FullList.Select(p => p.Key));
-        public IEnumerable<int> CheckedNumbers => FullList.Select(p => p.Key);
+        public IEnumerable<int> FreeNumbers { get { CheckThis(); return _allNumbers.Except(FullList.Select(p => p.Key)); } }
+        public IEnumerable<int> CheckedNumbers { get { CheckThis(); return FullList.Select(p => p.Key); } }
 
         public IReadOnlyDictionary<int, NumberAnimationType> FullList
         {
             get
             {
+                CheckThis();
                 //SelectNumbersList fullList = new SelectNumbersList(null, null);
 
                 //AddRange(fullList, _attackedNumbers.SelectedNumbersStates);
@@ -85,10 +80,12 @@ namespace GameFields.Persons.ConfirmableNumbersView
             }
         }
 
-        public int Count => FullList.Count;
+        public int Count { get { CheckThis(); return FullList.Count; } }
 
         public void Clear()
         {
+            CheckThis();
+
             _attackedNumbers.Clear();
             _choicedNumbers.Clear();
             _cursedNumbers.Clear();
@@ -96,6 +93,8 @@ namespace GameFields.Persons.ConfirmableNumbersView
 
         private void ActionOnChanged()
         {
+            CheckThis();
+
             OnChanged?.Invoke();
         }
 
@@ -141,6 +140,8 @@ namespace GameFields.Persons.ConfirmableNumbersView
 
         public bool Contains(int selectedNumber)
         {
+            CheckThis();
+
             return _choicedNumbers.Contains(selectedNumber) || _attackedNumbers.Contains(selectedNumber) || _cursedNumbers.Contains(selectedNumber);
         }
 
@@ -154,10 +155,5 @@ namespace GameFields.Persons.ConfirmableNumbersView
                 }
             }
         }
-        //public void Clear()
-        //{
-        //    _acceptNumbers.Clear();
-        //    _choicedNumbers.Clear();
-        //}
     }
 }

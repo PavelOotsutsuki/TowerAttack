@@ -28,7 +28,7 @@ namespace Tools.UI
         {
             StartInit();
 
-            _pointerDisableSettingsRoot = new PointerDisableSettingsRoot();
+            _pointerDisableSettingsRoot = new PointerDisableSettingsRoot(this.gameObject);
             _imageChanger = imageChanger;
         }
 

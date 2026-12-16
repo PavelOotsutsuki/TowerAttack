@@ -10,16 +10,16 @@ using Tools.Utils;
 
 namespace GameFields.Persons.EffectHandlers.Curses
 {
-    public abstract class CurseEffectHandler: EffectHandler, ILengthyEffectHandler
+    public abstract class CurseEffectHandler : EffectHandler, ILengthyEffectHandler
     {
-        private readonly ICardNumberKeeper _tower;
-        private readonly InformationLabel _informationLabel;
-        private readonly ConfirmableNumbers _confirmableNumbers;
-        private readonly SelectNumbersList _cursedList;
+        private ICardNumberKeeper _tower; // readonly
+        private InformationLabel _informationLabel; // readonly
+        private ConfirmableNumbers _confirmableNumbers; // readonly
+        private SelectNumbersList _cursedList; // readonly
 
         //private readonly List<ICompletable> _cursedEffectCards;
-        private readonly List<Card> _effectedCards;
-        private readonly List<CurseEffectWithoutCard> _effectsWithoutCards;
+        private List<Card> _effectedCards; // readonly
+        private List<CurseEffectWithoutCard> _effectsWithoutCards; // readonly
 
         private bool _deactivateMode = false;
 
@@ -38,6 +38,29 @@ namespace GameFields.Persons.EffectHandlers.Curses
             _deactivateMode = false;
         }
 
+        protected override void OnDispose()
+        {
+            if (_effectsWithoutCards != null)
+            {
+                if (_effectsWithoutCards.Count > 0)
+                {
+                    foreach (CurseEffectWithoutCard curseEffectWithoutCard in _effectsWithoutCards)
+                    {
+                        curseEffectWithoutCard.Dispose();
+                    }
+                }
+            }
+
+            _tower = null;
+            _informationLabel = null;
+            _confirmableNumbers = null;
+            _cursedList = null;
+            _effectedCards = null;
+            _effectsWithoutCards = null;
+
+            base.OnDispose();
+        }
+
         //public void Add(ICompletable effectedCard)
         //{
         //    _effectedCards.Add(effectedCard);
@@ -45,6 +68,7 @@ namespace GameFields.Persons.EffectHandlers.Curses
 
         public void Activate(Card card)
         {
+            CheckThis();
             //if (_effectedCards.Contains(card))
             //    return;
 
@@ -54,18 +78,24 @@ namespace GameFields.Persons.EffectHandlers.Curses
 
         public void Activate(int countTurns)
         {
+            CheckThis();
+
             _effectsWithoutCards.Add(new CurseEffectWithoutCard(countTurns, FightProcessDBManager, IsPlayersObject));
             FightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersObject, countTurns.ToString(), "ADD ON TURNS", GetType().Name);
         }
 
         public void SetDeactivateMode(bool isDeactivateMode)
         {
+            CheckThis();
+
             _deactivateMode = isDeactivateMode;
             FightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, IsPlayersObject, _deactivateMode ? "ACTIVATE" : "DEACTIVATE", "CURSE IMMUNITY", GetType().Name);
         }
 
         public void EndEffect(Card card)
         {
+            CheckThis();
+
             while (_effectedCards.Contains(card))
             {
                 _effectedCards.Remove(card);
@@ -75,6 +105,7 @@ namespace GameFields.Persons.EffectHandlers.Curses
 
         public void OnStartTurn()
         {
+            CheckThis();
             //if (_effectedCards.Count == 0)
             //    return;
 
@@ -147,13 +178,15 @@ namespace GameFields.Persons.EffectHandlers.Curses
             InformationLabelActivateData informationLabelActivateData = new InformationLabelActivateData(labelActivateData, 2f);
             _informationLabel.Activate(informationLabelActivateData);
 
-            for (int i = 0; i < _effectsWithoutCards.Count; i++ )
+            for (int i = 0; i < _effectsWithoutCards.Count; i++)
             {
                 _effectsWithoutCards[i].NextTurn();
 
                 if (_effectsWithoutCards[i].CanBeDestroy)
                 {
-                    _effectsWithoutCards.Remove(_effectsWithoutCards[i]);
+                    CurseEffectWithoutCard destroyedEffectWithoutCard = _effectsWithoutCards[i];
+                    _effectsWithoutCards.Remove(destroyedEffectWithoutCard);
+                    destroyedEffectWithoutCard.Dispose();
                     i--;
                 }
             }

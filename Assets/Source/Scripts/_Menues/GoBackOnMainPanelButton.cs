@@ -24,6 +24,9 @@ namespace Menues
         private Action _onEnterClick;
 
         private bool _isInit = false;
+        private bool _isDestroyed = false;
+
+        private string _ownerPath= null;
 
         public void Init(Action onEnterClick)
         {
@@ -121,9 +124,9 @@ namespace Menues
 
         protected void StartInit()
         {
-#if UNITY_EDITOR
-            Utils.StartInit_Monobeh(ref _isInit, GetType().Name);
-#endif
+            // #if UNITY_EDITOR
+            Utils.StartInit_Monobeh(ref _isInit, GetType().Name, this.gameObject, OnDestroy, ref _ownerPath);
+            // #endif
         }
 
         protected void CheckThis()
@@ -150,12 +153,16 @@ namespace Menues
 
         protected override void OnDestroy()
         {
+            if (_isDestroyed)
+                return;
+
+            _isDestroyed = true;
             OnBeforeDestroy();
 
             base.OnDestroy();
 
 #if UNITY_EDITOR
-            Utils.CheckObjectOnExists(this, GetType().Name, Convert.ToInt32(GameSettings.DelayForCheckObjectOnExists));
+            Utils.CheckObjectOnExists(this, GetType().Name, _ownerPath, Convert.ToInt32(GameSettings.DelayForCheckObjectOnExists));
 #endif
         }
 

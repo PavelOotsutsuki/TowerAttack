@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Cards;
-using Cards.Animations.Fires;
 using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
 using GameFields.CommonAnimations;
@@ -10,16 +9,15 @@ using GameFields.Persons.Fires;
 using GameFields.Persons.Hands;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.DrawCards
 {
-    public class FireDrawCardAnimation : IDrawCardAnimation
+    public class FireDrawCardAnimation : TowerAttackDisposableClass, IDrawCardAnimation
     {
-        private readonly FireDrawCardAnimationData _data;
-        private readonly FirePool _firePool;
-        private readonly ICardSeatable _seatableHand;
-        private readonly ICardView _viewHand;
+        private FireDrawCardAnimationData _data; // readonly
+        private FirePool _firePool; // readonly
+        private ICardSeatable _seatableHand; // readonly
+        private ICardView _viewHand; // readonly
 
         private bool _isComplete;
 
@@ -35,10 +33,22 @@ namespace GameFields.Persons.DrawCards
             _isComplete = true;
         }
 
-        public bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _data = null;
+            _firePool = null;
+            _seatableHand = null;
+            _viewHand = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void Play(IReadOnlyList<Card> cards, int indexAdd, CancellationToken token)
         {
+            CheckThis();
+
             Playing(cards, indexAdd, token).Forget();
         }
 
@@ -127,7 +137,7 @@ namespace GameFields.Persons.DrawCards
 
             await UniTask.WaitForSeconds(_data.StartMoveDuration, cancellationToken: token);
 
-            InvertCardAnimation invertCardAnimation = new InvertCardAnimation(_data.InvertCardAnimationData);
+            using InvertCardAnimation invertCardAnimation = new InvertCardAnimation(_data.InvertCardAnimationData);
             invertCardAnimation.Play(drawnCard, token, playData);
 
             //cardMovement.MoveLocalSmoothly(firstPosition, readOnlyRectTransform.GetRotationVector(), 0.5f, scale);

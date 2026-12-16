@@ -1,12 +1,13 @@
 using Cards;
 using GameFields.Persons.Tables;
+using Tools;
 
 namespace GameFields.Persons
 {
-    public class DiscardManager: IDiscardManager
+    public class DiscardManager : TowerAttackDisposableClass, IDiscardManager
     {
-        private readonly IDiscardManager _enemyTable;
-        private readonly IDiscardManager _playerTable;
+        private IDiscardManager _enemyTable; // readonly
+        private IDiscardManager _playerTable; // readonly
 
         public DiscardManager(IDiscardManager tableEnemy, IDiscardManager tablePlayer)
         {
@@ -14,8 +15,18 @@ namespace GameFields.Persons
             _playerTable = tablePlayer;
         }
 
+        protected override void OnDispose()
+        {
+            _enemyTable = null;
+            _playerTable = null;
+
+            base.OnDispose();
+        }
+
         public void Discard(Card card)
         {
+            CheckThis();
+
             if (_enemyTable.HasCard(card))
             {
                 _enemyTable.Discard(card);
@@ -29,6 +40,8 @@ namespace GameFields.Persons
 
         public bool HasCard(Card card)
         {
+            CheckThis();
+
             return _enemyTable.HasCard(card) || _playerTable.HasCard(card);
         }
     }

@@ -1,16 +1,17 @@
 using System.Linq;
 using GameFields.Persons.SelectMenues;
 using GameFields.Persons.Towers;
+using Tools;
 using Tools.Settings;
 
 namespace GameFields.Persons.EffectHandlers
 {
-    public class JusticeBullEffectHandler
+    public class JusticeBullEffectHandler : TowerAttackDisposableClass
     {
         private const int BorderlineNumber = 25;
 
-        private readonly SelectNumbersList _choicedNumbersPerson;
-        private readonly ICardNumberKeeper _cardNumberKeeper;
+        private SelectNumbersList _choicedNumbersPerson; // readonly
+        private ICardNumberKeeper _cardNumberKeeper; // readonly
 
         public JusticeBullEffectHandler(SelectNumbersList choicedNumbersPerson, ICardNumberKeeper cardNumberKeeper)
         {
@@ -18,8 +19,18 @@ namespace GameFields.Persons.EffectHandlers
             _cardNumberKeeper = cardNumberKeeper;
         }
 
+        protected override void OnDispose()
+        {
+            _choicedNumbersPerson = null;
+            _cardNumberKeeper = null;
+
+            base.OnDispose();
+        }
+
         public void Activate() // Такой тупой алгоритм чтобы читеры не догадались
         {
+            CheckThis();
+
             bool? isLessBordelineNumber = null;
 
             int minNumber = GameSettings.DefaultCardNumbers.Min();

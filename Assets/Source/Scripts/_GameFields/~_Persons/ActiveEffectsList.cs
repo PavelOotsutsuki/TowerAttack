@@ -1,25 +1,37 @@
 using System.Collections.Generic;
 using System.Linq;
 using Cards;
+using Tools;
 
 namespace GameFields.Persons
 {
-    public class ActiveEffectsList
+    public class ActiveEffectsList : TowerAttackDisposableClass // класс классный, но НЕ ИСПОЛЬЗУЕТСЯ
     {
-        private readonly List<PersonEffect> _activeEffects;
+        private List<PersonEffect> _activeEffects; // readonly
 
         public ActiveEffectsList()
         {
             _activeEffects = new List<PersonEffect>();
         }
 
+        protected override void OnDispose()
+        {
+            _activeEffects = null;
+
+            base.OnDispose();
+        }
+
         public void Add(PersonEffect personEffect)
         {
+            CheckThis();
+
             _activeEffects.Add(personEffect);
         }
 
         public void OnEndTurn()
         {
+            CheckThis();
+
             foreach (PersonEffect personEffect in _activeEffects)
             {
                 personEffect.DecreaseCounter();
@@ -28,6 +40,8 @@ namespace GameFields.Persons
 
         public void Discard(Card card)
         {
+            CheckThis();
+
             PersonEffect personEffect = _activeEffects.FirstOrDefault(pf => pf.Card == card);
 
             if (personEffect == null)
@@ -39,6 +53,8 @@ namespace GameFields.Persons
 
         public IReadOnlyList<PersonEffect> TryDiscard()
         {
+            CheckThis();
+
             if (_activeEffects.Count <= 0)
                 return null;
 

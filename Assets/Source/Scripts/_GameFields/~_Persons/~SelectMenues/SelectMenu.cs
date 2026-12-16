@@ -10,7 +10,6 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 
 namespace GameFields.Persons.SelectMenues
@@ -45,6 +44,8 @@ namespace GameFields.Persons.SelectMenues
         public void Init(ISelectResultHandler selectResultHandler, SelectNumberPanel selectNumberPanel,
             SelectMenuLabelTextLogic selectMenuLabelTextLogic, CancellationToken fightToken)
         {
+            StartInit();
+
             gameObject.SetActive(false);
             IsComplete = false;
 
@@ -64,8 +65,28 @@ namespace GameFields.Persons.SelectMenues
             _completableElements = FillCompletableElements();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref CurrentCTS);
+            _selectMenuLabelTextLogic.Dispose();
+
+            _selectMenuLabel = null;
+            _selectMenuPanel = null;
+            _canvasGroup = null;
+            _fightProcessDBManager = null;
+            _selectResultHandler = null;
+            _selectResult = null;
+            _selectNumberPanel = null;
+            _selectMenuLabelTextLogic = null;
+            _completableElements = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public virtual void Activate(SelectMenuActivateData activateData)
         {
+            CheckThis();
+
             if (FightToken.IsCancellationRequested)
                 return;
 
@@ -94,6 +115,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (FightToken.IsCancellationRequested)
                 return;
 
@@ -153,6 +176,7 @@ namespace GameFields.Persons.SelectMenues
 
                 //SelectResultHandler.SetResult(_selectResult.Data);
                 _selectResultHandler.SetResult(_selectResult.Data);
+                _selectResult = null; // Поставил в ночь на 13.12.2026
 
                 await UniTask.WaitUntil(() => _selectResultHandler.IsComplete, cancellationToken: token);
 

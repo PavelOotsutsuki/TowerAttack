@@ -237,7 +237,8 @@ namespace GameFields.Decks
                 throw new Exception("Пытаетесь удалить карту которой нет в Seat-а");
 
             _seats.Remove(seat);
-            seat.Reset();
+            _deckSeatPool.ReturnInPool(seat);
+            // seat.Reset();
 
             OnSeatsCountChange?.Invoke();
             WriteFullListIntoDB();

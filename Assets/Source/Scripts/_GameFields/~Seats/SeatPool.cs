@@ -6,7 +6,7 @@ using Servers;
 
 namespace GameFields.Seats
 {
-    public class SeatPool: TowerAttackMonoBehaviour
+    public class SeatPool : TowerAttackMonoBehaviour
     {
         private const int CountExtraObjects = 500;
 
@@ -15,21 +15,39 @@ namespace GameFields.Seats
         [SerializeField] private Seat _template;
         [Inject] private FightProcessDBManager _fightProcessDBManager;
 
-        private readonly Queue<Seat> _remainingPool = new Queue<Seat>();
-        private readonly List<Seat> _usedPool = new List<Seat>();
+        private Queue<Seat> _remainingPool; // readonly
+        private List<Seat> _usedPool; // readonly
 
         //private readonly List<Seat> _returnablePool = new List<Seat>();
 
         public void Init()
         {
+            StartInit();
+
+            _remainingPool = new Queue<Seat>();
+            _usedPool = new List<Seat>();
+
             for (int i = 0; i < _countObjects; i++)
             {
                 CreateObject();
             }
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _container = null;
+            _template = null;
+            _fightProcessDBManager = null;
+            _remainingPool = null;
+            _usedPool = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public Seat GetSeat(string owner, bool? isPlayersAction)
         {
+            CheckThis();
+
             if (_remainingPool.Count <= 0)
             {
                 AddExtraObjects();
@@ -48,6 +66,8 @@ namespace GameFields.Seats
 
         public void ReturnInPool(Seat handSeat)
         {
+            CheckThis();
+
             if (_usedPool.Contains(handSeat))
             {
                 handSeat.ReadOnlyTransform.SetParent(_container);
@@ -78,6 +98,8 @@ namespace GameFields.Seats
 
         public void ResetPool()
         {
+            CheckThis();
+
             foreach (Seat handSeat in _usedPool)
             {
                 _remainingPool.Enqueue(handSeat);

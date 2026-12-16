@@ -70,6 +70,8 @@ namespace GameFields.Effects
             }
 
             await UniTask.WaitUntil(() => realEffect.IsComplete, cancellationToken: Token); // Ждем конца чтобы спокойно проDispose-ить realEffect
+            // Возможно, стоит заменить на Utils.WaitUntilDispose(realEffect, realEffect, Token).Forget();
+            // но как будто надо реально подождать когда эффект кончится. Или будет доп задержка, хз
         }
     }
 }

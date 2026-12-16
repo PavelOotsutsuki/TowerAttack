@@ -1,14 +1,15 @@
 using System.Threading;
 using GameFields.EndTurnButtons;
 using GameFields.Persons.EffectHandlers;
+using Tools;
 
 namespace GameFields.Persons
 {
-    public class EndTurnProcessingCreator
+    public class EndTurnProcessingCreator : TowerAttackDisposableClass
     {
-        private readonly IEndTurnButtonStateWatcher _endTurnButtonStateWatcher;
-        private readonly InteractionActivator _interactionActivator;
-        private readonly PersonEffectsHandler _personEffectsHandler;
+        private IEndTurnButtonStateWatcher _endTurnButtonStateWatcher; // readonly
+        private InteractionActivator _interactionActivator; // readonly
+        private PersonEffectsHandler _personEffectsHandler; // readonly
 
         public EndTurnProcessingCreator(IEndTurnButtonStateWatcher endTurnButtonStateWatcher, InteractionActivator interactionActivator, PersonEffectsHandler personEffectsHandler)
         {
@@ -17,6 +18,20 @@ namespace GameFields.Persons
             _personEffectsHandler = personEffectsHandler;
         }
 
-        internal EndTurnProcessing Create(CancellationToken turnToken) => new EndTurnProcessing(_endTurnButtonStateWatcher, _interactionActivator, _personEffectsHandler, turnToken);
+        protected override void OnDispose()
+        {
+            _endTurnButtonStateWatcher = null;
+            _interactionActivator = null;
+            _personEffectsHandler = null;
+
+            base.OnDispose();
+        }
+
+        internal EndTurnProcessing Create(CancellationToken turnToken)
+        {
+            CheckThis();
+
+            return new EndTurnProcessing(_endTurnButtonStateWatcher, _interactionActivator, _personEffectsHandler, turnToken);
+        }
     }
 }

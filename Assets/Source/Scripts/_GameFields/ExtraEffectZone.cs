@@ -4,7 +4,6 @@ using GameFields.CommonAnimations;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 using GameFields.Signals;
 using Cards.DependencyInterlayers;
@@ -34,14 +33,33 @@ namespace GameFields.Persons.Hands
 
         public void Init(ICardSeatable cardSeatable, SignalBus signalBus, HistoryRoot historyRoot)
         {
+            StartInit();
+
             _seatable = cardSeatable;
             _bus = signalBus;
             _historyRoot = historyRoot;
             _invertCardAnimation = new InvertCardAnimation(_invertCardAnimationData);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _invertCardAnimation.Dispose();
+
+            _canvasGroup = null;
+            _invertCardAnimationData = null;
+            _fightProcessDBManager = null;
+            _seatable = null;
+            _bus = null;
+            _invertCardAnimation = null;
+            _historyRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -52,6 +70,8 @@ namespace GameFields.Persons.Hands
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -62,6 +82,8 @@ namespace GameFields.Persons.Hands
 
         public void StartExtraEffect(Card card)
         {
+            CheckThis();
+
             IsComplete = false;
 
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, true, card.LogID, GetDBManagerMsg(), null);

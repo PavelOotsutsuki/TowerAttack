@@ -27,7 +27,7 @@ namespace Tools
 #endif
         protected void StartInit()
         {
-            Utils.Utils.StartInit_Monobeh(ref _isInit, GetType().Name);
+            Utils.Utils.StartInit_Serializable(ref _isInit, GetType().Name);
         }
 
         protected void CheckThis()
@@ -54,7 +54,7 @@ namespace Tools
             OnDispose();
 
 #if UNITY_EDITOR
-            Utils.Utils.CheckObjectOnExists(this, GetType().Name, Convert.ToInt32(DelayForCheckObjectOnExists));
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name, null, Convert.ToInt32(DelayForCheckObjectOnExists));
 #endif
         }
 

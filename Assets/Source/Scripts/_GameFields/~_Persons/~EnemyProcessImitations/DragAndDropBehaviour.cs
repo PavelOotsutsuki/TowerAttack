@@ -4,7 +4,7 @@ using Tools;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
-    public abstract class DragAndDropBehaviour : ICompletable, IActivatable
+    public abstract class DragAndDropBehaviour : TowerAttackDisposableClass, ICompletable, IActivatable
     {
         //protected const float SelectYDirection = 1;
         //protected const float UnselectYDirection = -1;
@@ -22,10 +22,17 @@ namespace GameFields.Persons.EnemyProcessImitations
             Token = fightToken;
         }
 
-        public bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void Activate()
         {
+            CheckThis();
+
             _isComplete = false;
 
             Activating(Token).Forget();

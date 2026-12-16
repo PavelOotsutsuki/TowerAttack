@@ -5,22 +5,24 @@ using GameFields.Persons;
 
 namespace GameFields.StartFights
 {
-    public abstract class StartTowerCardSelection : ICompletable, IPersonObject//, IDisposable
+    public abstract class StartTowerCardSelection : TowerAttackDisposableClass, ICompletable, IPersonObject//, IDisposable
     {
         protected ITowerCardSeatable Tower; // readonly
 
-        public bool IsComplete => Tower.HasFreeSeat == false;
+        public bool IsComplete { get { CheckThis(); return Tower.HasFreeSeat == false; } }
 
         public StartTowerCardSelection(Tower tower)
         {
             Tower = tower;
         }
 
-        public abstract void StartProcess(CancellationToken token);
+        protected override void OnDispose()
+        {
+            Tower = null;
 
-        // public virtual void Dispose()
-        // {
-        //     Tower = null;
-        // }
+            base.OnDispose();
+        }
+
+        public abstract void StartProcess(CancellationToken token);
     }
 }

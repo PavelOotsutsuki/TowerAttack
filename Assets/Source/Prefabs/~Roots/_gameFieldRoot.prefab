@@ -1424,6 +1424,7 @@ MonoBehaviour:
   _speedUpButtonSortOrder: {fileID: 4729916998590484661}
   _fightPVE: {fileID: 1096962212225317911}
   _cardDescription: {fileID: 1644309915632457671}
+  _speedUpButton: {fileID: 3137752248386506142}
 --- !u!114 &8291408689434793309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1482,6 +1483,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3943d8e02b94546cf922af9cc44bbe93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _simpleTemplate: {fileID: 0}
   _template_1_Zhyzha: {fileID: 7470885784936292446, guid: 3888012a5904341458d911940fc0750b, type: 3}
   _template_2_Greedy: {fileID: 7777799050504670857, guid: 4a4c7b989dae24516a911a3202e70a21, type: 3}
   _template_3_Pyromancer: {fileID: 655499856962912830, guid: ddfa45683b0354c4597bba7a0a8b07a4, type: 3}
@@ -13041,7 +13043,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 2735894278148120600}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.9999818
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -17792,7 +17794,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 456.62854}
+  m_AnchoredPosition: {x: 0, y: 456.62845}
   m_SizeDelta: {x: 0, y: 363}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &8421528645989163639
@@ -26020,9 +26022,61 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6720571281436564059}
     m_Modifications:
+    - target: {fileID: 25969628057559554, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 51188780124515958, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 490477471366024420, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 594131790830062757, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 906128656866659794, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 912316738210939876, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 1009648731443395577, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 1517687150649141599, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 1643216488784886388, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 1844700688397104424, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1910793484108944628, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 1919290467979387415, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 2177961395022024282, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 2242540012788464080, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 2266663878364249754, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
       propertyPath: m_Name
@@ -26032,10 +26086,162 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2374641825061179812, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 2534786744815178507, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 2646846357508254077, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 2855009660046306986, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 3463119129824835067, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 3614009322941036928, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 3883330317134176249, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4123021530662298725, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4137152323255877245, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4222973839229830943, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4275424603564049215, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4331330713635991620, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4478348480369003326, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4486527948866235126, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 4522005444750814407, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 4924958997545091182, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
       propertyPath: _selectModeButton
       value: 
       objectReference: {fileID: 2687715135950429406}
+    - target: {fileID: 5133576160663098898, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 5480977932900757357, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 5605746817835952635, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 5612620672539753863, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6033556918226268029, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6124932380792473782, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6301620613984616285, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6348370967277186506, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6518487748010318650, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6542029666668833826, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7215111756945449694, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7303192571083184192, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7354622903537528461, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7573684082610605630, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7663274934749983694, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7840955353289784946, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7870567171994453937, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8081442853895273558, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8367627806446758872, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8427433787555620997, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8544971253629659226, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8563779780280312021, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 8770803787892046411, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 9185229913159586021, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -26115,6 +26321,10 @@ PrefabInstance:
     - target: {fileID: 9185229913159586021, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9200620862701961614, guid: 87b34f00399924ee2becf3c4e526ae8c, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -6,11 +6,11 @@ namespace GameFields.Persons.EffectHandlers.Slimes
 {
     public class SlimeEffectHandler : EffectHandler, ITurnSkipper, ILengthyEffectHandler
     {
-        private readonly ISlimeEffectWorker _slimeEffectWorker;
+        private ISlimeEffectWorker _slimeEffectWorker; // readonly
         //private readonly List<Card> _turnCardsFromDeck;
-        private readonly IDrawnCardClearable _turnDrawnCards;
+        private IDrawnCardClearable _turnDrawnCards; // readonly
 
-        private readonly List<Card> _effectedCards;
+        private List<Card> _effectedCards; // readonly
 
         public SlimeEffectHandler(ISlimeEffectWorker slimeEffectWorker, IDrawnCardClearable turnDrawnCards,
             FightProcessDBManager fightProcessDBManager, bool isPlayersObject) : base(fightProcessDBManager, isPlayersObject)
@@ -21,11 +21,22 @@ namespace GameFields.Persons.EffectHandlers.Slimes
             _effectedCards = new List<Card>();
         }
 
-        public bool CanSkip => _turnDrawnCards.IsVoid() && _effectedCards.Count > 0;
+        protected override void OnDispose()
+        {
+            _slimeEffectWorker = null;
+            _turnDrawnCards = null;
+            _effectedCards = null;
+
+            base.OnDispose();
+        }
+
+        public bool CanSkip { get { CheckThis(); return _turnDrawnCards.IsVoid() && _effectedCards.Count > 0; } }
         //public IEnumerable<Card> TurnCardsFromDeck => _turnCardsFromDeck;
 
         public void Activate(Card card)
         {
+            CheckThis();
+
             if (_effectedCards.Contains(card))
                 return;
 
@@ -40,6 +51,8 @@ namespace GameFields.Persons.EffectHandlers.Slimes
 
         public void EndEffect(Card card)
         {
+            CheckThis();
+
             if (_effectedCards.Contains(card) == false)
                 return;
 
@@ -60,6 +73,7 @@ namespace GameFields.Persons.EffectHandlers.Slimes
 
         public void OnStartTurn()
         {
+            CheckThis();
             //if (_countTurns > 0)
             //{
             //    _countTurns--;

@@ -9,7 +9,6 @@ using Tools.InputSettings;
 using Tools.UI.UIHelpers;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
@@ -39,11 +38,23 @@ namespace GameFields.Persons.SelectMenues
             base.Init(selectResultHandler, _selectNumberPanelPlayer, selectMenuLabelTextLogic, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _selectNumberPanelPlayer = null;
+            _selectButton = null;
+            _selectModeButton = null;
+            _inputRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         //public IPointerClickHandler SelectModeButton => _selectModeButton;
         //public IPointerClickHandler SelectButton => _selectButton;
 
         public override void Activate(SelectMenuActivateData activateData)
         {
+            CheckThis();
+
             if (FightToken.IsCancellationRequested)
                 return;
 
@@ -61,11 +72,15 @@ namespace GameFields.Persons.SelectMenues
 
         void IEnterPressHandler.OnEnter()
         {
+            CheckThis();
+
             _selectButton.OnPointerClick(null);
         }
 
         void IQPressHandler.OnQ()
         {
+            CheckThis();
+
             _selectModeButton.OnPointerClick(null);
         }
 
@@ -85,7 +100,7 @@ namespace GameFields.Persons.SelectMenues
             _selectModeButton.Deactivate(new CancellationTokenData(token));
             _selectNumberPanelPlayer.Deactivate();
 
-           await UniTask.WaitUntil(() => _selectNumberPanelPlayer.IsCompleteNumbersHide, cancellationToken: token);
+            await UniTask.WaitUntil(() => _selectNumberPanelPlayer.IsCompleteNumbersHide, cancellationToken: token);
         }
 
         private int GetNeedForActivate() => _currentNeedForActivate;

@@ -11,7 +11,6 @@ using GameFields.Decks;
 using GameFields.Persons.Hands;
 using GameFields.Persons.Towers;
 using System.Threading;
-using Tools;
 using System;
 using System.Reflection;
 using Servers;
@@ -43,8 +42,6 @@ namespace GameFields.StartFights
         //private SwitchRootPanel _switchRootPanel;
         private CancellationToken _gameFieldToken;
 
-        private bool _isInit = false;
-
         [Inject]
         private void Construct(Deck deck, HandPlayer handPlayer, HandAI handAI, TowerPlayer towerPlayer, TowerAI towerAI,
             FightProcessDBManager fightProcessDBManager)
@@ -60,10 +57,7 @@ namespace GameFields.StartFights
 
         public void Init(EnemyAI enemyAI, CancellationToken gameFieldToken)
         {
-            if (_isInit)
-                throw new Exception($"Объект {GetType().Name} уже проинициализирован!");
-
-            _isInit = true;
+            StartInit();
 
             _gameFieldToken = gameFieldToken;
 
@@ -76,12 +70,34 @@ namespace GameFields.StartFights
             _startTowerCardSelectionPlayer = new StartTowerCardSelectionPlayer(_deck, _handPlayer, _towerPlayer, _seats, _discover, _playerData, _fightProcessDBManager);
         }
 
-        public bool IsComplete => _startTowerCardSelectionPlayer.IsComplete && _startTowerCardSelectionImitation.IsComplete;
+        protected override void OnBeforeDestroy() // Это и все внутренности Dispose-ы - не обязательны ???
+        {
+            _startTowerCardSelectionImitation.Dispose();
+            _startTowerCardSelectionPlayer.Dispose();
+
+            _startTowerCardSelectionPanel = null;
+            _startTowerCardSelectionLabel = null;
+            _waitEnemySolutionLabel = null;
+            _seats = null;
+            _discover = null;
+            _data = null;
+            _playerData = null;
+            _imitationData = null;
+            _startTowerCardSelectionImitation = null;
+            _startTowerCardSelectionPlayer = null;
+            _deck = null;
+            _handPlayer = null;
+            _handAI = null;
+            _towerPlayer = null;
+            _towerAI = null;
+            _fightProcessDBManager = null;
+        }
+
+        public bool IsComplete { get { CheckThis(); return _startTowerCardSelectionPlayer.IsComplete && _startTowerCardSelectionImitation.IsComplete; } }
 
         public void StartStep()
         {
-            if (_isInit == false)
-                throw new Exception($"Объект {GetType().Name} не проинициализирован!");
+            CheckThis();
 
             WaitingViewStartLabel(_gameFieldToken).Forget();
         }
@@ -131,11 +147,6 @@ namespace GameFields.StartFights
             WaitingToDestroy(token).Forget();
         }
 
-        //private void WaitToDestroy()
-        //{
-        //    WaitingToDestroy().ToUniTask();
-        //}
-
         private async UniTask WaitingToDestroy(CancellationToken token)
         {
             if (_gameFieldToken.IsCancellationRequested)
@@ -154,51 +165,7 @@ namespace GameFields.StartFights
             }
         }
 
-        protected override void OnBeforeDestroy()
-        {
-            // _startTowerCardSelectionImitation.Dispose();
-            // _startTowerCardSelectionPlayer.Dispose();
-
-            // _startTowerCardSelectionImitation = null;
-            // _startTowerCardSelectionPlayer = null;
-
-            // WeakReference weakRef_startFight = new WeakReference(this);
-
-            // UniTask.Delay(15000).ContinueWith(() =>
-            // {
-            //     GC.Collect();
-
-            //     if (weakRef_startFight.IsAlive)
-            //         Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
-            //     else
-            //         Debug.Log("StartFight успешно собран GC.");
-
-            // }).Forget();
-        }
-        // private void OnDestroy() // Это и все внутренности Dispose-ы - не обязательны
-        // {
-        //     // _startTowerCardSelectionImitation.Dispose();
-        //     // _startTowerCardSelectionPlayer.Dispose();
-
-        //     // _startTowerCardSelectionImitation = null;
-        //     // _startTowerCardSelectionPlayer = null;
-
-        //     WeakReference weakRef_startFight = new WeakReference(this);
-
-        //     UniTask.Delay(15000).ContinueWith(() =>
-        //     {
-        //         GC.Collect();
-
-        //         if (weakRef_startFight.IsAlive)
-        //             Debug.LogError("StartFight всё ещё жив! Кто-то держит ссылку.");
-        //         else
-        //             Debug.Log("StartFight успешно собран GC.");
-
-        //     }).Forget();
-        // }
-
         #region AutomaticFillComponents
-
         [ContextMenu(nameof(DefineAllComponents) + nameof(StartFight))]
         public List<ComponentAttachInfo> DefineAllComponents()
         {
@@ -243,7 +210,6 @@ namespace GameFields.StartFights
         {
             return AutomaticFillComponents.DefineComponent(this, ref _discover, ComponentLocationTypes.InChildren);
         }
-
         #endregion 
     }
 }

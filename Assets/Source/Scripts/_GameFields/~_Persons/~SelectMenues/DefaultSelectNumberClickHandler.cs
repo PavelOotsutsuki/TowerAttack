@@ -9,16 +9,22 @@ namespace GameFields.Persons.SelectMenues
 
         public override bool CanBeClicked(SelectNumber currentNumber)
         {
+            CheckThis();
+
             return true;
         }
 
         public override void OnEnterClick()
         {
+            CheckThis();
+
             ActivateCounter += 1;
         }
 
         public override void OnExitClick()
         {
+            CheckThis();
+            
             ActivateCounter -= 1;
         }
     }

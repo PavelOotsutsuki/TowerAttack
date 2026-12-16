@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Cards.Views;
 using Cards.Views.BigCardViews;
@@ -9,9 +8,7 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 using Tools.Extensions;
 
 
@@ -26,16 +23,29 @@ namespace GameFields.Histories
         private IHistoryCardLinkHandler _historyCardLinkHandler;
 
         private bool _isActive;
-        private Vector2 _lastPosition = Vector2.zero;
+        private Vector2 _lastPosition;
         //private CardViewData _currentCardViewData;
 
         public void Init(CardViewService cardViewService, ReadOnlyRectTransform historyMenuRORTransform, IHistoryCardLinkHandler historyCardLinkHandler)
         {
+            StartInit();
+
+            _lastPosition = Vector2.zero;
             _cardViewService = cardViewService;
             _historyMenuRORTransform = historyMenuRORTransform;
             _historyCardLinkHandler = historyCardLinkHandler;
 
             _isActive = false;
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _historyText = null;
+            _cardViewService = null;
+            _historyMenuRORTransform = null;
+            _historyCardLinkHandler = null;
+
+            base.OnBeforeDestroy();
         }
 
         public void OnEnable()
@@ -50,6 +60,8 @@ namespace GameFields.Histories
 
         private void HistoryText_OnTextChanged(UnityEngine.Object obj)
         {
+            CheckThis();
+
             if (obj == _historyText)
             {
                 PointerEventData pointerEventData = new PointerEventData(EventSystem.current);
@@ -61,6 +73,8 @@ namespace GameFields.Histories
 
         public void OnPointerMove(PointerEventData eventData)
         {
+            CheckThis();
+
             _lastPosition = eventData.position;
             CheckOverview();
         }
@@ -134,11 +148,14 @@ namespace GameFields.Histories
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
+
             DeactivateOverview();
         }
 
         public void DeactivateOverview()
         {
+            CheckThis();
             //Debug.Log("TRY DeactivateOverview");
 
             if (_isActive == false)

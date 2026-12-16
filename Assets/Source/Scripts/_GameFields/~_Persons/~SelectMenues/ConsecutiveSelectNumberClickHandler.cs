@@ -5,7 +5,7 @@ namespace GameFields.Persons.SelectMenues
 {
     public class ConsecutiveSelectNumberClickHandler : SelectNumberClickHandler
     {
-        private readonly IReadOnlyList<SelectNumber> _selectNumbers;
+        private IReadOnlyList<SelectNumber> _selectNumbers; // readonly
 
         public ConsecutiveSelectNumberClickHandler(int needForActivate, IWorkable selectButton, IReadOnlyList<SelectNumber> selectNumbers):
             base(needForActivate, selectButton)
@@ -13,8 +13,16 @@ namespace GameFields.Persons.SelectMenues
             _selectNumbers = selectNumbers;
         }
 
+        protected override void OnDispose()
+        {
+            _selectNumbers = null;
+            
+            base.OnDispose();
+        }
+
         public override bool CanBeClicked(SelectNumber currentNumber)
         {
+            CheckThis();
             // Проверки начало
             if (currentNumber.Number + NeedForActivate - 1 > _selectNumbers.Count)
                 return false;
@@ -38,11 +46,15 @@ namespace GameFields.Persons.SelectMenues
 
         public override void OnEnterClick()
         {
+            CheckThis();
+
             ActivateCounter = NeedForActivate;
         }
 
         public override void OnExitClick()
         {
+            CheckThis();
+
             Reset();
         }
 

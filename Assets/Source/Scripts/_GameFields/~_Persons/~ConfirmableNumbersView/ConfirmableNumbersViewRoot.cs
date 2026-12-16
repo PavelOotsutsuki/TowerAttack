@@ -4,7 +4,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -27,15 +26,13 @@ namespace GameFields.Persons.ConfirmableNumbersView
         private CancellationTokenSource _deactivateCTS;
 
         private CancellationToken _fightToken;
-        //private Coroutine _deactivateCoroutine = null;
-        //private Coroutine _activateCoroutine = null;
-        private WeakReference _weakRef_EnemyConfirmableNumbers;
-        private WeakReference _weakRef_PlayerConfirmableNumbers;
 
         public bool? IsActive { get; private set; } = null;
 
         public void Init(ConfirmableNumbers enemyConfirmableNumbers, ConfirmableNumbers playerConfirmableNumbers, CancellationToken fightToken)
         {
+            StartInit();
+
             _panel.Init();
             _enemyLabel.Init();
             _playerLabel.Init();
@@ -47,17 +44,39 @@ namespace GameFields.Persons.ConfirmableNumbersView
             SetTextByEnemy();
             SetTextByPlayer();
 
+            _enemyConfirmableNumbers.OnChanged -= SetTextByEnemy;
+            _playerConfirmableNumbers.OnChanged -= SetTextByPlayer;
             _enemyConfirmableNumbers.OnChanged += SetTextByEnemy;
             _playerConfirmableNumbers.OnChanged += SetTextByPlayer;
-
-            _weakRef_EnemyConfirmableNumbers = new WeakReference(_enemyConfirmableNumbers);
-            _weakRef_PlayerConfirmableNumbers = new WeakReference(_playerConfirmableNumbers);
 
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _enemyConfirmableNumbers.OnChanged -= SetTextByEnemy;
+            _playerConfirmableNumbers.OnChanged -= SetTextByPlayer;
+
+            Utils.DestroyCTS(ref _activateCTS);
+            Utils.DestroyCTS(ref _deactivateCTS);
+
+            // Dispose-ить пока было решено в PersonCreator
+            // _enemyConfirmableNumbers.Dispose();
+            // _playerConfirmableNumbers.Dispose();
+
+            _panel = null;
+            _enemyLabel = null;
+            _playerLabel = null;
+            _enemyConfirmableNumbers = null;
+            _playerConfirmableNumbers = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -76,6 +95,8 @@ namespace GameFields.Persons.ConfirmableNumbersView
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -105,6 +126,8 @@ namespace GameFields.Persons.ConfirmableNumbersView
 
         private void SetText(ConfirmableNumbers confirmableNumbers, Label label, string leftPersonFeature, string selectedPersonFeature)
         {
+            CheckThis();
+
             StringBuilder stringBuilder = new StringBuilder();
 
             AppendList(stringBuilder, $"<color=#00A107>ОСТАЛОСЬ {leftPersonFeature}</color>", confirmableNumbers.FreeNumbers);
@@ -129,36 +152,6 @@ namespace GameFields.Persons.ConfirmableNumbersView
                 stringBuilder.Append(number.ToString());
                 isFirst = false;
             }
-        }
-
-        private void OnDestroy()
-        {
-            _enemyConfirmableNumbers.OnChanged -= SetTextByEnemy;
-            _playerConfirmableNumbers.OnChanged -= SetTextByPlayer;
-
-            Utils.DestroyCTS(ref _activateCTS);
-            Utils.DestroyCTS(ref _deactivateCTS);
-
-            _enemyConfirmableNumbers.Dispose();
-            _playerConfirmableNumbers.Dispose();
-
-            _enemyConfirmableNumbers = null;
-            _playerConfirmableNumbers = null;
-
-            UniTask.Delay(2000).ContinueWith(() =>
-            {
-                GC.Collect();
-
-                if (_weakRef_PlayerConfirmableNumbers.IsAlive)
-                    Debug.LogError("PlayerConfirmableNumbers всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("PlayerConfirmableNumbers успешно собран GC.");
-
-                if (_weakRef_EnemyConfirmableNumbers.IsAlive)
-                    Debug.LogError("EnemyConfirmableNumbers всё ещё жив! Кто-то держит ссылку.");
-                else
-                    Debug.Log("EnemyConfirmableNumbers успешно собран GC.");
-            }).Forget();
         }
 
         //private void OnDisable()

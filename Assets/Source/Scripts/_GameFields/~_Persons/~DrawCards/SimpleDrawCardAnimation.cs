@@ -3,14 +3,15 @@ using System.Threading;
 using Cards;
 using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
+using Tools;
 
 namespace GameFields.Persons.DrawCards
 {
-    public class SimpleDrawCardAnimation: IDrawCardAnimation
+    public class SimpleDrawCardAnimation : TowerAttackDisposableClass, IDrawCardAnimation
     {
-        private readonly ICardSeatable _hand;
+        private ICardSeatable _hand; // readonly
         private readonly float _delay;
-        private readonly IDrawnCardAdder _drawCardAdder;
+        private IDrawnCardAdder _drawCardAdder; // readonly
 
         private bool _isComplete;
 
@@ -23,10 +24,20 @@ namespace GameFields.Persons.DrawCards
             _isComplete = true;
         }
 
-        public bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _hand = null;
+            _drawCardAdder = null;
+
+            base.OnDispose();
+        }
+
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public void Play(IReadOnlyList<Card> cards, int indexAdd, CancellationToken token)
         {
+            CheckThis();
+
             Playing(cards, indexAdd, token).Forget();
         }
 

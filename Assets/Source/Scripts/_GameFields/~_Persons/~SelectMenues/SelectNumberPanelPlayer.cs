@@ -5,14 +5,11 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFields.Persons.ConfirmableNumbersView;
 using GameFields.Persons.Towers;
-using Servers;
 using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
-using Zenject;
 
 namespace GameFields.Persons.SelectMenues
 {
@@ -40,7 +37,7 @@ namespace GameFields.Persons.SelectMenues
 
         private bool _isCompleteNumbersHide;
 
-        public bool IsCompleteNumbersHide => _isCompleteNumbersHide;
+        public bool IsCompleteNumbersHide { get { CheckThis(); return _isCompleteNumbersHide; } }
 
         public void Init(IWorkable selectButton, ICardNumberKeeper cardNumberKeeper, int[] сardNumbers,
             SelectNumbersList selectedNumbers, ConfirmableNumbers confirmableNumbers,
@@ -55,8 +52,22 @@ namespace GameFields.Persons.SelectMenues
                 lastSelectedNumbersWatcher, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _rectTransform = null;
+            _selectNumbers = null;
+            _data = null;
+            CurrentSelectedNumbers = null;
+            _currentSelectNumberClickHandler = null;
+            _selectButton = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void ActivateNumbers(bool isConfirmableActivate)
         {
+            CheckThis();
+
             _currentSelectNumberClickHandler.Reset();
 
             foreach (SelectNumber selectNumber in _selectNumbers)
@@ -106,6 +117,7 @@ namespace GameFields.Persons.SelectMenues
         protected override void OnDeactivate()
         {
             _isCompleteNumbersHide = false;
+            _currentSelectNumberClickHandler.Dispose();
             _currentSelectNumberClickHandler = null;
 
             base.OnDeactivate();

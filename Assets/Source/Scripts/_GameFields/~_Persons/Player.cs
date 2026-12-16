@@ -1,51 +1,43 @@
 using GameFields.Persons.Discovers;
 using GameFields.Persons.Tables;
-using GameFields.Persons.Hands;
 using GameFields.Persons.Towers;
 using GameFields.Persons.DrawCards;
 using Zenject;
 using Tools;
 using GameFields.Signals;
 using GameFields.Persons.SelectMenues;
-using GameFields.InformationLabels;
 using GameFields.Persons.EffectHandlers;
 using GameFields.Persons.LookCardMenues;
 using GameFields.Persons.ConfirmableNumbersView;
-using System.Threading;
 using Servers;
-using UnityEngine;
-using Tools;
-using System.Reflection;
 
 namespace GameFields.Persons
 {
     public class Player : Person, IPlayerObject
     {
         //private readonly IActivatable _gameFieldObjectsActivator;
-        private readonly IHandBlockable _handBlockable;
-        private readonly ISelectMenuActivator _attackMenu;
+        // private readonly IHandBlockable _handBlockable;
+        // private readonly ISelectMenuActivator _attackMenu;
 
-        private readonly StartTurnDrawPlayerCreator _startTurnDrawPlayerCreator;
-        private readonly TurnProcessingCreator _turnProcessingCreator;
-        private readonly StartPlayerTurnViewCreator _startPlayerTurnViewCreator;
-        private readonly EndTurnProcessingCreator _endTurnProcessingCreator;
-        private readonly PlayerSkipTurnViewCreator _playerSkipTurnViewCreator;
+        private StartTurnDrawPlayerCreator _startTurnDrawPlayerCreator; // readonly
+        private TurnProcessingCreator _turnProcessingCreator; // readonly
+        private StartPlayerTurnViewCreator _startPlayerTurnViewCreator; // readonly
+        private EndTurnProcessingCreator _endTurnProcessingCreator; // readonly
+        private PlayerSkipTurnViewCreator _playerSkipTurnViewCreator; // readonly
 
-        private readonly InformationLabel _informationLabel;
+        // private readonly InformationLabel _informationLabel;
 
         private TurnProcessing _currentTurnProcessing;
 
-        private bool _isDisposed = false;
-
-        public Player(InteractionActivator interactionActivator, HandPlayer hand, CardPlayingZone cardPlayingZone, Tower tower,
+        public Player(InteractionActivator interactionActivator, /*HandPlayer hand,*/ CardPlayingZone cardPlayingZone, Tower tower,
             DiscoverPlayer discover, DrawCardRoot drawCardRoot, StartTurnDrawPlayerCreator startTurnDrawPlayerCreator, TurnProcessingCreator turnProcessingCreator,
             SignalBus bus, StartPlayerTurnViewCreator startPlayerTurnViewCreator, ISelectMenuActivator attackMenu, EndTurnProcessingCreator endTurnProcessingCreator,
             ISelectMenuActivator choiceMenu, ISelectMenuActivator choiceMenuImitation, PersonEffectsHandler personEffectsHandler,
-            InformationLabel informationLabel, LookCardMenuPlayer lookCardMenuPlayer, PlayerSkipTurnViewCreator playerSkipTurnViewCreator,
+            /*InformationLabel informationLabel,*/ LookCardMenuPlayer lookCardMenuPlayer, PlayerSkipTurnViewCreator playerSkipTurnViewCreator,
             INumbersStateWatcher numbersStateWatcher, LastSelectedNumbersWatcher lastSelectedNumbersWatcher,
             PersonEffectKeeper personEffectKeeper, /*CancellationToken fightToken,*/ TurnToken turnToken,
             FightProcessDBManager fightProcessDBManager) :
-            base(cardPlayingZone, drawCardRoot, tower, discover, bus, hand, attackMenu, interactionActivator,
+            base(cardPlayingZone, drawCardRoot, tower, discover, bus, attackMenu, interactionActivator,
                 choiceMenu, choiceMenuImitation, personEffectsHandler, lookCardMenuPlayer, numbersStateWatcher,
                 lastSelectedNumbersWatcher, personEffectKeeper, turnToken, fightProcessDBManager)
         {
@@ -54,69 +46,42 @@ namespace GameFields.Persons
             _endTurnProcessingCreator = endTurnProcessingCreator;
             _playerSkipTurnViewCreator = playerSkipTurnViewCreator;
             //_gameFieldObjectsActivator = gameFieldObjectsActivator;
-            _handBlockable = hand;
-            _attackMenu = attackMenu;
+            // _handBlockable = hand;
+            // _attackMenu = attackMenu;
             _turnProcessingCreator = turnProcessingCreator;
 
-            _informationLabel = informationLabel;
+            // _informationLabel = informationLabel;
 
             Bus.Subscribe<PushStepSignalPlayer>(StartAttack);
         }
-        public override void Dispose()
+
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-            Debug.Log($"Dispose: {GetType().Name}()");
-            base.Dispose();
-
             Bus.Unsubscribe<PushStepSignalPlayer>(StartAttack);
-            // Bus = null;
-        }
+            _startTurnDrawPlayerCreator.Dispose();
+            _turnProcessingCreator.Dispose();
+            _startPlayerTurnViewCreator.Dispose();
+            _endTurnProcessingCreator.Dispose();
+            _playerSkipTurnViewCreator.Dispose();
+                    
+            _startTurnDrawPlayerCreator = null;
+            _turnProcessingCreator = null;
+            _startPlayerTurnViewCreator = null;
+            _endTurnProcessingCreator = null;
+            _playerSkipTurnViewCreator = null;
+            _currentTurnProcessing = null;
 
-        ~Player()
-        {
-            Debug.Log($"Destructor: {GetType().Name}()");
+            base.OnDispose();
         }
 
         public override void StartAction(ICompletable completable)
         {
+            CheckThis();
+
             PushStep(new CardActionProcessingPlayer(InteractionActivator, completable, Token));
 
             _currentTurnProcessing.Completed();
         }
-
-        //public override void StartEffect(Effect effect, CardEffectConfig effectConfig)
-        //{
-        //    base.StartEffect(effect, effectConfig);
-
-        //    //PushStep(new CardEffectProcessingPlayer(InteractionActivator, effect));
-        //    StartAction(effect);
-
-        //    //PushStep(new CardActionProcessingPlayer(InteractionActivator, effect));
-
-        //    //_turnProcessing.Completed();
-        //}
-
-        //public override void ActivateSharpSnakeEffect(Action callback)
-        //{
-        //    ActivatingSharpSnakeEffect(callback).ToUniTask();
-        //}
-
-        //private IEnumerator ActivatingSharpSnakeEffect(Action callback)
-        //{
-        //    LabelActivateData labelActivateData = new LabelActivateData("Соперник смотрит ваши карты...");
-        //    InformationLabelActivateData informationLabelActivateData = new InformationLabelActivateData(labelActivateData, 10f);
-        //    _informationLabel.Activate(informationLabelActivateData);
-
-        //    yield return new WaitUntil(() => _informationLabel.IsComplete);
-
-        //    callback?.Invoke();
-        //}
 
         protected override void InitCommonSteps()
         {
@@ -137,13 +102,6 @@ namespace GameFields.Persons
             PushStep(_playerSkipTurnViewCreator.Create(Token));
         }
 
-        //protected override void OnStartStep()
-        //{
-        //    //_handBlockable.ForciblyBlock();
-        //    //GameFieldObjectsActivator.Activate();
-        //    //_attackMenu.Activate();
-        //}
-
         private void StartAttack(PushStepSignalPlayer signal)
         {
             //PushStep(new CardAttackProcessingPlayer(InteractionActivator, signal.Completable));
@@ -152,6 +110,5 @@ namespace GameFields.Persons
 
             //_turnProcessing.Completed();
         }
-
     }
 }

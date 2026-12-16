@@ -3,7 +3,6 @@ using System.Threading;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.EndTurnButtons
@@ -12,63 +11,49 @@ namespace GameFields.EndTurnButtons
     {
         [SerializeField] private ChangeSideAnimatorData _data;
         [SerializeField] private Button _button;
-        //[SerializeField] private CanvasGroup _canvasGroup;
 
         private ChangeSideAnimator _changeSideAnimator;
 
-        public bool EndTurnClicked => _changeSideAnimator.IsActiveSide;
+        public bool EndTurnClicked { get { CheckThis(); return _changeSideAnimator.IsActiveSide; } }
         public bool? IsActive { get; private set; } = null;
 
         public void Init(CancellationToken fightToken)
         {
-            _changeSideAnimator = new ChangeSideAnimator(_data, _button , fightToken);
+            StartInit();
+
+            _changeSideAnimator = new ChangeSideAnimator(_data, _button, fightToken);
 
             //Deactivate();
         }
 
-        //public void Activate()
-        //{
-        //    if (IsActive == true)
-        //        return;
+        protected override void OnBeforeDestroy()
+        {
+            _button.onClick.RemoveListener(OnClick);
+            _changeSideAnimator.Dispose();
 
-        //    IsActive = true;
+            _data = null;
+            _button = null;
+            _changeSideAnimator = null;
 
-        //    _button.interactable = true;
-        //    Debug.Log("Activate: " + _button.interactable);
-        //}
-
-        //public void Deactivate()
-        //{
-        //    if (IsActive == false)
-        //        return;
-
-        //    IsActive = false;
-
-        //    _button.interactable = false;
-        //    Debug.Log("Deactivate: " + _button.interactable);
-        //}
+            base.OnBeforeDestroy();
+        }
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
             IsActive = true;
 
             _changeSideAnimator.PlayUnlockButtonAnimation();
-
-            //StartCoroutine(WaitingTest());
         }
-
-        //private IEnumerator WaitingTest()
-        //{
-        //    yield return new WaitForSeconds(15f);
-
-        //    Deactivate();
-        //}
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -79,6 +64,8 @@ namespace GameFields.EndTurnButtons
 
         private void OnClick()
         {
+            CheckThis();
+
             Deactivate();
         }
 
@@ -109,12 +96,6 @@ namespace GameFields.EndTurnButtons
         {
             return AutomaticFillComponents.DefineComponent(this, ref _button, ComponentLocationTypes.InThisElseChildren);
         }
-
-        //[ContextMenu(nameof(DefineCanvasGroup))]
-        //private void DefineCanvasGroup()
-        //{
-        //    AutomaticFillComponents.DefineComponent(this, ref _canvasGroup, ComponentLocationTypes.InThis);
-        //}
         #endregion
     }
 }

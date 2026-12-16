@@ -7,7 +7,6 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.LookCardMenues
 {
@@ -18,8 +17,8 @@ namespace GameFields.Persons.LookCardMenues
         [SerializeField] private RectTransform _rectTransform;
 
         [SerializeField] private float _maxCardSizeScale = 3f; // Высчитываем вручную размер скейла. Берем в расчетах по максимуму
-                                                              // Если он слишком высок, берем это значение
-        [SerializeField] private float _maxIndentStone = 60f; 
+                                                               // Если он слишком высок, берем это значение
+        [SerializeField] private float _maxIndentStone = 60f;
         [SerializeField] private float _indentArrowX = 100f;
         [SerializeField] private float _extraIndentX = 10f;
         [SerializeField] private float _extraIndentY = 25f;
@@ -30,22 +29,23 @@ namespace GameFields.Persons.LookCardMenues
 
         private LookCardMenuSeat[] _seats;
         private Card[] _cards;
+        private ReadOnlyRectTransform _ROTransform;
+
+        private Vector2 _cardSize;
+        private float _betweenCardsIndent;
 
         private bool _isComplete;
 
         public bool? IsActive { get; private set; } = null;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
-        ReadOnlyRectTransform _ROTransform;
-
-        private Vector2 _cardSize;
-        private float _betweenCardsIndent;
-
-        public int MaxSeats => _maxSeats;
+        public int MaxSeats { get { CheckThis(); return _maxSeats; } }
 
         public void Init(BigCardRoot bigCardRoot, CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _ROTransform = new ReadOnlyRectTransform(_rectTransform);
 
             // Отступ от края по X до карты = половина max размера камня + width стрелки + доп indent для видимости непрямого смыкания
@@ -98,8 +98,24 @@ namespace GameFields.Persons.LookCardMenues
             _isComplete = true;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _ROTransform.Dispose();
+
+            _seatTemplate = null;
+            _seatContainer = null;
+            _rectTransform = null;
+            _seats = null;
+            _cards = null;
+            _ROTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(LookCardMenuSeatPanelActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -127,6 +143,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

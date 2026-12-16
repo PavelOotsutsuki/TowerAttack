@@ -9,7 +9,6 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.StartFights
 {
@@ -26,8 +25,19 @@ namespace GameFields.StartFights
             base.Init(gameFieldToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _discoverLabel = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void Activate(DiscoverActivateData data)
         {
+            CheckThis();
+
             if (Token.IsCancellationRequested)
                 return;
 
@@ -94,7 +104,7 @@ namespace GameFields.StartFights
         [ContextMenu(nameof(DefineDiscoverLabel))]
         private ComponentAttachInfo DefineDiscoverLabel()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _discoverLabel, ComponentLocationTypes.InChildren);
+            return AutomaticFillComponents.DefineComponent(this, ref _discoverLabel, ComponentLocationTypes.InChildren);
         }
 
         #endregion

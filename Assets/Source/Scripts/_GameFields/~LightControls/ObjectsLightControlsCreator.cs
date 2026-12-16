@@ -6,7 +6,7 @@ using Tools;
 
 namespace GameFields.LightControls
 {
-    public class ObjectsLightControlsCreator: TowerAttackMonoBehaviour, IAutomaticFillComponents
+    public class ObjectsLightControlsCreator : TowerAttackMonoBehaviour, IAutomaticFillComponents
     {
         [SerializeField] private LightPanel _lightPanel;
 
@@ -20,6 +20,8 @@ namespace GameFields.LightControls
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             _lightPanel.Init(fightToken);
@@ -30,8 +32,21 @@ namespace GameFields.LightControls
             _handTransferLightableObject.Init(fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _lightPanel = null;
+            _cardAttackZoneEnemyAI = null;
+            _cardPlayingZonePlayer = null;
+            _forgingLightableObject = null;
+            _handTransferLightableObject = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public CardDragAndDropLightController CreateCardDragAndDropLightController()
         {
+            CheckThis();
+
             LightController lightController = new LightController(_lightPanel, _dragAndDropDelayForActivate, _fightToken);
 
             return new CardDragAndDropLightController(lightController, _cardAttackZoneEnemyAI, _cardPlayingZonePlayer,

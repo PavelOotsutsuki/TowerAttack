@@ -1,8 +1,6 @@
 using Cards;
 using Tools;
 using UnityEngine;
-using Tools;
-using System.Collections;
 using Tools.Utils.Movements;
 using GameFields.Persons.Hands;
 using GameFields.Persons.DrawCards;
@@ -16,18 +14,18 @@ using Tools.Settings;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
-    public class CardDragAndDropImitationActions : IEnemyAIObject
+    public class CardDragAndDropImitationActions : TowerAttackDisposableClass, IEnemyAIObject
     {
-        private readonly ICardDragAndDropHandHandler _hand;
-        private readonly ICardDropPlace _cardDropPlaceImitation;
-        private readonly IAttackable _attackZone;
+        private ICardDragAndDropHandHandler _hand; // readonly
+        private ICardDropPlace _cardDropPlaceImitation; // readonly
+        private IAttackable _attackZone; // readonly
 
-        private readonly ICardSeatable _discardPile;
-        private readonly IDrawCardManager _drawCardManager;
-        private readonly ICardSeatable _handPlayer;
+        private ICardSeatable _discardPile; // readonly
+        private IDrawCardManager _drawCardManager; // readonly
+        private ICardSeatable _handPlayer; // readonly
 
-        private readonly HistoryRoot _historyRoot;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private HistoryRoot _historyRoot; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
         private Card _activeCard;
         private ReadOnlyRectTransform _readOnlyCardTransform;
@@ -55,8 +53,27 @@ namespace GameFields.Persons.EnemyProcessImitations
             _isMoving = false;
         }
 
+        protected override void OnDispose()
+        {
+            _hand = null;
+            _cardDropPlaceImitation = null;
+            _attackZone = null;
+            _discardPile = null;
+            _drawCardManager = null;
+            _handPlayer = null;
+            _historyRoot = null;
+            _fightProcessDBManager = null;
+            _activeCard = null;
+            _readOnlyCardTransform = null;
+            _cardMovement = null;
+
+            base.OnDispose();
+        }
+
         internal void SetCard(Card card)
         {
+            CheckThis();
+
             _activeCard = card;
             _readOnlyCardTransform = _activeCard.RORTransform;
             _cardMovement = _activeCard.CardMovement;
@@ -64,6 +81,8 @@ namespace GameFields.Persons.EnemyProcessImitations
 
         public void ViewCard(float duration, float yDirection)
         {
+            CheckThis();
+
             Vector3 position = _readOnlyCardTransform.GetLocalPosition();
             position.y += _readOnlyCardTransform.GetHeight() / 2 * yDirection;
 
@@ -72,6 +91,8 @@ namespace GameFields.Persons.EnemyProcessImitations
 
         public void MoveOnPlace(float duration)
         {
+            CheckThis();
+
             _isMoving = true;
 
             MoveOnPlace(_cardDropPlaceImitation.RORTransform.GetPosition(), duration);
@@ -79,10 +100,17 @@ namespace GameFields.Persons.EnemyProcessImitations
             _hand.OnCardDrag(_activeCard);
         }
 
-        public bool CanPlay() => _cardDropPlaceImitation.HasFreeSeat;
+        public bool CanPlay()
+        {
+            CheckThis();
+
+            return _cardDropPlaceImitation.HasFreeSeat;
+        }
 
         public async UniTask Play(CancellationToken token)
         {
+            CheckThis();
+
             await UniTask.WaitUntil(() => _isMoving == false, cancellationToken: token);
 
             _hand.OnCardPlay();
@@ -92,6 +120,8 @@ namespace GameFields.Persons.EnemyProcessImitations
 
         public void HandTransfer()
         {
+            CheckThis();
+
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, false, _activeCard.LogID, GameSettings.HandTransfer_DBLog, null);
             _hand.OnCardDrag(_activeCard);
             _hand.OnCardPlay();
@@ -105,6 +135,8 @@ namespace GameFields.Persons.EnemyProcessImitations
 
         public async UniTask Forging(CancellationToken token)
         {
+            CheckThis();
+
             _isForging = false;
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, false, _activeCard.LogID, "FORGING", null);
 

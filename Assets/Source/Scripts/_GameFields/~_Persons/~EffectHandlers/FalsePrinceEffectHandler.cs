@@ -7,10 +7,10 @@ using Tools;
 
 namespace GameFields.Persons.EffectHandlers
 {
-    public class FalsePrinceEffectHandler
+    public class FalsePrinceEffectHandler : TowerAttackDisposableClass
     {
-        private readonly ICopyCardCreator _towerCopyCardCreator;
-        private readonly ICardSeatable _deck;
+        private ICopyCardCreator _towerCopyCardCreator; // readonly
+        private ICardSeatable _deck; // readonly
         private readonly CancellationToken _fightToken;
 
         public FalsePrinceEffectHandler(ICopyCardCreator towerCopyCardCreator, ICardSeatable deck, CancellationToken fightToken)
@@ -20,8 +20,18 @@ namespace GameFields.Persons.EffectHandlers
             _fightToken = fightToken;
         }
 
+        protected override void OnDispose()
+        {
+            _towerCopyCardCreator = null;
+            _deck = null;
+            
+            base.OnDispose();
+        }
+
         public void Activate(CallbackHandler callbackHandler)
         {
+            CheckThis();
+
             Activating(callbackHandler, _fightToken).Forget();
         }
 

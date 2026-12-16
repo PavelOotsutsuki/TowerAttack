@@ -11,7 +11,6 @@ using Tools.Utils;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Screens;
 using UnityEngine;
-using Tools;
 using Zenject;
 
 namespace GameFields.Persons.Towers
@@ -40,7 +39,7 @@ namespace GameFields.Persons.Towers
         private float _screenFactor;
 
         public bool? IsShown { get; private set; } = null;
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         [Inject]
         public void Construct(CardCapabilityDescription cardCapabilityDescription)
@@ -50,6 +49,8 @@ namespace GameFields.Persons.Towers
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _isComplete = true;
 
             _fightToken = fightToken;
@@ -64,8 +65,24 @@ namespace GameFields.Persons.Towers
             IsShown = false;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _hiddingCTS);
+            Utils.DestroyCTS(ref _showingCTS);
+            _cardView.Dispose();
+
+            _cardView = null;
+            _rectTransform = null;
+            _fadablePanel = null;
+            _cardCapabilityDescription = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Show(TowerBigCardShowData data)
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -94,6 +111,8 @@ namespace GameFields.Persons.Towers
 
         public void Hide()
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 

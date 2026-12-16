@@ -1,9 +1,7 @@
-using System.Collections;
 using System.Collections.Generic;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Tables
 {
@@ -59,8 +57,17 @@ namespace GameFields.Persons.Tables
 
         public bool? IsActive { get; private set; } = null;
 
+        protected override void OnBeforeDestroy()
+        {
+            _canvasGroup = null;
+            
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThisIsAlive();
+
             if (IsActive == true)
                 return;
 
@@ -71,6 +78,8 @@ namespace GameFields.Persons.Tables
 
         public void Deactivate()
         {
+            CheckThisIsAlive();
+
             if (IsActive == false)
                 return;
 

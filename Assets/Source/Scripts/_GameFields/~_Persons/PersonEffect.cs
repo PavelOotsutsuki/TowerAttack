@@ -1,15 +1,13 @@
-using System;
 using Cards;
 using Cards.AiLogics;
 using Cards.Effects;
 using GameFields.Effects;
 using Servers;
-using UnityEngine;
 using Tools;
 
 namespace GameFields.Persons
 {
-    public class PersonEffect : IReadOnlyPersonEffect, IDisposable
+    public class PersonEffect : TowerAttackDisposableClass, IReadOnlyPersonEffect
     {
         private CardEffectConfigPair _cardEffectConfigPair; // readonly
         private Effect _effect; // readonly
@@ -17,9 +15,7 @@ namespace GameFields.Persons
         private FightProcessDBManager _fightProcessDBManager; // readonly
         private readonly bool _isPlayersEffect;
 
-        private string _testCardEffectType;
-
-        private bool _isDisposed = false;
+        // private string _testCardEffectType;
 
         public PersonEffect(Effect effect, EffectDuration effectDuration, CardEffectConfigPair cardEffectConfigPair,
             FightProcessDBManager fightProcessDBManager, bool isPlayersEffect)
@@ -31,19 +27,24 @@ namespace GameFields.Persons
 
             _effectDuration = effectDuration;
 
-            _testCardEffectType = _cardEffectConfigPair.CardEffectConfig.Type.ToString();
+            // _testCardEffectType = _cardEffectConfigPair.CardEffectConfig.Type.ToString();
         }
-        ~PersonEffect()
+
+        protected override void OnDispose()
         {
-            Debug.Log($"Desctructor: {GetType().Name} {_testCardEffectType}");
+            _effect = null;
+            _effectDuration = null;
+            _fightProcessDBManager = null;
+            _cardEffectConfigPair = null;
+
+            base.OnDispose();
         }
 
         public Card Card
         {
             get
             {
-                if (_isDisposed)
-                    throw new Exception($"Объект {GetType().Name} is Disposed!");
+                CheckThis();
 
                 return _cardEffectConfigPair.Card;
             }
@@ -52,8 +53,7 @@ namespace GameFields.Persons
         {
             get
             {
-                if (_isDisposed)
-                    throw new Exception($"Объект {GetType().Name} is Disposed!");
+                CheckThis();
 
                 return _cardEffectConfigPair.CardEffectConfig;
             }
@@ -62,8 +62,7 @@ namespace GameFields.Persons
         {
             get
             {
-                if (_isDisposed)
-                    throw new Exception($"Объект {GetType().Name} is Disposed!");
+                CheckThis();
 
                 return _effect;
             }
@@ -73,8 +72,7 @@ namespace GameFields.Persons
         {
             get
             {
-                if (_isDisposed)
-                    throw new Exception($"Объект {GetType().Name} is Disposed!");
+                CheckThis();
 
                 return Card.CardDataForAiLogic;
             }
@@ -82,8 +80,7 @@ namespace GameFields.Persons
 
         public void Discard()
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             _effectDuration.Discard();
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayersEffect, Card.LogID, "Forcibly Discard", GetType().Name);
@@ -93,8 +90,7 @@ namespace GameFields.Persons
 
         public void DecreaseCounter()
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayersEffect, Card.LogID, $"LEFT ({_effectDuration.Duration}) TURNS", GetType().Name);
             _effectDuration.Decrease();
@@ -102,8 +98,7 @@ namespace GameFields.Persons
 
         public bool TryDiscard()
         {
-            if (_isDisposed)
-                throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             if (_effectDuration.CanDiscard)
             {
@@ -113,23 +108,6 @@ namespace GameFields.Persons
 
             DecreaseCounter();
             return false;
-        }
-
-        public void Dispose()
-        {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-            Debug.Log($"Dispose: {GetType().Name}() {_testCardEffectType}");
-
-            _effect = null;
-            _effectDuration = null;
-            _fightProcessDBManager = null;
-            _cardEffectConfigPair = null;
         }
     }
 }

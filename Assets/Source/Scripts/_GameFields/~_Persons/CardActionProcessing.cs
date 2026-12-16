@@ -16,7 +16,14 @@ namespace GameFields.Persons
             _completable = completable;
         }
 
-        public override bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _completable = null;
+
+            base.OnDispose();
+        }
+
+        public override bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         protected override void OnStartStep()
         {
@@ -31,12 +38,7 @@ namespace GameFields.Persons
 
             _isComplete = true;
 
-            Dispose();
-        }
-
-        private void Dispose()
-        {
-            _completable = null;
+            // Dispose();
         }
     }
 }

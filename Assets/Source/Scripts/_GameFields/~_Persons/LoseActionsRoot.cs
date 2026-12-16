@@ -2,10 +2,10 @@ using Tools;
 
 namespace GameFields.Persons
 {
-    public class LoseActionsRoot
+    public class LoseActionsRoot : TowerAttackDisposableClass
     {
-        private readonly LoseActions _playerLoseActions;
-        private readonly LoseActions _enemyLoseActions;
+        private LoseActions _playerLoseActions; // readonly
+        private LoseActions _enemyLoseActions; // readonly
 
         public LoseActionsRoot(LoseActions playerLoseActions, LoseActions enemyLoseActions)
         {
@@ -13,8 +13,21 @@ namespace GameFields.Persons
             _enemyLoseActions = enemyLoseActions;
         }
 
+        protected override void OnDispose()
+        {
+            _playerLoseActions.Dispose();
+            _enemyLoseActions.Dispose();
+
+            _playerLoseActions = null;
+            _enemyLoseActions = null;
+
+            base.OnDispose();
+        }
+
         public void Capitulate(Person person, CancellationTokenData cancellationTokenData)
         {
+            CheckThis();
+
             switch (person)
             {
                 case EnemyAI:

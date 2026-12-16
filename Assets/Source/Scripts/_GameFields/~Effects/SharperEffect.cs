@@ -5,6 +5,7 @@ using GameFields.CardTransits;
 using GameFields.Persons;
 using GameFields.Persons.Discovers;
 using GameFields.Persons.DrawCards;
+using Tools.Utils;
 
 namespace GameFields.Effects
 {
@@ -76,7 +77,7 @@ namespace GameFields.Effects
 
             Card cardFromDeck = (Card)deckResult.Result;
 
-            using DiscoverResult handResult = new DiscoverResult();
+            DiscoverResult handResult = new DiscoverResult();
             _activePerson.DiscoverCards(handCards, DiscoverHandMessage, handResult);
 
             await UniTask.WaitUntil(() => handResult.Result != null, cancellationToken: Token);
@@ -94,6 +95,8 @@ namespace GameFields.Effects
             _transitManager.TransitCard(cardFromHand, handFrom, TransitToType.Deck, () => isTransit = true, index: indexDeck);
 
             await UniTask.WaitUntil(() => isDraw && isTransit, cancellationToken: Token);
+
+            Utils.WaitUntilDispose(handResult, handResult, Token).Forget();
         }
     }
 }

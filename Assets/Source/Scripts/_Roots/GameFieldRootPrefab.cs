@@ -56,12 +56,12 @@ namespace Roots
         {
             await UniTask.Delay(500, cancellationToken: token);
 
-            if (_currentGameFieldRoot.IsInit == false)
+            if (_currentGameFieldRoot.IsInitComplete == false)
             {
                 LoadSession loadSession = new LoadSession();
                 _loadRoot.AddSession(loadSession);
 
-                await UniTask.WaitUntil(() => _currentGameFieldRoot.IsInit, cancellationToken: token);
+                await UniTask.WaitUntil(() => _currentGameFieldRoot.IsInitComplete, cancellationToken: token);
                 loadSession.Complete();
             }
 

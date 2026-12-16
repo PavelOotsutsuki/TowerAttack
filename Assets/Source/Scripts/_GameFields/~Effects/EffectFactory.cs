@@ -35,8 +35,6 @@ namespace GameFields.Effects
         private readonly CancellationToken _fightToken;
         private FightProcessDBManager _fightProcessDBManager; // readonly
 
-        private bool _isDisposed = false;
-
         public EffectFactory(IPersonsState personsState, CardLocationViewRoot viewRoot, InformationLabel informationLabel,
             CardTransitManager cardTransitManager, VariantCardCreator variantCardCreator, BrothersEffectHandlerRoot brothersEffectHandler,
             SignalBus bus, PersonEffectsHandlerRoot personEffectsHandlerRoot, DiscardManager discardManager, LoseActionsRoot loseActionsRoot,

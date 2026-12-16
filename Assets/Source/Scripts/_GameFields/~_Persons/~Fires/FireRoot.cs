@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using Cards;
 using GameFields.CardTransits;
+using Tools;
 using Tools.Utils;
 
 namespace GameFields.Persons.Fires
 {
-    public class FireRoot: ICardView, ICardTakable
+    public class FireRoot : TowerAttackDisposableClass, ICardView, ICardTakable
     {
-        private readonly FirePool _playerFirePool;
-        private readonly FirePool _enemyFirePool;
+        private FirePool _playerFirePool; // readonly
+        private FirePool _enemyFirePool; // readonly
 
         public FireRoot(FirePoolPlayer playerFirePool, FirePoolEnemy enemyFirePool)
         {
@@ -18,11 +19,24 @@ namespace GameFields.Persons.Fires
             _enemyFirePool = enemyFirePool;
         }
 
-        public int Count => _playerFirePool.Count + _enemyFirePool.Count;
+        protected override void OnDispose()
+        {
+            _playerFirePool.Dispose();
+            _enemyFirePool.Dispose();
+
+            _playerFirePool = null;
+            _enemyFirePool = null;
+
+            base.OnDispose();
+        }
+
+        public int Count { get { CheckThis(); return _playerFirePool.Count + _enemyFirePool.Count; } }
         public IEnumerable<Card> AllCards
         {
             get
             {
+                CheckThis();
+
                 List<Card> allCards = new List<Card>();
 
                 allCards.AddRange(_playerFirePool.FireList);
@@ -40,6 +54,8 @@ namespace GameFields.Persons.Fires
 
         public bool TryTakeAwayCard(Card card)
         {
+            CheckThis();
+
             if (AllCards.Contains(card) == false)
                 return false;
 
@@ -54,6 +70,8 @@ namespace GameFields.Persons.Fires
 
         public bool IsHasCards(int count, IEnumerable<int> exceptions = null)
         {
+            CheckThis();
+
             exceptions ??= new List<int>();
 
             int thisCount = AllCards.Where(c => exceptions.Contains(c.ViewData.Number) == false).Count();
@@ -63,6 +81,8 @@ namespace GameFields.Persons.Fires
 
         public int IndexOf(Card card)
         {
+            CheckThis();
+
             if (_playerFirePool.FireList.Contains(card))
                 return _playerFirePool.IndexOf(card);
 
@@ -71,11 +91,15 @@ namespace GameFields.Persons.Fires
 
         public bool Contains(int number)
         {
+            CheckThis();
+
             return AllCards.Select(c => c.ViewData.Number).Contains(number);
         }
 
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions)
         {
+            CheckThis();
+
             List<int> existingIndices = new List<int>();
             List<Card> result = new List<Card>();
 

@@ -1,14 +1,15 @@
 using System.Linq;
 using GameFields.Persons.SelectMenues;
 using GameFields.Persons.Towers;
+using Tools;
 using Tools.Settings;
 
 namespace GameFields.Persons.EffectHandlers
 {
-    public class FallenGuardianEffectHandler
+    public class FallenGuardianEffectHandler : TowerAttackDisposableClass
     {
-        private readonly SelectNumbersList _choicedNumbersPerson;
-        private readonly ICardNumberKeeper _cardNumberKeeper;
+        private SelectNumbersList _choicedNumbersPerson; // readonly
+        private ICardNumberKeeper _cardNumberKeeper; // readonly
 
         public FallenGuardianEffectHandler(SelectNumbersList choicedNumbersPerson, ICardNumberKeeper cardNumberKeeper)
         {
@@ -16,8 +17,18 @@ namespace GameFields.Persons.EffectHandlers
             _cardNumberKeeper = cardNumberKeeper;
         }
 
+        protected override void OnDispose()
+        {
+            _choicedNumbersPerson = null;
+            _cardNumberKeeper = null;
+
+            base.OnDispose();
+        }
+
         public void Activate() // Такой тупой алгоритм чтобы читеры не догадались
         {
+            CheckThis();
+
             bool? isOdd = null;
 
             int minNumber = GameSettings.DefaultCardNumbers.Min();

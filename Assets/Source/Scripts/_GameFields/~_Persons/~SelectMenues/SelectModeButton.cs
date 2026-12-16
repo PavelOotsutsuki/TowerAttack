@@ -4,7 +4,6 @@ using Tools.UI;
 using Tools.UI.UIHelpers;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
@@ -25,6 +24,15 @@ namespace GameFields.Persons.SelectMenues
             _UIHelper.Init(UIHelperDescription, GetHelperText, gameFieldToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _UIHelper = null;
+            _selectNumberActivator = null;
+            _UIHelperDescription = null;
+
+            base.OnBeforeDestroy();
+        }
+
         protected override void OnEnterClick()
         {
             base.OnEnterClick();
@@ -43,6 +51,8 @@ namespace GameFields.Persons.SelectMenues
 
         private string GetHelperText()
         {
+            CheckThis();
+
             if (IsClicked)
                 return "Показать выбранные";
 

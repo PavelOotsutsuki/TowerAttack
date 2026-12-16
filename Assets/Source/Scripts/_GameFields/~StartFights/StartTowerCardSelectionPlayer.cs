@@ -6,7 +6,6 @@ using GameFields.Decks;
 using GameFields.Persons.Discovers;
 using GameFields.Seats;
 using UnityEngine;
-using Tools;
 using GameFields.Persons.Hands;
 using GameFields.Persons.Towers;
 using Cards.Views;
@@ -15,22 +14,21 @@ using System.Threading;
 using System;
 using Servers;
 using GameFields.Persons;
+using Tools.Utils;
 
 namespace GameFields.StartFights
 {
     public class StartTowerCardSelectionPlayer : StartTowerCardSelection, IPlayerObject
     {
-        private readonly Deck _deck; // readonly
-        private readonly ICardSeatable _hand; // readonly
-        private readonly Discover _discover; // readonly
-        private readonly FightProcessDBManager _fightProcessDBManager; // readonly
+        private Deck _deck; // readonly
+        private ICardSeatable _hand; // readonly
+        private Discover _discover; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
-        private readonly StartTowerCardSelectionPlayerData _data; // readonly
-        private readonly InvertCardAnimation _invertCardAnimation; // readonly
+        private StartTowerCardSelectionPlayerData _data; // readonly
+        private InvertCardAnimation _invertCardAnimation; // readonly
 
-        private readonly Seat[] _seats; // readonly
-
-        // private bool _isDisposed = false;
+        private Seat[] _seats; // readonly
 
         public StartTowerCardSelectionPlayer(Deck deck, HandPlayer hand, TowerPlayer tower, Seat[] seats, Discover discover, StartTowerCardSelectionPlayerData data,
             FightProcessDBManager fightProcessDBManager) : base(tower)
@@ -48,34 +46,24 @@ namespace GameFields.StartFights
             InitSeats();
         }
 
-        // public override void Dispose()
-        // {
-        //     if (_isDisposed)
-        //     {
-        //         Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-        //         return;
-        //     }
+        protected override void OnDispose()
+        {
+            _invertCardAnimation.Dispose();
 
-        //     _isDisposed = true;
-        //     Debug.Log($"Dispose: {GetType().Name}");
+            _deck = null;
+            _hand = null;
+            _discover = null;
+            _fightProcessDBManager = null;
+            _data = null;
+            _invertCardAnimation = null;
+            _seats = null;
 
-        //     base.Dispose();
-
-        //     // _invertCardAnimation.Dispose();
-
-        //     _deck = null;
-        //     _hand = null;
-        //     _discover = null;
-        //     _fightProcessDBManager = null;
-        //     _data = null;
-        //     _invertCardAnimation = null;
-        //     _seats = null;
-        // }
+            base.OnDispose();
+        }
 
         public override void StartProcess(CancellationToken token)
         {
-            // if (_isDisposed)
-            //     throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             StartPlayerProcess(token).Forget();
         }
@@ -145,6 +133,8 @@ namespace GameFields.StartFights
                 {
                     throw new Exception("Что-то не так, работяги");
                 }
+
+                Utils.WaitUntilDispose(discoverResult, discoverResult, token).Forget();
             }
             catch (Exception ex)
             {

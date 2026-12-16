@@ -2,17 +2,24 @@ using System.Threading;
 
 namespace GameFields.Persons
 {
-    internal class StartPlayerTurnView: PersonStep
+    internal class StartPlayerTurnView : PersonStep
     {
-        private readonly StartPlayerTurnLabel _label;
+        private StartPlayerTurnLabel _label; // readonly
 
         public StartPlayerTurnView(InteractionActivator interactionActivator, StartPlayerTurnLabel label, CancellationToken turnToken)
-            :base(interactionActivator, turnToken)
+            : base(interactionActivator, turnToken)
         {
             _label = label;
         }
 
-        public override bool IsComplete => _label.IsComplete;
+        protected override void OnDispose()
+        {
+            _label = null;
+
+            base.OnDispose();
+        }
+
+        public override bool IsComplete { get { CheckThis(); return _label.IsComplete; } }
 
         protected override void OnStartStep()
         {

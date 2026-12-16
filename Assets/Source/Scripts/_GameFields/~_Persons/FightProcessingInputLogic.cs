@@ -1,9 +1,9 @@
-using GameFields.InputSettings;
+using Tools;
 using Tools.InputSettings;
 
 namespace GameFields.Persons
 {
-    public abstract class FightProcessingInputLogic : IInputLogic
+    public abstract class FightProcessingInputLogic : TowerAttackDisposableClass, IInputLogic
     {
         public FightProcessingInputLogic()
         { }

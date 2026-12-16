@@ -2,19 +2,28 @@ using Tools;
 
 namespace GameFields.Persons.Tables
 {
-    public class TableActivator : IWorkable
+    public class TableActivator : TowerAttackDisposableClass, IWorkable
     {
-        private readonly ITableActivator _tableActivator;
+        private ITableActivator _tableActivator; // readonly
 
         public TableActivator(ITableActivator tableActivator)
         {
             _tableActivator = tableActivator;
         }
 
+        protected override void OnDispose()
+        {
+            _tableActivator = null;
+            
+            base.OnDispose();
+        }
+
         public bool? IsActive { get; private set; } = null;
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -25,6 +34,8 @@ namespace GameFields.Persons.Tables
 
         public void Deactivate()
         {
+             CheckThis();
+
             if (IsActive == false)
                 return;
 

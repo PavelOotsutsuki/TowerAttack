@@ -5,7 +5,6 @@ using Tools.UI;
 using Tools.UI.UIHelpers;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields
 {
@@ -25,8 +24,18 @@ namespace GameFields
             BaseDeactivate();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _UIHelper = null;
+            _menu = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -35,6 +44,8 @@ namespace GameFields
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

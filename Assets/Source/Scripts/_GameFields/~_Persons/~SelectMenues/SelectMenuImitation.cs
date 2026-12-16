@@ -7,7 +7,6 @@ using GameFields.Persons.ConfirmableNumbersView;
 using GameFields.Persons.Towers;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
@@ -28,8 +27,18 @@ namespace GameFields.Persons.SelectMenues
             base.Init(selectResultHandler, _selectNumberPanelImitation, selectMenuLabelTextLogic, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _selectNumberPanelImitation = null;
+            _data = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void Activate(SelectMenuActivateData activateData)
         {
+            CheckThis();
+
             base.Activate(activateData);
 
             WaitingUntilDeactivate(CurrentCTS.Token).Forget();

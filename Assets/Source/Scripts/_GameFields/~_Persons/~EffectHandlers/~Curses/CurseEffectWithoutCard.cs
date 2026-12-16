@@ -1,11 +1,12 @@
 using Servers;
+using Tools;
 
 namespace GameFields.Persons.EffectHandlers.Curses
 {
-    public class CurseEffectWithoutCard
+    public class CurseEffectWithoutCard : TowerAttackDisposableClass
     {
-        private readonly FightProcessDBManager _fightProcessDBManager;
-        private readonly bool _isPlayersEffect; 
+        private FightProcessDBManager _fightProcessDBManager; // readonly
+        private readonly bool _isPlayersEffect;
 
         private int _countTurns;
 
@@ -16,10 +17,19 @@ namespace GameFields.Persons.EffectHandlers.Curses
             _isPlayersEffect = isPlayersEffect;
         }
 
-        public bool CanBeDestroy => _countTurns <= 0;
+        protected override void OnDispose()
+        {
+            _fightProcessDBManager = null;
+            
+            base.OnDispose();
+        }
+
+        public bool CanBeDestroy { get { CheckThis(); return _countTurns <= 0; } }
 
         public void NextTurn()
         {
+            CheckThis();
+
             _countTurns--;
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayersEffect, null, $"LEFT ({_countTurns}) TURNS", GetType().Name);
         }

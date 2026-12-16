@@ -3,24 +3,21 @@ using GameFields.InputSettings;
 using GameFields.Persons;
 using GameFields.Persons.DrawCards;
 using GameFields.Persons.EnemyProcessImitations;
-using GameFields.Persons.Hands;
-using Tools;
-using UnityEngine;
 using Tools;
 
 namespace GameFields
 {
-    public class InteractionActivator
+    public class InteractionActivator : TowerAttackDisposableClass
     {
-        private readonly ICardDragAndDropBlockable _dragAndDropBlockable;
-        private readonly IWorkable _tower;
-        private readonly IWorkable _table;
-        private readonly IWorkable _endTurnButton;
-        private readonly IBlockable _cardDragAndDropLightController;
-        private readonly IWorkable _forgingZone;
-        private readonly IWorkable _handTransferZone;
+        private ICardDragAndDropBlockable _dragAndDropBlockable; // readonly
+        private IWorkable _tower; // readonly
+        private IWorkable _table; // readonly
+        private IWorkable _endTurnButton; // readonly
+        private IBlockable _cardDragAndDropLightController; // readonly
+        private IWorkable _forgingZone; // readonly
+        private IWorkable _handTransferZone; // readonly
 
-        private readonly GameFieldInputRoot _inputRoot;
+        private GameFieldInputRoot _inputRoot; // readonly
 
         public InteractionActivator(ICardDragAndDropBlockable dragAndDropBlockable, IWorkable towerEnemy, IWorkable tablePlayer,
             IWorkable endTurnButton, IBlockable cardDragAndDropLightController, IWorkable forgingZone,
@@ -37,8 +34,23 @@ namespace GameFields
             _inputRoot = inputRoot;
         }
 
+        protected override void OnDispose()
+        {
+            _dragAndDropBlockable = null;
+            _tower = null;
+            _table = null;
+            _endTurnButton = null;
+            _cardDragAndDropLightController = null;
+            _forgingZone = null;
+            _handTransferZone = null;
+            _inputRoot = null;
+
+            base.OnDispose();
+        }
+
         internal void SetObjectsStates(PersonStep personStep)
         {
+            CheckThis();
             //Debug.Log(personStep.ToString());
 
             switch (personStep)

@@ -32,7 +32,7 @@ namespace Tools.Utils.Orthographyes
                 rule.Value.Dispose();
             }
 
-            _rules.Clear();
+            // _rules.Clear();
             _rules = null;
         }
 

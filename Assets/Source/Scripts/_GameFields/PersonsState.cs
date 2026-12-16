@@ -1,11 +1,9 @@
-using System;
 using GameFields.Persons;
-using UnityEngine;
 using Tools;
 
 namespace GameFields
 {
-    public class PersonsState : IPersonsState, IDisposable
+    public class PersonsState : TowerAttackDisposableClass, IPersonsState
     {
         private Player _player;
         private EnemyAI _enemyAI;
@@ -36,16 +34,8 @@ namespace GameFields
         public Person Active { get; private set; }
         public Person Deactive { get; private set; }
 
-        private bool _isDisposed = false;
-        public void Dispose()
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
             _player.Dispose();
             _enemyAI.Dispose();
 
@@ -53,11 +43,14 @@ namespace GameFields
             _enemyAI = null;
             Active = null;
             Deactive = null;
-            Debug.Log($"Dispose: {GetType().Name}");
+
+            base.OnDispose();
         }
 
         public void Switch()
         {
+            CheckThis();
+
             Person temp = Active;
             Active = Deactive;
             Deactive = temp;

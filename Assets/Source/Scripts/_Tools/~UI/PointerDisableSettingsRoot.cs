@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace Tools.UI
 {
     public class PointerDisableSettingsRoot : TowerAttackDisposableClass
@@ -5,6 +7,12 @@ namespace Tools.UI
         private PointerDisableSettings _onPointerExit; // readonly
 
         public PointerDisableSettingsRoot()
+        {
+            _onPointerExit = new PointerDisableSettings();
+        }
+
+        //TEST!!!
+        public PointerDisableSettingsRoot(GameObject owner) : base(owner)
         {
             _onPointerExit = new PointerDisableSettings();
         }

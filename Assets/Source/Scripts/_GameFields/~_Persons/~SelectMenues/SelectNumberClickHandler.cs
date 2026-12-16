@@ -2,10 +2,10 @@ using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
-    public abstract class SelectNumberClickHandler
+    public abstract class SelectNumberClickHandler : TowerAttackDisposableClass
     {
         protected readonly int NeedForActivate;
-        private readonly IWorkable _selectButton;
+        private IWorkable _selectButton; // readonly
 
         private int _activateCounter;
 
@@ -15,6 +15,13 @@ namespace GameFields.Persons.SelectMenues
             _selectButton = selectButton;
 
             ActivateCounter = 0;
+        }
+
+        protected override void OnDispose()
+        {
+            _selectButton = null;
+
+            base.OnDispose();
         }
 
         protected int ActivateCounter
@@ -44,6 +51,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void Reset()
         {
+            CheckThis();
+
             ActivateCounter = 0;
         }
     }

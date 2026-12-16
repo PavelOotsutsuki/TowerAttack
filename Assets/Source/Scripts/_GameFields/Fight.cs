@@ -8,12 +8,11 @@ using Tools;
 using System.Threading;
 using System.Reflection;
 using UnityEngine;
-using Tools;
 using Servers;
 
 namespace GameFields
 {
-    internal class Fight : IFightStep, IDisposable//, IWinnerSetter
+    internal class Fight : TowerAttackDisposableClass, IFightStep//, IWinnerSetter
     {
         private const int MaxTurns = 100;
         private const float DelayBeforeStartTurn = 3f;
@@ -55,48 +54,36 @@ namespace GameFields
             _fightDrawResultManager = fightDrawResultManager;
         }
 
-        private bool _isDisposed = false;
-        public void Dispose()
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-
             _bus.Unsubscribe<PersonWinSignal>(SetWinner);
+            _turnToken.Dispose();
+            _fightDrawResultManager.Dispose();
 
-            Debug.Log($"Dispose: {GetType().Name}");
             _turnNumber = 0; // Ебать как обязательно, может юзаться без создания объекта Fight!     
 
-            _fightResult = null; // Не обязательно
-            _personsState = null; // Не обязательно
-            _bus = null; // Не обязательно
-            _soundRootActivatable = null; // Не обязательно
-            _fightButtonsActivator = null; // Не обязательно
-            _turnToken = null; // Не обязательно
-            _dBRoot = null; // Не обязательно
-            _fightProcessDBManager = null; // Не обязательно
-            _fightDrawResultManager = null; // Не обязательно
+            _fightResult = null;
+            _personsState = null;
+            _bus = null;
+            _soundRootActivatable = null;
+            _fightButtonsActivator = null;
+            _turnToken = null;
+            _dBRoot = null;
+            _fightProcessDBManager = null;
+            _fightDrawResultManager = null;
+
+            base.OnDispose();
         }
 
-        ~Fight()
-        {
-            // _bus.Unsubscribe<PersonWinSignal>(SetWinner);
-
-            Debug.Log($"Destructor: {GetType().Name}");
-        }
-
-        public static int TurnNumber => _turnNumber;
+        public static int TurnNumber => _turnNumber; // статика, поэтому без проверок
         public bool IsComplete { get; private set; }
 
-        private ITurnStep ActivePerson => _personsState.Active;
-        private bool TurnsIsOut => _turnNumber >= MaxTurns;
+        private ITurnStep ActivePerson { get { CheckThis(); return _personsState.Active; } }
+        private bool TurnsIsOut { get { CheckThis(); return _turnNumber >= MaxTurns; } }
 
         public void StartStep()
         {
+            CheckThis();
             //GC.Collect();
             _turnNumber++;
 
@@ -137,7 +124,7 @@ namespace GameFields
                     _turnToken.CreateNewTurnToken();
                     ActivePerson.StartStep();
 
-                    await UniTask.WaitUntil(() => ActivePerson.IsComplete, cancellationToken: token);
+                    await UniTask.WaitUntil(() => ActivePerson.IsComplete || IsComplete == true, cancellationToken: token);
 
                     NextTurn();
                 }
@@ -148,13 +135,16 @@ namespace GameFields
             }
             finally
             {
-                _turnToken.Dispose();
+                Dispose();
+                // _turnToken.Dispose();
+                // _fightDrawResultManager.Dispose();
             }
         }
 
         private void NextTurn()
         {
             //_seatPool.Collect();
+            CheckThis();
 
             ActivePerson.FinishTurn();
             _turnNumber++;

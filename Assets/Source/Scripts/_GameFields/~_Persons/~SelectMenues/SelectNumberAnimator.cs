@@ -5,7 +5,6 @@ using Tools;
 using Tools.CommonAnimations;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
@@ -20,11 +19,13 @@ namespace GameFields.Persons.SelectMenues
         private SelectNumberAnimation[] _allAnimations;
         private SelectNumberAnimation _currentAnimation;
 
-        public float AnimationDuration => _currentAnimation.Duration;
+        public float AnimationDuration { get { CheckThis(); return _currentAnimation.Duration; } }
         public bool? IsActive { get; private set; } = null;
 
         public void Init()
         {
+            StartInit();
+
             _selectNumberAnimations = new Dictionary<NumberAnimationType, SelectNumberAnimation>
             {
                 {NumberAnimationType.Success, _successAnimation },
@@ -47,8 +48,23 @@ namespace GameFields.Persons.SelectMenues
             }
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _successAnimation = null;
+            _errorAnimation = null;
+            _acceptSelectNumberAnimation = null;
+            _curseSelectNumberAnimation = null;
+            _selectNumberAnimations = null;
+            _allAnimations = null;
+            _currentAnimation = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(SelectNumberAnimatorActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -74,6 +90,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 
@@ -87,6 +105,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void PlayAnimation(NumberAnimationType numberAnimationType, CancellationToken token)
         {
+            CheckThis();
+
             SetCurrentAnimation(numberAnimationType);
 
             _currentAnimation.Play(token);

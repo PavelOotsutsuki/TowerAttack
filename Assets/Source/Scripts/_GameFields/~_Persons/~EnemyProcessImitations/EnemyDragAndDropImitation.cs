@@ -1,6 +1,4 @@
-using System.Collections;
 using UnityEngine;
-using Tools;
 using Cysharp.Threading.Tasks;
 using GameFields.Persons.Hands;
 using Cards;
@@ -8,9 +6,7 @@ using System;
 using Random = UnityEngine.Random;
 using System.Collections.Generic;
 using Tools.Utils;
-using GameFields.Persons;
 using GameFields.Persons.EffectHandlers;
-using GameFields.InputSettings;
 using Cards.Views;
 using Tools.InputSettings;
 using System.Linq;
@@ -18,20 +14,20 @@ using System.Threading;
 
 namespace GameFields.Persons.EnemyProcessImitations
 {
-    internal class EnemyDragAndDropImitation: PersonStep, IInputLogicObject
+    internal class EnemyDragAndDropImitation : PersonStep, IInputLogicObject
     {
         private const int CountLogics = 1;
         //private const float SelectYDirection = 1;
         //private const float UnselectYDirection = -1;
 
-        private readonly Hand _hand;
-        private readonly CardDragAndDropImitationActions _cardImitationActions;
-        private readonly EnemyDragAndDropImitationData _data;
-        private readonly SkipTurnChecker _skipTurnChecker;
-        private readonly IDrawnCardWatcher _drawnCardWatcher;
-        private readonly GnomeEffectHandler _gnomeEffectHandler;
-        private readonly IAIThinkLogic _mainAIThinkLogic; 
-        private readonly IAIThinkLogic _extraAIThinkLogic;
+        private Hand _hand; // readonly
+        private CardDragAndDropImitationActions _cardImitationActions; // readonly
+        private EnemyDragAndDropImitationData _data; // readonly
+        private SkipTurnChecker _skipTurnChecker; // readonly
+        private IDrawnCardWatcher _drawnCardWatcher; // readonly
+        private GnomeEffectHandler _gnomeEffectHandler; // readonly
+        private IAIThinkLogic _mainAIThinkLogic; // readonly
+        // private readonly IAIThinkLogic _extraAIThinkLogic; // readonly
 
         private bool _isComplete;
 
@@ -47,12 +43,25 @@ namespace GameFields.Persons.EnemyProcessImitations
             _drawnCardWatcher = drawnCardWatcher;
             _gnomeEffectHandler = gnomeEffectHandler;
             _mainAIThinkLogic = mainAIThinkLogic;
-            _extraAIThinkLogic = new EasyAIThinkLogic();
+            // _extraAIThinkLogic = new EasyAIThinkLogic();
         }
 
-        public int CountDrawCards => _data.CountDrawCards;
-        public float DrawCardsDelay => _data.DrawCardsDelay;
-        public override bool IsComplete => _isComplete;
+        protected override void OnDispose()
+        {
+            _hand = null;
+            _cardImitationActions = null;
+            _data = null;
+            _skipTurnChecker = null;
+            _drawnCardWatcher = null;
+            _gnomeEffectHandler = null;
+            _mainAIThinkLogic = null;
+
+            base.OnDispose();
+        }
+
+        public int CountDrawCards { get { CheckThis(); return _data.CountDrawCards; } }
+        public float DrawCardsDelay { get { CheckThis(); return _data.DrawCardsDelay; } }
+        public override bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         private async UniTask Skipping()
         {
@@ -322,6 +331,7 @@ namespace GameFields.Persons.EnemyProcessImitations
             await UniTask.WaitForSeconds(_data.EndTurnDelay, cancellationToken: Token);
             //yield return new WaitForSeconds(5f);
 
+            dragAndDropBehaviour.Dispose();
             _isComplete = true;
         }
 

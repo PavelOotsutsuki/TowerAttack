@@ -1,11 +1,12 @@
 using System.Threading;
+using Tools;
 
 namespace GameFields.Persons.DrawCards
 {
-    public class StartTurnDrawPlayerCreator
+    public class StartTurnDrawPlayerCreator : TowerAttackDisposableClass
     {
-        private readonly InteractionActivator _gameFieldObjectsActivator;
-        private readonly DrawCardRoot _drawCardRoot;
+        private InteractionActivator _gameFieldObjectsActivator; // readonly
+        private DrawCardRoot _drawCardRoot; // readonly
         private readonly int _countDrawCards;
 
         public StartTurnDrawPlayerCreator(InteractionActivator gameFieldObjectsActivator, DrawCardRoot drawCardRoot, int countDrawCards)
@@ -15,6 +16,19 @@ namespace GameFields.Persons.DrawCards
             _countDrawCards = countDrawCards;
         }
 
-        internal StartTurnDrawPlayer Create(CancellationToken turnToken) => new StartTurnDrawPlayer(_gameFieldObjectsActivator, _drawCardRoot, _countDrawCards, turnToken);
+        protected override void OnDispose()
+        {
+            _gameFieldObjectsActivator = null;
+            _drawCardRoot = null;
+
+            base.OnDispose();
+        }
+
+        internal StartTurnDrawPlayer Create(CancellationToken turnToken)
+        {
+            CheckThis();
+
+            return new StartTurnDrawPlayer(_gameFieldObjectsActivator, _drawCardRoot, _countDrawCards, turnToken);
+        }
     }
 }

@@ -1,9 +1,11 @@
+using Tools;
+
 namespace GameFields.Persons.DrawCards
 {
-    public class DrawCardAnimationManager : IDrawCardAnimationWatcher, IFireDrawCardAnimationSetter
+    public class DrawCardAnimationManager : TowerAttackDisposableClass, IDrawCardAnimationWatcher, IFireDrawCardAnimationSetter
     {
-        private readonly SimpleDrawCardAnimation _simpleDrawCardAnimation;
-        private readonly FireDrawCardAnimation _fireDrawCardAnimation;
+        private SimpleDrawCardAnimation _simpleDrawCardAnimation; // readonly
+        private FireDrawCardAnimation _fireDrawCardAnimation; // readonly
 
         private IDrawCardAnimation _currentAnimation;
 
@@ -15,15 +17,31 @@ namespace GameFields.Persons.DrawCards
             SetSimpleMode();
         }
 
-        public IDrawCardAnimation CurrentAnimation => _currentAnimation;
+        protected override void OnDispose()
+        {
+            _simpleDrawCardAnimation.Dispose();
+            _fireDrawCardAnimation.Dispose();
+
+            _simpleDrawCardAnimation = null;
+            _fireDrawCardAnimation = null;
+            _currentAnimation = null;
+
+            base.OnDispose();
+        }
+
+        public IDrawCardAnimation CurrentAnimation { get { CheckThis(); return _currentAnimation; } }
 
         public void SetFireMode()
         {
+            CheckThis();
+
             _currentAnimation = _fireDrawCardAnimation;
         }
 
         public void SetSimpleMode()
         {
+            CheckThis();
+
             _currentAnimation = _simpleDrawCardAnimation;
         }
     }

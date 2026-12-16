@@ -19,7 +19,7 @@ namespace Tools.UI.Extendeds
 
             base.OnDestroy();
 
-            Utils.Utils.CheckObjectOnExists(this, GetType().Name);
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name, null);
         }
 
         private void Update()

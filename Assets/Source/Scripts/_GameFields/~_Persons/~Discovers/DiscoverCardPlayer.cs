@@ -8,7 +8,6 @@ using Cards.Views.BigCardViews.Capabilities;
 using Cards.Views.BigCardViews.CardDescriptions;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Tools;
 using UnityEngine.EventSystems;
 using Zenject;
 
@@ -39,8 +38,24 @@ namespace GameFields.Persons.Discovers
             base.Init(clickCallback, discoverClickHandler, scaleFactor, viewDuration, fightToken);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _cardView.Dispose();
+            _cardBlock.Dispose();
+
+            _cardView = null;
+            _cardBlock = null;
+            _cardCapabilityDescription = null;
+            _bigCardRoot = null;
+            _bigCardRootActivateData = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public override void Deactivate()
         {
+            CheckThis();
+
             if (Token.IsCancellationRequested)
                 return;
 
@@ -57,6 +72,8 @@ namespace GameFields.Persons.Discovers
 
         public override void Activate(DiscoverCardActivateData data)
         {
+            CheckThis();
+
             if (Token.IsCancellationRequested)
                 return;
 
@@ -83,21 +100,29 @@ namespace GameFields.Persons.Discovers
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            CheckThis();
+
             _bigCardRoot.Activate(_bigCardRootActivateData);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            CheckThis();
+
             _bigCardRoot.Deactivate();
         }
 
         public override void StartClickActions()
         {
+            CheckThis();
+
             ClickCallback?.Invoke();
         }
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            CheckThis();
+
             _discoverClickHandler.StartClick();
 
             _bigCardRoot.Deactivate();

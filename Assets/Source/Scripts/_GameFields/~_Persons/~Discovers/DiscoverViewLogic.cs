@@ -3,11 +3,10 @@ using Tools;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Discovers
 {
-    public abstract class DiscoverViewLogic: TowerAttackMonoBehaviour, ICompletable, IShowable<DiscoverViewLogicData>, IAutomaticFillComponents
+    public abstract class DiscoverViewLogic : TowerAttackMonoBehaviour, ICompletable, IShowable<DiscoverViewLogicData>, IAutomaticFillComponents
     {
         [SerializeField] protected RectTransform RectTransform;
 
@@ -19,12 +18,24 @@ namespace GameFields.Persons.Discovers
 
         public virtual void Init(float duration, float scaleFactor)
         {
+            StartInit();
+
             IsComplete = false;
             ScaleFactor = scaleFactor;
             Duration = duration;
             RectTransform.rotation = Quaternion.identity;
             RectTransform.localPosition = Vector3.zero;
             Movement = new Movement(RectTransform);
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            Movement.Dispose();
+
+            RectTransform = null;
+            Movement = null;
+
+            base.OnBeforeDestroy();
         }
 
         public abstract void Show(DiscoverViewLogicData discoverViewLogicData);

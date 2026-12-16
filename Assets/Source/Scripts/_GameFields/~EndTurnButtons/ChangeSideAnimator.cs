@@ -7,12 +7,12 @@ using System.Threading;
 
 namespace GameFields.EndTurnButtons
 {
-    public class ChangeSideAnimator
+    public class ChangeSideAnimator : TowerAttackDisposableClass
     {
-        private readonly ChangeSideAnimatorData _data;
-        private readonly Button _button;
+        private ChangeSideAnimatorData _data; // readonly
+        private Button _button; // readonly
         private readonly CancellationToken _fightToken;
-        private readonly Movement _endTurnButtonMovement;
+        private Movement _endTurnButtonMovement; // readonly
 
         private bool _isAnimationInWork;
 
@@ -28,23 +28,38 @@ namespace GameFields.EndTurnButtons
             IsActiveSide = false;
         }
 
+        protected override void OnDispose()
+        {
+            _endTurnButtonMovement.Dispose();
+
+            _data = null;
+            _button = null;
+            _endTurnButtonMovement = null;
+
+            base.OnDispose();
+        }
+
         public bool IsActiveSide { get; private set; }
 
-        private float ActiveViewInvertDelay => _data.ActiveViewInvertDuration;
-        private float DeactiveViewInvertDelay => _data.DeactiveViewInvertDuration;
+        private float ActiveViewInvertDelay { get { CheckThis(); return _data.ActiveViewInvertDuration; } }
+        private float DeactiveViewInvertDelay { get { CheckThis(); return _data.DeactiveViewInvertDuration; } }
 
         public void PlayLockButtonAnimation()
         {
+            CheckThis();
+
             PlayingLockButtonAnimation(_fightToken).Forget();
         }
 
         public void PlayUnlockButtonAnimation()
         {
+            CheckThis();
+
             PlayingUnlockButtonAnimation(_fightToken).Forget();
         }
 
         private async UniTask PlayingLockButtonAnimation(CancellationToken token)
-        {            
+        {
             IsActiveSide = false;
 
             await UniTask.WaitWhile(() => _isAnimationInWork, cancellationToken: token);
@@ -113,8 +128,8 @@ namespace GameFields.EndTurnButtons
             //Vector3 downWay = new Vector2(_data.ButtonTransform.position.x, _data.ButtonTransform.position.y);
             Vector3 downWay = _data.ButtonTransform.localPosition;
 
-    //        Debug.Log($"downWay = {downWay}, _data.ButtonTransform.localPosition = {_data.ButtonTransform.localPosition}, _data.ButtonTransform.position = {_data.ButtonTransform.position}" +
-    //$", _data.ButtonTransform.rotation = {_data.ButtonTransform.rotation}, _data.ButtonTransform.localScale = {_data.ButtonTransform.localScale}");
+            //        Debug.Log($"downWay = {downWay}, _data.ButtonTransform.localPosition = {_data.ButtonTransform.localPosition}, _data.ButtonTransform.position = {_data.ButtonTransform.position}" +
+            //$", _data.ButtonTransform.rotation = {_data.ButtonTransform.rotation}, _data.ButtonTransform.localScale = {_data.ButtonTransform.localScale}");
             _endTurnButtonMovement.MoveLocalSmoothly(downWay, endRotationVector, duration, scaleVector);
             //_endTurnButtonMovement.MoveLocalSmoothly(_startPosition, endRotationVector, duration, scaleVector);
         }

@@ -1,11 +1,12 @@
 using System.Threading;
+using Tools;
 
 namespace GameFields.Persons
 {
-    public class EnemySkipTurnViewCreator
+    public class EnemySkipTurnViewCreator : TowerAttackDisposableClass
     {
-        private readonly InteractionActivator _interactionActivator;
-        private readonly SkipTurnLabel _label;
+        private InteractionActivator _interactionActivator; // readonly
+        private SkipTurnLabel _label; // readonly
 
         public EnemySkipTurnViewCreator(InteractionActivator interactionActivator, SkipTurnLabel label)
         {
@@ -13,6 +14,11 @@ namespace GameFields.Persons
             _label = label;
         }
 
-        internal EnemySkipTurnView Create(CancellationToken turnToken) => new EnemySkipTurnView(_interactionActivator, _label, turnToken);
+        internal EnemySkipTurnView Create(CancellationToken turnToken)
+        {
+            CheckThis();
+
+            return new EnemySkipTurnView(_interactionActivator, _label, turnToken);
+        }
     }
 }

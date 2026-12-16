@@ -115,12 +115,12 @@ namespace GameFields.Effects
                 return;
             }
 
-            using DiscoverResult deckResult = new DiscoverResult();
+            DiscoverResult deckResult = new DiscoverResult();
             List<ViewType> noContainsForDeck = new List<ViewType>() { ViewType.Deck, ViewType.TablePlayer, ViewType.TableAI };
             Discover(deckCard, _countDeckDiscoverCards, _activateDeckDiscoverMessage, deckResult, noContainsForDeck);
             await UniTask.WaitUntil(() => deckResult.IsComplete, cancellationToken: Token);
 
-            using DiscoverResult handResult = new DiscoverResult();
+            DiscoverResult handResult = new DiscoverResult();
             List<ViewType> noContainsForHand = new List<ViewType>() { deactiveHandView, ViewType.TablePlayer, ViewType.TableAI };
             Discover(handCard, _countHandDiscoverCards, _activateHandDiscoverMessage, handResult, noContainsForHand);
             await UniTask.WaitUntil(() => handResult.Result != null, cancellationToken: Token);
@@ -162,6 +162,9 @@ namespace GameFields.Effects
 
                 await UniTask.WaitUntil(() => _informationLabel.IsComplete, cancellationToken: Token);
             }
+
+            Utils.WaitUntilDispose(deckResult, deckResult, Token).Forget();
+            Utils.WaitUntilDispose(handResult, handResult, Token).Forget();
         }
 
         //public override void End()

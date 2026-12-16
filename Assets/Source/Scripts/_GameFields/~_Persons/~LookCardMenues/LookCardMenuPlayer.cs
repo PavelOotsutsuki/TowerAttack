@@ -14,7 +14,6 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using Zenject;
 
 namespace GameFields.Persons.LookCardMenues
@@ -45,12 +44,13 @@ namespace GameFields.Persons.LookCardMenues
         //public IPointerClickHandler RightSwitch => _seatPanelRoot.RightSwitch;
         //public IPointerClickHandler LeftSwitch => _seatPanelRoot.LeftSwitch;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         public bool? IsActive { get; private set; } = null;
 
         public void Init(GameFieldInputRoot inputRoot, CancellationToken fightToken)
         {
+            StartInit();
             //_defaultCardSize = GameSettings.CardSize;
             _inputRoot = inputRoot;
             _fightToken = fightToken;
@@ -66,8 +66,25 @@ namespace GameFields.Persons.LookCardMenues
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _seatPanelRoot = null;
+            _lookCardMenuPanel = null;
+            _lookCardMenuLabel = null;
+            _canvasGroup = null;
+            _lookCardMenuButton = null;
+            _fightProcessDBManager = null;
+            _inputRoot = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(LookCardMenuActivateData data)
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -93,8 +110,8 @@ namespace GameFields.Persons.LookCardMenues
             //{
             //    _seats[i].SetCard(_cards[i]);
             //}
-            
-            _lookCardMenuPanel.Show(new CancellationTokenData( _currentCTS.Token));
+
+            _lookCardMenuPanel.Show(new CancellationTokenData(_currentCTS.Token));
             _lookCardMenuLabel.Show(new LabelActivateDataAsync(data.LabelActivateData, _currentCTS.Token));
 
             ActivatingButton(_currentCTS.Token).Forget();
@@ -102,6 +119,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (_fightToken.IsCancellationRequested)
                 return;
 
@@ -127,16 +146,22 @@ namespace GameFields.Persons.LookCardMenues
 
         void IEnterPressHandler.OnEnter()
         {
+            CheckThis();
+
             _lookCardMenuButton.OnPointerClick(null);
         }
 
         void IRightArrowPressHandler.OnRightArrow()
         {
+            CheckThis();
+
             _seatPanelRoot.RightSwitch.OnPointerClick(null);
         }
 
         void ILeftArrowPressHandler.OnLeftArrow()
         {
+            CheckThis();
+
             _seatPanelRoot.LeftSwitch.OnPointerClick(null);
         }
 

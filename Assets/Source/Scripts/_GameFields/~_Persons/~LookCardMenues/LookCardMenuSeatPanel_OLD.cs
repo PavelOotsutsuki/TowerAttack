@@ -7,7 +7,6 @@ using Tools;
 using Tools.Settings;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.LookCardMenues
 {
@@ -35,7 +34,7 @@ namespace GameFields.Persons.LookCardMenues
         //public int MaxSeats => _seats.Length;
         public bool? IsActive { get; private set; } = null;
 
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
         //[field: SerializeField] public float NumberWidht { get; private set; } = 100f;
         //[field: SerializeField] public float NumberHeight { get; private set; } = 100f;
@@ -68,10 +67,12 @@ namespace GameFields.Persons.LookCardMenues
 
         private int _lastIndex; // Последний index seat-ов
 
-        public int MaxSeats => _maxSeats;
+        public int MaxSeats { get { CheckThis(); return _maxSeats; } }
 
         public void Init(BigCardRoot bigCardRoot, CardCapabilityDescription cardCapabilityDescription)
         {
+            StartInit();
+
             _ROTransform = new ReadOnlyRectTransform(_rectTransform);
 
             //Debug.Log("Convert.ToInt32(0.9f): " + Convert.ToInt32(0.9f));
@@ -123,6 +124,20 @@ namespace GameFields.Persons.LookCardMenues
             _isComplete = true;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _ROTransform.Dispose();
+
+            _seatTemplate = null;
+            _seatContainer = null;
+            _rectTransform = null;
+            _seats = null;
+            _cards = null;
+            _ROTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         //private int FindCountSeats(Vector2 seatSize)
         //{
         //    int countInWidth = Convert.ToInt32((_thisWidth + seatSize.x / 2f) / (seatSize.x * 1.5f));
@@ -133,6 +148,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Activate(LookCardMenuSeatPanelActivateData data)
         {
+            CheckThis();
+
             if (IsActive == true)
                 return;
 
@@ -167,6 +184,8 @@ namespace GameFields.Persons.LookCardMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false)
                 return;
 

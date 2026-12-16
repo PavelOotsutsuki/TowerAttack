@@ -1,23 +1,20 @@
 using System;
-using System.Collections;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Tools;
 using Tools.Utils.Movements;
-using Tools.Utils.Screens;
 using UnityEngine;
-using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.Towers
 {
-    public class AttackAnimation: ICompletable
+    public class AttackAnimation : TowerAttackDisposableClass, ICompletable
     {
-        private readonly Movement _cardMovement;
-        private readonly ReadOnlyRectTransform _cardTransform;
+        private Movement _cardMovement; // readonly
+        private ReadOnlyRectTransform _cardTransform; // readonly
         private readonly Vector2 _towerLocalPosition;
         private readonly Vector2 _towerSize;
-        private readonly AttackAnimationData _data;
+        private AttackAnimationData _data; // readonly
 
         private float _xPeekToFirstCardPositionOffset;
         private float _yPeekToFirstCardPositionOffset;
@@ -36,6 +33,15 @@ namespace GameFields.Persons.Towers
             _data = data;
         }
 
+        protected override void OnDispose()
+        {
+            _cardMovement = null;
+            _cardTransform = null;
+            _data = null;
+
+            base.OnDispose();
+        }
+
         public bool IsComplete { get; private set; }
 
         private Vector2 CardSize => _cardTransform.GetRect();
@@ -48,6 +54,8 @@ namespace GameFields.Persons.Towers
 
         public void Play(CancellationToken token)
         {
+            CheckThis();
+
             IsComplete = false;
 
             Playing(token).Forget();

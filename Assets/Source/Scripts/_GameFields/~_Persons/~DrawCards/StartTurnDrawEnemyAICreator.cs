@@ -1,11 +1,12 @@
 using System.Threading;
+using Tools;
 
 namespace GameFields.Persons.DrawCards
 {
-    public class StartTurnDrawEnemyAICreator
+    public class StartTurnDrawEnemyAICreator : TowerAttackDisposableClass
     {
-        private readonly InteractionActivator _gameFieldObjectsActivator;
-        private readonly DrawCardRoot _drawCardRoot;
+        private InteractionActivator _gameFieldObjectsActivator; // readonly
+        private DrawCardRoot _drawCardRoot; // readonly
         private readonly int _countDrawCards;
 
         public StartTurnDrawEnemyAICreator(InteractionActivator gameFieldObjectsActivator, DrawCardRoot drawCardRoot, int countDrawCards)
@@ -15,6 +16,19 @@ namespace GameFields.Persons.DrawCards
             _countDrawCards = countDrawCards;
         }
 
-        internal StartTurnDrawEnemyAI Create(CancellationToken turnToken) => new StartTurnDrawEnemyAI(_gameFieldObjectsActivator, _drawCardRoot, _countDrawCards, turnToken);
+        protected override void OnDispose()
+        {
+            _gameFieldObjectsActivator = null;
+            _drawCardRoot = null;
+
+            base.OnDispose();
+        }
+
+        internal StartTurnDrawEnemyAI Create(CancellationToken turnToken)
+        {
+            CheckThis();
+
+            return new StartTurnDrawEnemyAI(_gameFieldObjectsActivator, _drawCardRoot, _countDrawCards, turnToken);
+        }
     }
 }

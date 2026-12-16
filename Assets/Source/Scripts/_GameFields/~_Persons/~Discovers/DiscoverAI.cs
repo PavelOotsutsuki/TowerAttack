@@ -1,7 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.Discovers
@@ -15,6 +14,8 @@ namespace GameFields.Persons.Discovers
 
         public override void Activate(DiscoverActivateData data)
         {
+            CheckThis();
+            
             base.Activate(data);
 
             int logicNumber = Random.Range(1, CountLogics + 1);

@@ -1,17 +1,13 @@
-using System;
 using System.Threading;
 using Tools.Utils;
-using UnityEngine;
 using Tools;
 
 namespace GameFields
 {
-    public class TurnToken : IDisposable
+    public class TurnToken : TowerAttackDisposableClass
     {
         private readonly CancellationToken _fightToken;
         private CancellationTokenSource _turnCTS;
-
-        private bool _isDisposed;
 
         public TurnToken(CancellationToken fightToken)
         {
@@ -22,34 +18,21 @@ namespace GameFields
 
         public void CreateNewTurnToken()
         {
-            if (_isDisposed)
-                throw new Exception($"Object Disposed: {GetType().Name}");
+            CheckThis();
 
             Utils.DestroyCTS(ref _turnCTS);
 
             _turnCTS = CancellationTokenSource.CreateLinkedTokenSource(_fightToken);
         }
 
-        public void Dispose()
+        protected override void OnDispose()
         {
-            if (_isDisposed)
-            {
-                Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-                return;
-            }
-
-            _isDisposed = true;
-            Debug.Log($"Dispose: {GetType().Name}()");
-
             Utils.DestroyCTS(ref _turnCTS);
+
+            base.OnDispose();
         }
 
-        ~TurnToken()
-        {
-            Debug.Log($"Destructor: {GetType().Name}()");
-        }
-
-        public CancellationToken Token => _turnCTS.Token;
-        public bool HasSource => _turnCTS != null;
+        public CancellationToken Token { get { CheckThis(); return _turnCTS.Token; } }
+        public bool HasSource { get { CheckThis(); return _turnCTS != null; } }
     }
 }

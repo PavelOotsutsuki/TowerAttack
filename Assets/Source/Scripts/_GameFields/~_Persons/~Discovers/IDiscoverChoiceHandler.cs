@@ -1,5 +1,4 @@
-﻿using Cards;
-using Cards.Views;
+﻿using Cards.Views;
 
 namespace GameFields.Persons.Discovers
 {

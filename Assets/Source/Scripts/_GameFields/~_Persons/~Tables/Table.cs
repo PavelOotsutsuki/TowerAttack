@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text.Json;
 using Cards;
 using GameFields.CardTransits;
-using GameFields.Persons;
 using Servers;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
@@ -21,18 +20,31 @@ namespace GameFields.Persons.Tables
 
         private TableSeat[] _sortedSeats;
 
-        public bool HasFreeSeat => _sortedSeats.Any(seat => seat.IsEmpty);
-        public IEnumerable<Card> AllCards => _sortedSeats.Where(s => s.IsEmpty == false).Select(s => s.PersonEffect.Card);
+        public bool HasFreeSeat { get { CheckThis(); return _sortedSeats.Any(seat => seat.IsEmpty); } }
+        public IEnumerable<Card> AllCards { get { CheckThis(); return _sortedSeats.Where(s => s.IsEmpty == false).Select(s => s.PersonEffect.Card); } }
 
         private bool? IsPlayersAction => this is IPlayerObject ? true : this is IEnemyAIObject ? false : null;
 
         public void Init()
         {
+            StartInit();
+
             SetCardSeatsIndices();
+        }
+
+        protected override void OnBeforeDestroy()
+        {
+            _tableSeats = null;
+            _fightProcessDBManager = null;
+            _sortedSeats = null;
+
+            base.OnBeforeDestroy();
         }
 
         public IReadOnlyList<Card> ViewRandomCards(int count, IEnumerable<int> exceptions)
         {
+            CheckThis();
+
             List<int> existingIndices = new List<int>();
             List<Card> result = new List<Card>();
 
@@ -85,18 +97,24 @@ namespace GameFields.Persons.Tables
 
         public bool Contains(int number)
         {
+            CheckThis();
+
             return AllCards.Select(с => с.ViewData.Number).Contains(number);
         }
 
         public bool IsHasCards(int count, IEnumerable<int> exceptions = null)
         {
+            CheckThis();
+
             exceptions ??= new List<int>();
 
-            return AllCards.Where(s => exceptions.Contains(s.ViewData.Number) == false).Count() >= count;
+            return AllCards.Count(s => exceptions.Contains(s.ViewData.Number) == false) >= count;
         }
 
         public int IndexOf(Card card)
         {
+            CheckThis();
+
             for (int i = 0; i < _sortedSeats.Length; i++)
             {
                 if (_sortedSeats[i].PersonEffect.Card == card)
@@ -118,16 +136,20 @@ namespace GameFields.Persons.Tables
         //}
         public bool HasCard(Card card)
         {
+            CheckThis();
+
             return _sortedSeats.Where(s => s.IsEmpty == false).Any(s => s.PersonEffect.Card == card);
         }
 
         public void Discard(Card card)
         {
+            CheckThis();
+
             TableSeat tableSeat = _sortedSeats.Where(s => s.IsEmpty == false).FirstOrDefault(s => s.PersonEffect.Card == card);
             //TableSeat tableSeat = _sortedSeats.FirstOrDefault(s => s.PersonEffect.Card == card);
 
             if (tableSeat == null)
-                throw new System.Exception("Пытаешься сбросить карты которой нет на столе");
+                throw new Exception("Пытаешься сбросить карты которой нет на столе");
 
             PersonEffect personEffect = tableSeat.PersonEffect;
 
@@ -138,11 +160,13 @@ namespace GameFields.Persons.Tables
 
         public void TryDiscard(Card card)
         {
+            CheckThis();
+
             TableSeat tableSeat = _sortedSeats.Where(s => s.IsEmpty == false).FirstOrDefault(s => s.PersonEffect.Card == card);
             //TableSeat tableSeat = _sortedSeats.FirstOrDefault(s => s.PersonEffect.Card == card);
 
             if (tableSeat == null)
-                throw new System.Exception("Пытаешься сбросить карты которой нет на столе");
+                throw new Exception("Пытаешься сбросить карты которой нет на столе");
 
             PersonEffect personEffect = tableSeat.PersonEffect;
 
@@ -163,6 +187,8 @@ namespace GameFields.Persons.Tables
 
         public void SeatCard(PersonEffect personEffect)
         {
+            CheckThis();
+
             TableSeat freeCardSeat = GetFreeSeat();
             freeCardSeat.SetCard(personEffect);
             WriteFullListIntoDB();
@@ -214,7 +240,7 @@ namespace GameFields.Persons.Tables
         [ContextMenu(nameof(DefineAllTableSeats))]
         private ComponentAttachInfo DefineAllTableSeats()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _tableSeats);
+            return AutomaticFillComponents.DefineComponent(this, ref _tableSeats);
         }
         #endregion
     }

@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using TMPro;
@@ -7,7 +5,6 @@ using Tools;
 using Tools.UI;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Persons.SelectMenues
@@ -30,7 +27,7 @@ namespace GameFields.Persons.SelectMenues
 
         public int Number { get; private set; }
         //public bool IsClickable => CanvasGroup.blocksRaycasts;
-        public float AnimationDuration => _animator.AnimationDuration;
+        public float AnimationDuration { get { CheckThis(); return _animator.AnimationDuration; } }
 
         public void Init(int number, Vector3 position, Vector2 size)
         {
@@ -56,8 +53,22 @@ namespace GameFields.Persons.SelectMenues
             _animator.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _rectTransform = null;
+            _text = null;
+            _image = null;
+            _animator = null;
+            _clickHandler = null;
+            _blockColors = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(SelectNumberActivateData data)
         {
+            CheckThis();
+
             base.BaseActivate();
 
             _clickHandler = data.SelectNumberClickHandler;
@@ -72,6 +83,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             base.BaseDeactivate();
 
             _clickHandler = null;
@@ -80,12 +93,16 @@ namespace GameFields.Persons.SelectMenues
 
         public void Disable()
         {
+            CheckThis();
+
             SetDisableView(_errorColor);
             //_animator.Deactivate();
         }
 
         public void SetChoice(NumberAnimationType numberAnimationType, CancellationToken token)
         {
+            CheckThis();
+
             SetDisableView(_blockColors[numberAnimationType]);
 
             _animator.PlayAnimation(numberAnimationType, token);
@@ -142,6 +159,8 @@ namespace GameFields.Persons.SelectMenues
 
         public override bool CanBeClicked()
         {
+            CheckThis();
+
             return base.CanBeClicked() && _clickHandler.CanBeClicked(this);
         }
 

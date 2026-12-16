@@ -1,21 +1,30 @@
 using System.Collections.Generic;
 using System.Linq;
-using Cards;
 using Cards.Views;
+using Tools;
 
 namespace GameFields.Persons
 {
-    public class RechangeFeatureRuleController
+    public class RechangeFeatureRuleController : TowerAttackDisposableClass
     {
-        private readonly Dictionary<CardCapability, IEnumerable<TagValuePair>> _rechangeFeatureRules;
+        private Dictionary<CardCapability, IEnumerable<TagValuePair>> _rechangeFeatureRules; // readonly
 
         public RechangeFeatureRuleController()
         {
             _rechangeFeatureRules = new Dictionary<CardCapability, IEnumerable<TagValuePair>>();
         }
 
+        protected override void OnDispose()
+        {
+            _rechangeFeatureRules = null;
+
+            base.OnDispose();
+        }
+
         public void Add(CardCapability effectFeature, IEnumerable<TagValuePair> tagValuePairs)
         {
+            CheckThis();
+
             if (_rechangeFeatureRules.ContainsKey(effectFeature) == false)
             {
                 _rechangeFeatureRules.Add(effectFeature, tagValuePairs);
@@ -38,6 +47,8 @@ namespace GameFields.Persons
 
         public void TryRenameFeature(IFeatureRechanger card)
         {
+            CheckThis();
+
             CardCapability targetCapabiliry = card.CardCapability;
             List<TagValuePair> tagValuePairs = new List<TagValuePair>();
 

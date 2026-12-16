@@ -1,21 +1,17 @@
-using System.Collections;
 using System.Collections.Generic;
 using System;
-using UnityEngine;
 using Tools;
 using Cards;
 using Cysharp.Threading.Tasks;
 using GameFields.Decks;
-using GameFields.CardTransits;
 using System.Threading;
-using DG.Tweening;
 
 namespace GameFields.Persons.DrawCards
 {
-    public class DrawCardRoot : IDrawCardManager
+    public class DrawCardRoot : TowerAttackDisposableClass, IDrawCardManager
     {
-        private readonly IDrawCardAnimationWatcher _drawCardAnimationWatcher;
-        private readonly IDeckTake _deck;
+        private IDrawCardAnimationWatcher _drawCardAnimationWatcher; // readonly
+        private IDeckTake _deck; // readonly
 
         private IDrawCardAnimation _currentDrawCardAnimation;
 
@@ -25,10 +21,21 @@ namespace GameFields.Persons.DrawCards
             _deck = deck;
         }
 
+        protected override void OnDispose()
+        {
+            _drawCardAnimationWatcher = null;
+            _deck = null;
+            _currentDrawCardAnimation = null;
+
+            base.OnDispose();
+        }
+
         public bool IsDrawing { get; private set; } = false;
 
         public List<Card> DrawCards(int countCards, CancellationToken token, Action callback = null)
         {
+            CheckThis();
+
             _currentDrawCardAnimation = _drawCardAnimationWatcher.CurrentAnimation;
             return TakeCards(countCards, token, callback);
         }
@@ -41,6 +48,8 @@ namespace GameFields.Persons.DrawCards
 
         public int DrawCard(Card card, CancellationToken token, Action callback = null, int indexAdd = -1)
         {
+            CheckThis();
+
             int indexDeck = _deck.IndexOf(card);
 
             if (_deck.TryTakeAwayCard(card) == false)
@@ -78,11 +87,11 @@ namespace GameFields.Persons.DrawCards
             return drawnCards;
         }
 
-        private async UniTask DrawingCards(IReadOnlyList<Card> cards, Action callback, CancellationToken token, int indexAdd = -1) 
+        private async UniTask DrawingCards(IReadOnlyList<Card> cards, Action callback, CancellationToken token, int indexAdd = -1)
         {
             IsDrawing = true;
 
-            IDrawCardAnimation currentDrawCardAnimation = _currentDrawCardAnimation; 
+            IDrawCardAnimation currentDrawCardAnimation = _currentDrawCardAnimation;
 
             //if (cards.Count > 0)
             //{

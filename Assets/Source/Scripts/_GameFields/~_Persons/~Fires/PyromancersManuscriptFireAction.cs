@@ -6,15 +6,14 @@ using Cysharp.Threading.Tasks;
 using GameFields.CardTransits;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Fires
 {
-    public class PyromancersManuscriptFireAction
+    public class PyromancersManuscriptFireAction : TowerAttackDisposableClass
     {
-        private readonly ICardCreator _cardCreator;
+        private ICardCreator _cardCreator; // readonly
         private readonly SideType _actionCardSideType;
-        private readonly Transform _parent;
+        private Transform _parent; // readonly
         private readonly CancellationToken _fightToken;
 
         public PyromancersManuscriptFireAction(ICardCreator cardCreator, SideType actionCardSideType, Transform parent, CancellationToken fightToken)
@@ -25,8 +24,18 @@ namespace GameFields.Persons.Fires
             _fightToken = fightToken;
         }
 
+        protected override void OnDispose()
+        {
+            _cardCreator = null;
+            _parent = null;
+
+            base.OnDispose();
+        }
+
         public void Play(Card card, ICardSeatable cardSeatable, int index, CallbackHandler callbackHandler)
         {
+            CheckThis();
+
             CreatePyromants(card, cardSeatable, index, callbackHandler, _fightToken).Forget();
         }
 

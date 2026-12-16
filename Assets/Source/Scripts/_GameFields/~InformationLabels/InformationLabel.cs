@@ -6,7 +6,6 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.InformationLabels
 {
@@ -17,15 +16,17 @@ namespace GameFields.InformationLabels
 
         private CancellationToken _fightToken;
         private bool _isComplete;
-        private bool _isActive;
+        // private bool _isActive; // Почему не юзается????
         private InformationLabelActivateData _currentData;
 
         private CancellationTokenSource _currentCTS;
 
-        public bool IsComplete => _isComplete && _informationLabel.IsComplete && _panel.IsComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete && _informationLabel.IsComplete && _panel.IsComplete; } }
 
         public void Init(CancellationToken fightToken)
         {
+            StartInit();
+
             _fightToken = fightToken;
 
             _informationLabel.Init();
@@ -35,8 +36,21 @@ namespace GameFields.InformationLabels
             gameObject.SetActive(false);
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref _currentCTS);
+
+            _informationLabel = null;
+            _panel = null;
+            _currentData = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(InformationLabelActivateData data)
         {
+            CheckThis();
+
             if (_currentData != null)
             {
                 _currentData += data;

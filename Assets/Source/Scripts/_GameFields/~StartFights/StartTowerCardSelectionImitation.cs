@@ -14,15 +14,13 @@ namespace GameFields.StartFights
 {
     public class StartTowerCardSelectionImitation : StartTowerCardSelection, IEnemyAIObject
     {
-        private readonly ICardTakable _hand; // readonly
-        private readonly IDrawCardManager _drawCardManager; // readonly
+        private ICardTakable _hand; // readonly
+        private IDrawCardManager _drawCardManager; // readonly
 
         private readonly int _firstTurnCardsCount;
-        private readonly StartTowerCardSelectionImitationData _data; // readonly
+        private StartTowerCardSelectionImitationData _data; // readonly
 
         private List<Card> _enemyCards;
-
-        private bool _isDisposed = false;
 
         public StartTowerCardSelectionImitation(Person person, HandAI hand, TowerAI tower, int firstTurnCardsCount, StartTowerCardSelectionImitationData data) : base(tower)
         {
@@ -33,29 +31,19 @@ namespace GameFields.StartFights
             _firstTurnCardsCount = firstTurnCardsCount;
         }
 
-        // public override void Dispose()
-        // {
-        //     if (_isDisposed)
-        //     {
-        //         Debug.LogError($"Лишний Dispose() {GetType().Name}-а");
-        //         return;
-        //     }
+        protected override void OnDispose()
+        {
+            _hand = null;
+            _drawCardManager = null;
+            _data = null;
+            _enemyCards = null;
 
-        //     _isDisposed = true;
-        //     Debug.Log($"Dispose: {GetType().Name}");
-
-        //     base.Dispose();
-
-        //     _hand = null;
-        //     _drawCardManager = null;
-        //     _data = null;
-        //     _enemyCards = null;
-        // }
+            base.OnDispose();
+        }
 
         public override void StartProcess(CancellationToken token)
         {
-            // if (_isDisposed)
-            //     throw new Exception($"Объект {GetType().Name} is Disposed!");
+            CheckThis();
 
             _enemyCards = _drawCardManager.DrawCards(_firstTurnCardsCount, token, () => StartEnemyProcess(token));
         }

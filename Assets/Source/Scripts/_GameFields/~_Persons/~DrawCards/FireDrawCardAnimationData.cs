@@ -1,16 +1,16 @@
 using System;
 using GameFields.CommonAnimations;
 using GameFields.Persons.Fires;
+using Tools;
 using Tools.Settings;
 using Tools.Utils.Screens;
 using UnityEngine;
-using Tools;
 using Random = UnityEngine.Random;
 
 namespace GameFields.Persons.DrawCards
 {
     [Serializable]
-    public class FireDrawCardAnimationData
+    public class FireDrawCardAnimationData : IData
     {
         private const int MaxLevel = 20;
 

@@ -128,19 +128,22 @@ namespace Tools.Utils
             Debug.Log($"<b>Количество сборок:</b> Gen0={gen0Collections}, Gen1={gen1Collections}, Gen2={gen2Collections}");
         }
 
-        public static void CheckObjectOnExists(object obj, string name, int delay = 10000)
+        public static void CheckObjectOnExists(object obj, string name, string ownerPath, int delay = 20000)
         {
 #if UNITY_EDITOR
             WeakReference weakRef = new WeakReference(obj);
-            UniTask.Delay(delay).ContinueWith(() =>
+            UniTask.Delay(delay).ContinueWith(async () =>
             {
                 if ((DateTime.Now - _lastGCTime).TotalSeconds > 5)
                 {
                     _lastGCTime = DateTime.Now;
-                    Resources.UnloadUnusedAssets();
+                    // await Resources.UnloadUnusedAssets();
                     GC.Collect();
-                    // GC.WaitForPendingFinalizers();
-                    // GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    GC.Collect();
+
+                    // await UniTask.Delay(10000);
+
                 }
 
                 if (weakRef.IsAlive)
@@ -153,6 +156,10 @@ namespace Tools.Utils
                     Debug.Log($"✅ {name} собран GC.");
                     _successCollect++;
                 }
+
+                if (ownerPath != null)
+                    Debug.Log($"{name}: _owner = {ownerPath}");
+
             }).Forget();
 #endif
         }
@@ -180,7 +187,31 @@ namespace Tools.Utils
             return true;
         }
 
-        public static void StartInit_Monobeh(ref bool isInit, string typeName)
+        public static void StartInit_Monobeh(ref bool isInit, string typeName, GameObject gameObject, Action OnDestroyCancellation, ref string ownerPath)
+        {
+#if UNITY_EDITOR
+            if (isInit)
+                throw new Exception($"Объект {typeName} уже проинициализирован!");
+
+            isInit = true;
+
+            ownerPath = gameObject.name;
+            Transform parent = gameObject.transform.parent;
+            Transform current = gameObject.transform;
+
+            while (parent != null)
+            {
+                int index = current.GetSiblingIndex();
+                ownerPath = $"{parent.name}[{index}]/{ownerPath}";
+                current = parent;
+                parent = current.parent;
+            }
+#endif
+            gameObject.GetCancellationTokenOnDestroy().Register(OnDestroyCancellation);
+
+        }
+
+        public static void StartInit_Serializable(ref bool isInit, string typeName)
         {
 #if UNITY_EDITOR
             if (isInit)
@@ -204,6 +235,13 @@ namespace Tools.Utils
             if (obj == null)
                 throw new Exception($"Объект {typeName} уже уничтожен!");
 #endif
+        }
+
+        public static async UniTask WaitUntilDispose(IDisposable disposable, ICompletable completable, CancellationToken token)
+        {
+            await UniTask.WaitUntil(() => completable.IsComplete, cancellationToken: token);
+
+            disposable.Dispose();
         }
 
         public static Color GetColorByString(string input, int divisor = 16)

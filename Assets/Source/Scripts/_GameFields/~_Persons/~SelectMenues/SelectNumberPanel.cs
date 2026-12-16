@@ -9,7 +9,6 @@ using Tools.UI;
 using Tools.Utils;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.SelectMenues
 {
@@ -40,7 +39,7 @@ namespace GameFields.Persons.SelectMenues
 
         private ISelectNumber[] _selectNumbers;
 
-        public bool IsComplete => IsCompleteThis && FadablePanel.IsComplete;
+        public bool IsComplete { get { CheckThis(); return IsCompleteThis && FadablePanel.IsComplete; } }
 
         public bool? IsActive { get; private set; } = null;
 
@@ -48,6 +47,8 @@ namespace GameFields.Persons.SelectMenues
             ConfirmableNumbers confirmableNumbers, ISelectNumber[] selectNumbers,
             LastSelectedNumbersWatcher lastSelectedNumbersWatcher, CancellationToken fightToken)
         {
+            StartInit();
+
             CardNumberKeeper = cardNumberKeeper;
             CardNumbers = сardNumbers;
             ConfirmableNumbers = confirmableNumbers;
@@ -66,8 +67,28 @@ namespace GameFields.Persons.SelectMenues
             FadablePanel.Init();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            Utils.DestroyCTS(ref CurrentCTS);
+
+            FadablePanel = null;
+            _canvasGroup = null;
+            CardNumberKeeper = null;
+            SelectResult = null;
+            SelectedNumbers = null;
+            ConfirmableNumbers = null;
+            CardNumbers = null;
+            CurrentAvailableNumbers = null;
+            LastSelectedNumbersWatcher = null;
+            _selectNumbers = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void Activate(SelectNumberPanelActivateData data)
         {
+            CheckThis();
+
             if (FightToken.IsCancellationRequested)
                 return;
 
@@ -97,6 +118,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (FightToken.IsCancellationRequested)
                 return;
 
@@ -117,6 +140,8 @@ namespace GameFields.Persons.SelectMenues
 
         public void OnDisable()
         {
+            CheckThis();
+
             ClearCurrentVariables();
         }
 

@@ -16,13 +16,24 @@ namespace GameFields.Persons.LookCardMenues
             BaseDeactivate();
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _onEnterClick = null;
+            
+            base.OnBeforeDestroy();
+        }
+
         public void Activate()
         {
+            CheckThis();
+
             BaseActivate();
         }
 
         public void Deactivate()
         {
+            CheckThis();
+
             BaseDeactivate();
         }
 

@@ -4,7 +4,7 @@ using Tools;
 
 namespace GameFields.Persons.Discovers
 {
-    public class DiscoverResult : TowerAttackDisposableClass
+    public class DiscoverResult : TowerAttackDisposableClass, ICompletable
     {
         private Action<IDiscoverable> _callbackAfterSetResult; // readonly
         private Action<IDiscoverable> _callbackAfterSetComplete; // readonly

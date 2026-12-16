@@ -83,14 +83,7 @@ namespace GameFields.DiscardPiles
             DiscardCardAnimation discardCardAnimation = new DiscardCardAnimation(_discardPileConfig.DiscardCardAnimationData, _discardPileConfig.RectTransform, card, cardAnimationCallbackHandler);
             discardCardAnimation.Play(token);
 
-            WaitUntilDispose(discardCardAnimation, cardAnimationCallbackHandler, token).Forget();
-        }
-
-        private async UniTask WaitUntilDispose(IDisposable animation, CallbackHandler callbackHandler,  CancellationToken token)
-        {
-            await UniTask.WaitUntil(() => callbackHandler.IsComplete, cancellationToken: token);
-
-            animation.Dispose();
+            Utils.WaitUntilDispose(discardCardAnimation, cardAnimationCallbackHandler, token).Forget();
         }
 
         public void SeatCard(Card card, int index = -1)
@@ -119,7 +112,8 @@ namespace GameFields.DiscardPiles
                 return false;
 
             _seats.Remove(seat);
-            seat.Reset();
+            _discardPileSeatPool.ReturnInPool(seat);
+            // seat.Reset();
             WriteFullListIntoDB();
 
             return true;

@@ -1,6 +1,5 @@
 using System;
 using TMPro;
-using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace Tools.UI.Extendeds
@@ -15,7 +14,7 @@ namespace Tools.UI.Extendeds
             OnPointerClickEvent = null;
             base.OnDestroy();
 
-            Utils.Utils.CheckObjectOnExists(this, GetType().Name);
+            Utils.Utils.CheckObjectOnExists(this, GetType().Name, null);
         }
 
         public override void OnPointerClick(PointerEventData eventData)

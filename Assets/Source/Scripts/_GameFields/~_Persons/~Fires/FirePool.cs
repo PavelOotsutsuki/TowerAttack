@@ -7,11 +7,10 @@ using GameFields.Histories;
 using Servers;
 using Tools;
 using UnityEngine;
-using Tools;
 
 namespace GameFields.Persons.Fires
 {
-    public abstract class FirePool : IFirePoolSeatable, IPersonObject
+    public abstract class FirePool : TowerAttackDisposableClass, IFirePoolSeatable, IPersonObject
     {
         private const float CenterRotation = 90f;
 
@@ -21,11 +20,11 @@ namespace GameFields.Persons.Fires
         private readonly float _minCoordinateY;
         private readonly float _cardRotationOffset = 30f;
 
-        private readonly List<Card> _fireList;
-        private readonly Transform _parent;
-        private readonly ExtraFireSeatActionRoot _extraFireSeatActionRoot;
-        private readonly HistoryRoot _historyRoot;
-        private readonly FightProcessDBManager _fightProcessDBManager;
+        private List<Card> _fireList; // readonly
+        private Transform _parent; // readonly
+        private ExtraFireSeatActionRoot _extraFireSeatActionRoot; // readonly
+        private HistoryRoot _historyRoot; // readonly
+        private FightProcessDBManager _fightProcessDBManager; // readonly
 
         public FirePool(Transform parent, ExtraFireSeatActionRoot extraFireSeatActionRoot, HistoryRoot historyRoot, FightProcessDBManager fightProcessDBManager)
         {
@@ -41,13 +40,28 @@ namespace GameFields.Persons.Fires
             _minCoordinateY = _maxCoordinateY * -1;
         }
 
-        public IReadOnlyList<Card> FireList => _fireList;
-        public int Count => _fireList.Count;
+        protected override void OnDispose()
+        {
+            _extraFireSeatActionRoot.Dispose();
+
+            _fireList = null;
+            _parent = null;
+            _extraFireSeatActionRoot = null;
+            _historyRoot = null;
+            _fightProcessDBManager = null;
+
+            base.OnDispose();
+        }
+
+        public IReadOnlyList<Card> FireList { get { CheckThis(); return _fireList; } }
+        public int Count { get { CheckThis(); return _fireList.Count; } }
 
         private bool? IsPlayersAction => this is IPlayerObject ? true : this is IEnemyAIObject ? false : null;
 
         public void SeatCard(Card card, ICardSeatable cardSeatable, int index, CallbackHandler callbackHandler)
         {
+            CheckThis();
+
             card.gameObject.SetActive(false);
             card.ResetDrag();
 
@@ -64,11 +78,15 @@ namespace GameFields.Persons.Fires
 
         public int IndexOf(Card card)
         {
-           return _fireList.IndexOf(card);
+            CheckThis();
+
+            return _fireList.IndexOf(card);
         }
 
         public void Remove(Card card)
         {
+            CheckThis();
+
             card.Rise();
 
             _fireList.Remove(card);
@@ -82,6 +100,8 @@ namespace GameFields.Persons.Fires
 
         public void Clear()
         {
+            CheckThis();
+
             _fireList.Clear();
             WriteFullListIntoDB();
         }

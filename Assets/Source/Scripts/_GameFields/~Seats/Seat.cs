@@ -3,7 +3,6 @@ using Tools;
 using Cards;
 using Tools.Utils.FillComponents;
 using Tools.Utils.Movements;
-using Tools;
 using System.Collections.Generic;
 using Cards.Views;
 using Servers;
@@ -29,26 +28,48 @@ namespace GameFields.Seats
 
         public void Init(FightProcessDBManager fightProcessDBManager)
         {
+            StartInit();
+
             _fightProcessDBManager = fightProcessDBManager;
             _seatMovement = new Movement(_transform);
             ReadOnlyTransform = new ReadOnlyTransform(_transform);
             Card = null;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _seatMovement.Dispose();
+            ReadOnlyTransform.Dispose();
+
+            _transform = null;
+            _fightProcessDBManager = null;
+            _seatMovement = null;
+            Card = null;
+            ReadOnlyTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         public void SetOwner(string owner, bool? isPlayersAction)
         {
+            CheckThis();
+
             _owner = owner;
             _isPlayersAction = isPlayersAction;
         }
 
         public void Reset()
         {
+            CheckThis();
+
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayersAction, Card.LogID, "REMOVE", _owner);
             Card = null;
         }
 
-        public void SetCard(Card card, SideType sideType, float duration, CallbackHandler waitToMovement, CancellationToken token,  float scaleFactor = 1f)
+        public void SetCard(Card card, SideType sideType, float duration, CallbackHandler waitToMovement, CancellationToken token, float scaleFactor = 1f)
         {
+            CheckThis();
+
             Card = card;
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayersAction, Card.LogID, "SEAT", _owner);
 
@@ -57,16 +78,25 @@ namespace GameFields.Seats
 
         public void SetCard(Card card, SideType sideType, float duration, float scaleFactor = 1f)
         {
+            CheckThis();
+
             Card = card;
             _fightProcessDBManager.WriteFightProcessAction(Fight.TurnNumber, _isPlayersAction, Card.LogID, "SEAT", _owner);
 
             Move(sideType, duration, scaleFactor);
         }
 
-        public bool IsFill() => Card != null;
+        public bool IsFill()
+        {
+            CheckThis();
+
+            return Card != null;
+        }
 
         public void SetLocalPositionValues(Vector3 position, Vector3 rotation, float duration = 0f)
         {
+            CheckThis();
+
             _seatMovement.MoveLocalSmoothly(position, rotation, duration);
         }
 
@@ -93,7 +123,6 @@ namespace GameFields.Seats
         }
 
         #region AutomaticFillComponents
-
         [ContextMenu(nameof(DefineAllComponents) + nameof(Seat))]
         public virtual List<ComponentAttachInfo> DefineAllComponents()
         {
@@ -108,9 +137,8 @@ namespace GameFields.Seats
         [ContextMenu(nameof(DefineTransform))]
         private ComponentAttachInfo DefineTransform()
         {
-           return AutomaticFillComponents.DefineComponent(this, ref _transform, ComponentLocationTypes.InThis);
+            return AutomaticFillComponents.DefineComponent(this, ref _transform, ComponentLocationTypes.InThis);
         }
-
         #endregion 
     }
 }

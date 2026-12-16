@@ -4,7 +4,7 @@ namespace GameFields.Persons
 {
     internal abstract class SkipTurnView : PersonStep
     {
-        private readonly SkipTurnLabel _label;
+        private SkipTurnLabel _label; // readonly
 
         public SkipTurnView(InteractionActivator interactionActivator, SkipTurnLabel label, CancellationToken turnToken)
             : base(interactionActivator, turnToken)
@@ -12,7 +12,14 @@ namespace GameFields.Persons
             _label = label;
         }
 
-        public override bool IsComplete => _label.IsComplete;
+        protected override void OnDispose()
+        {
+            _label = null;
+            
+            base.OnDispose();
+        }
+
+        public override bool IsComplete { get { CheckThis(); return _label.IsComplete; } }
 
         protected override void OnStartStep()
         {

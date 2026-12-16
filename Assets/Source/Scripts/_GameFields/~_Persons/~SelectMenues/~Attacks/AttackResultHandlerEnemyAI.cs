@@ -8,8 +8,8 @@ namespace GameFields.Persons.SelectMenues.Attacks
 {
     public class AttackResultHandlerEnemyAI : AttackResultHandler//, IPlayerObject
     {
-        private readonly InformationLabel _informationLabel;
-        private readonly InformationLabelData _informationLabelData;
+        private InformationLabel _informationLabel; // readonly
+        private InformationLabelData _informationLabelData; // readonly
 
         public AttackResultHandlerEnemyAI(DiscardPile discardPile, LoseActions loseActions,
             IAttackCardKeeper attackCardKeeper, AttackResultHandlerData data, InformationLabel informationLabel,
@@ -18,6 +18,14 @@ namespace GameFields.Persons.SelectMenues.Attacks
         {
             _informationLabel = informationLabel;
             _informationLabelData = informationLabelData;
+        }
+
+        protected override void OnDispose()
+        {
+            _informationLabel = null;
+            _informationLabelData = null;
+            
+            base.OnDispose();
         }
 
         protected override bool? IsPlayersAction => false;

@@ -5,16 +5,12 @@ using TMPro;
 using Tools;
 using Tools.Utils.FillComponents;
 using UnityEngine;
-using Tools;
 using UnityEngine.UI;
 
 namespace GameFields.Histories
 {
     public class HistoryMenu : TowerAttackMonoBehaviour, IWorkable, ICompletable, IHistoryInputType, IAutomaticFillComponents
     {
-        //[SerializeField] private FightMenuLabel _fightMenuLabel;
-        //[SerializeField] private FightMenuPanel _fightMenuPanel;
-        //[SerializeField] private FightMenuButtonsPanelRoot _fightMenuButtonsPanelRoot;
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField] private HistoryCardWatcher _historyCardWatcher;
         [SerializeField] private CanvasGroup _canvasGroup;
@@ -24,43 +20,30 @@ namespace GameFields.Histories
 
         private HistoryRoot _historyRoot;
         private ReadOnlyRectTransform _RORectTransform;
-        //private CancellationToken _fightToken;
-
-        //private InputRoot _inputRoot;
-        //private float _currentTimeScale;
 
         private bool _isComplete;
 
-        public bool IsCardAsNumber => _isCardAsNumber;
+        public bool IsCardAsNumber { get { CheckThis(); return _isCardAsNumber; } }
         public bool? IsActive { get; private set; } = null;
-        public bool IsComplete => _isComplete;
+        public bool IsComplete { get { CheckThis(); return _isComplete; } }
 
-        //public IFocusedButtonEnterHandler CurrentFightMenuButtonInputHandler => _fightMenuButtonsPanelRoot.CurrentFightMenuButtonInputHandler;
-
-        //public void Init(InputRoot inputRoot, LoseActions playerLoseActions, IVolume cardVolume, IVolume musicVolume,
-        //    CardCapabilityDescription cardCapabilityDescription)
-        //public void Init(HistoryRoot historyRoot, CancellationToken fightToken)
         public void Init(HistoryRoot historyRoot, CardViewService cardViewService)
         {
+            StartInit();
+
             gameObject.SetActive(false);
             _isComplete = true;
             IsActive = false;
             _canvasGroup.blocksRaycasts = true;
 
-            //_fightToken = fightToken;
             _historyRoot = historyRoot;
 
             _RORectTransform = new ReadOnlyRectTransform(_rectTransform);
 
             _historyCardWatcher.Init(cardViewService, _RORectTransform, _historyRoot);
 
-            //_inputRoot = inputRoot;
-
-            //_fightMenuLabel.Init();
-            //_fightMenuPanel.Init();
-            //_fightMenuButtonsPanelRoot.Init(playerLoseActions, this, cardVolume, musicVolume, cardCapabilityDescription);
             _label.text = _historyRoot.GetHistoryList(_isCardAsNumber);
-            //_historyRoot.OnChanged += (s) => _label.text = s;
+
             _historyRoot.OnChangedByText -= SetText;
             _historyRoot.OnChangedByText += SetText;
 
@@ -68,8 +51,29 @@ namespace GameFields.Histories
             _historyRoot.OnChangedWithoutText += ChangeScrollSize;
         }
 
+        protected override void OnBeforeDestroy()
+        {
+            _historyRoot.OnChangedByText -= SetText;
+            _historyRoot.OnChangedWithoutText -= ChangeScrollSize;
+
+            _RORectTransform.Dispose();
+
+            _rectTransform = null;
+            _historyCardWatcher = null;
+            _canvasGroup = null;
+            _label = null;
+            _scrollRect = null;
+
+            _historyRoot = null;
+            _RORectTransform = null;
+
+            base.OnBeforeDestroy();
+        }
+
         private void SetText(string msg)
         {
+            CheckThis();
+
             _label.text = msg;
         }
 
@@ -81,51 +85,34 @@ namespace GameFields.Histories
 
         public void Activate()
         {
+            CheckThis();
+
             if (IsActive == true || _isComplete == false)
                 return;
 
-            //_inputRoot.Pause();
             _isComplete = false;
             IsActive = true;
 
             gameObject.SetActive(true);
 
-            //_fightMenuLabel.Show();
-            //_fightMenuPanel.Show();
-
-            //Activating().ToUniTask();
             Activating().Forget();
-            //_selectResult = new SelectResult();
-
-            //SelectNumberPanelActivateData numberPanelActivateData = new SelectNumberPanelActivateData(activateData.NeedSelect, activateData.RestrictionType, _selectResult);
-            //_selectNumberPanel.Activate(numberPanelActivateData);
         }
 
         public void Deactivate()
         {
+            CheckThis();
+
             if (IsActive == false || _isComplete == false)
                 return;
 
             IsActive = false;
             _isComplete = false;
-            //_inputRoot.Pause();
-            //_inputRoot.DeactivateFightMenu();
-            //Time.timeScale = _currentTimeScale;
 
-            //Deactivating().ToUniTask();
             Deactivating();
         }
 
         private async UniTask Activating()//CancellationToken token)
         {
-            //_fightMenuLabel.Show();
-            //_fightMenuPanel.Show();
-            //_fightMenuButtonsPanelRoot.Activate();
-
-            //yield return new WaitUntil(() => _fightMenuLabel.IsComplete && _fightMenuPanel.IsComplete && _fightMenuButtonsPanelRoot.IsComplete);
-
-            //_inputRoot.ActivateFightMenu();
-
             //_currentTimeScale = Time.timeScale;
             //Time.timeScale = 0;
             await UniTask.NextFrame();
@@ -147,12 +134,12 @@ namespace GameFields.Histories
             _scrollRect.verticalScrollbar.Select();
 
             _isComplete = true;
-
-            //yield break;
         }
 
         private void ChangeScrollSize()
         {
+            CheckThis();
+
             if (IsActive == true)
             {
                 float height = _label.preferredHeight;
@@ -171,40 +158,13 @@ namespace GameFields.Histories
             }
         }
 
-        private /*IEnumerator*/ void Deactivating()
+        private void Deactivating()
         {
-            //_fightMenuLabel.Hide();
-            //_fightMenuPanel.Hide();
-            //_fightMenuButtonsPanelRoot.Deactivate();
-
-            //yield return new WaitUntil(() => _fightMenuLabel.IsComplete && _fightMenuPanel.IsComplete && _fightMenuButtonsPanelRoot.IsComplete);
-
             _historyCardWatcher.DeactivateOverview();
 
             gameObject.SetActive(false);
-            //_inputRoot.DeactivateFightMenu();
-
-            //SetSelectResultData setSelectResultData;
-
-            //if (_selectResult.IsSelectSuccess)
-            //{
-            //    setSelectResultData = new SetSelectResultData(ResultType.Success);
-            //    //_selectResultHandler.SuccessChoice();
-            //}
-            //else
-            //{
-            //    setSelectResultData = new SetSelectResultData(ResultType.Falled);
-            //    //_selectResultHandler.FalledChoice();
-            //}
-
-            //SelectResultHandler.SetResult(_selectResult.Data);
-            //_selectResultHandler.SetResult(_selectResult.Data);
-
-            //yield return new WaitUntil(() => _selectResultHandler.IsComplete);
 
             _isComplete = true;
-
-            //yield break;
         }
 
         #region AutomaticFillComponents
@@ -213,9 +173,6 @@ namespace GameFields.Histories
         {
             List<ComponentAttachInfo> list = new List<ComponentAttachInfo>
             {
-                //DefineFightMenuLabel(),
-                //DefineFightMenuPanel(),
-                //DefineFightMenuButtonsPanel(),
                 DefineRectTransform(),
                 DefineHistoryCardWatcher(),
                 DefineCanvasGroup(),
@@ -225,24 +182,6 @@ namespace GameFields.Histories
 
             return list;
         }
-
-        //[ContextMenu(nameof(DefineFightMenuLabel))]
-        //private ComponentAttachInfo DefineFightMenuLabel()
-        //{
-        //    return AutomaticFillComponents.DefineComponent(this, ref _fightMenuLabel, ComponentLocationTypes.InChildren);
-        //}
-
-        //[ContextMenu(nameof(DefineFightMenuPanel))]
-        //private ComponentAttachInfo DefineFightMenuPanel()
-        //{
-        //    return AutomaticFillComponents.DefineComponent(this, ref _fightMenuPanel, ComponentLocationTypes.InChildren);
-        //}
-
-        //[ContextMenu(nameof(DefineFightMenuButtonsPanel))]
-        //private ComponentAttachInfo DefineFightMenuButtonsPanel()
-        //{
-        //    return AutomaticFillComponents.DefineComponent(this, ref _fightMenuButtonsPanelRoot, ComponentLocationTypes.InChildren);
-        //}
 
         [ContextMenu(nameof(DefineRectTransform))]
         private ComponentAttachInfo DefineRectTransform()
